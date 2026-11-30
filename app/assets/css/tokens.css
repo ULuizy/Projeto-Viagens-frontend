@@ -1,0 +1,175 @@
+/*
+ * TripRoteiro — Design tokens.
+ *
+ * Fonte única de cores, tipografia, raios e sombras. Os componentes usam só os
+ * nomes semânticos (bg-surface, text-fg, bg-brand, bg-go...); para mudar a
+ * identidade visual, altere apenas este arquivo. O tema escuro (classe .dark) troca os valores.
+ * Todos os pares texto/fundo atendem WCAG AA (≥ 4,5:1; textos grandes ≥ 3:1).
+ */
+
+:root {
+  /* Áreas seguras: env() (iOS e Android recente) ou variáveis do Capacitor (Android antigo). */
+  --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+
+  /* Neutros */
+  --bg: #f3f6fb;
+  --surface: #ffffff;
+  --surface-2: #f1f4f9;
+  --fg: #0f1d3a;
+  --muted: #56627a;
+  --line: #e2e8f1;
+
+  /* Marca: azul royal (ações principais, navegação ativa) e marinho (topo) */
+  --brand: #1a5fd0;
+  --brand-strong: #144bab;
+  --brand-soft: #e7f0ff;
+  --brand-soft-fg: #1747a6;
+  --on-brand: #ffffff;
+  --navy: #0b2b5c;
+  --navy-2: #12408a;
+
+  /* Verde: planejar, economizar, totais e saldo positivo */
+  --go: #157f3b;
+  --go-strong: #106a30;
+  --on-go: #ffffff;
+  --go-soft: #dff6e7;
+  --go-soft-fg: #11632f;
+  --go-bright: #34d27b; /* só sobre fundos escuros (ex.: "Roteiro" no topo marinho) */
+
+  /* Laranja/pêssego: destaques, restaurantes sugeridos */
+  --accent: #c2410c;
+  --accent-soft: #fff0e3;
+  --accent-soft-fg: #9a3412;
+  --highlight: #ffe3a1;
+  --highlight-fg: #7c3a00;
+
+  /* Lilás: hospedagem e assistente */
+  --purple: #6d28d9;
+  --purple-soft: #f0eaff;
+  --purple-soft-fg: #5b21b6;
+
+  /* Estados */
+  --success: #157f3b;
+  --success-soft: #dff6e7;
+  --warning: #92400e;
+  --warning-soft: #fef3c7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --info: #1747a6;
+  --info-soft: #e7f0ff;
+
+  --star: #f5a524;
+
+  /* Hero (sobre ilustração ou foto) */
+  --hero-from: #0b2b5c;
+  --hero-to: #1a5fd0;
+
+  --shadow: 0 1px 2px rgb(15 29 58 / 0.05), 0 10px 30px -14px rgb(15 29 58 / 0.22);
+  --shadow-lg: 0 20px 50px -20px rgb(11 43 92 / 0.45);
+}
+
+/* Tema escuro: ativado pelo botão sol/lua (classe .dark no <html>). O padrão é o tema claro. */
+:root.dark {
+  --bg: #0a1222;
+  --surface: #111c31;
+  --surface-2: #18253e;
+  --fg: #e8eefb;
+  --muted: #a3b0c8;
+  --line: #24344f;
+
+  --brand: #6ea4ff;
+  --brand-strong: #9bc0ff;
+  --brand-soft: #16305e;
+  --brand-soft-fg: #bcd3ff;
+  --on-brand: #06142e;
+  --navy: #07172f;
+  --navy-2: #0d2850;
+
+  --go: #4ade80;
+  --go-strong: #86efac;
+  --on-go: #06142e;
+  --go-soft: #123d26;
+  --go-soft-fg: #a7f3c4;
+  --go-bright: #4ade80;
+
+  --accent: #fb923c;
+  --accent-soft: #3d1a06;
+  --accent-soft-fg: #fed7aa;
+  --highlight: #4a3203;
+  --highlight-fg: #fde68a;
+
+  --purple: #b79cff;
+  --purple-soft: #2a1d52;
+  --purple-soft-fg: #ddd0ff;
+
+  --success: #4ade80;
+  --success-soft: #123d26;
+  --warning: #facc15;
+  --warning-soft: #3b2a05;
+  --danger: #f87171;
+  --danger-soft: #450a0a;
+  --info: #9bc0ff;
+  --info-soft: #16305e;
+
+  --hero-from: #07172f;
+  --hero-to: #12408a;
+
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 30px -14px rgb(0 0 0 / 0.7);
+  --shadow-lg: 0 20px 50px -20px rgb(0 0 0 / 0.8);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Nunito Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-fg: var(--brand-soft-fg);
+  --color-on-brand: var(--on-brand);
+  --color-navy: var(--navy);
+  --color-navy-2: var(--navy-2);
+
+  --color-go: var(--go);
+  --color-go-strong: var(--go-strong);
+  --color-on-go: var(--on-go);
+  --color-go-soft: var(--go-soft);
+  --color-go-soft-fg: var(--go-soft-fg);
+  --color-go-bright: var(--go-bright);
+
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-fg: var(--accent-soft-fg);
+  --color-highlight: var(--highlight);
+  --color-highlight-fg: var(--highlight-fg);
+
+  --color-purple: var(--purple);
+  --color-purple-soft: var(--purple-soft);
+  --color-purple-soft-fg: var(--purple-soft-fg);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-star: var(--star);
+
+  --shadow-card: var(--shadow);
+  --shadow-float: var(--shadow-lg);
+
+  /* Raios: cards 16px, campos/botões 12px, chips arredondados */
+  --radius-card: 1rem;
+  --radius-field: 0.75rem;
+}

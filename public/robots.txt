@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /viagens
+Disallow: /roteiros
+Disallow: /conta
+Disallow: /entrar

@@ -1,0 +1,47 @@
+<script setup lang="ts">
+import { Trash2 } from '~/icons'
+import type { TripRequest } from '~/types'
+
+definePageMeta({ middleware: 'auth', topBar: 'solid', back: route => `/viagens/${route.params.id}` })
+useHead({ title: 'Editar viagem' })
+
+const api = useApi()
+const notifications = useNotificationsStore()
+const dialogs = useDialogsStore()
+const id = Number(useRoute().params.id)
+const { data: trip, pending: loading, error: loadError, refresh } = useAsyncData(`trip-${id}`, () => api.trips.get(id), {
+  server: false,
+})
+
+const { run: save, pending: saving, error } = useAction(async (body: TripRequest) => {
+  await api.trips.update(id, body)
+  notifications.notify('Viagem atualizada. Refaça a pesquisa se mudou datas, destino ou viajantes.', 'info')
+  await navigateTo(`/viagens/${id}`)
+})
+
+const { run: remove } = useAction(async () => {
+  const ok = await dialogs.confirm({
+    title: 'Excluir esta viagem?',
+    message: 'As pesquisas e os roteiros desta viagem também serão excluídos. Não é possível desfazer.',
+    confirmLabel: 'Excluir viagem',
+    danger: true,
+  })
+  if (!ok) return
+  await api.trips.remove(id)
+  notifications.notify('Viagem excluída.', 'info')
+  await navigateTo('/viagens')
+}, { notifyError: true })
+</script>
+
+<template>
+  <div class="mx-auto max-w-3xl space-y-5">
+    <UiPageTitle title="Editar viagem" :subtitle="trip ? `${trip.origin} → ${trip.destination}` : undefined" />
+    <UiAsyncState :pending="loading" :error="loadError" skeleton="list" @retry="refresh">
+      <TripsForm v-if="trip" :initial="trip" :pending="saving" :error="error" submit-label="Salvar alterações" @submit="save">
+        <template #actions>
+          <UiIconButton :icon="Trash2" variant="danger" label="Excluir viagem" class="size-13!" @click="remove()" />
+        </template>
+      </TripsForm>
+    </UiAsyncState>
+  </div>
+</template>

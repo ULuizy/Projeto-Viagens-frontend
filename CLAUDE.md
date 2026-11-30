@@ -1,0 +1,86 @@
+# Planejador de viagens — frontend (`travel-frontend`)
+
+> Cópia das instruções aplicáveis a este repositório, extraída do `CLAUDE.md` do workspace (`../CLAUDE.md`). Em caso de divergência, atualize as duas cópias.
+
+## 1. Objetivo
+
+Construir uma plataforma web comercial para pesquisar e comparar passagens de avião e ônibus, hotéis, pousadas, restaurantes e atrações turísticas, montando roteiros personalizados de acordo com o orçamento do usuário.
+
+O foco inicial é um MVP funcional, simples, modular e escalável. Priorizar viagens no Brasil, interface em português do Brasil e valores em reais, mantendo suporte a outras moedas no modelo de dados.
+
+## 2. Tecnologias
+
+### Frontend
+- Nuxt 4, Vue 3 e TypeScript.
+- Tailwind CSS: interface responsiva.
+- Pinia: estado compartilhado quando necessário.
+- SSR e SEO para páginas públicas; páginas privadas não devem ser indexadas.
+- Docker: execução independente do backend.
+
+### Futuro (não implementar no MVP)
+- OpenAI API (GPT): assistente de viagens com chat.
+- Stripe: assinaturas e pagamentos de recursos premium.
+- Programas de afiliados, parcerias e publicidade identificada.
+
+## 3. Organização
+
+Este repositório contém apenas o frontend Nuxt. A API fica em `../travel-backend`; os tipos em `app/types/api.d.ts` são gerados do OpenAPI do backend (`npm run generate:types`) e não devem ser editados à mão. Chaves de APIs externas (OpenAI, Stripe, fornecedores) nunca ficam no frontend.
+
+## 4. Funcionalidades do MVP
+
+### Usuários e viagens
+- Cadastro, login, logout e acesso exclusivo às próprias viagens.
+- Informar origem, destino, datas, quantidade de viajantes, orçamento total ou por pessoa e preferências.
+- Permitir salvar, editar e excluir viagens e consultar o histórico.
+
+### Pesquisa e comparação
+- Avião e ônibus: ida e volta, preço, horários, duração e link de compra.
+- Hotéis e pousadas: preço por diária e total da estadia, localização, avaliação e link de reserva.
+- Restaurantes: localização, tipo de comida, avaliações e faixa de preço, quando disponíveis.
+- Atrações: localização, horários, atividades gratuitas ou pagas e valores disponíveis.
+- Comparar e filtrar opções por preço, duração, avaliação e preferências, quando aplicável.
+- Destacar opções econômicas e de melhor custo-benefício por critérios transparentes. Não prometer o menor preço do mercado.
+
+### Roteiro e orçamento
+- Gerar sugestões de roteiro por dia utilizando regras simples, sem IA.
+- Considerar datas, horários conhecidos, deslocamentos estimados, localização e orçamento.
+- Permitir selecionar, remover e reorganizar itens.
+- Calcular custos de transporte, hospedagem, alimentação e passeios, total da viagem, custo por pessoa e saldo do orçamento.
+- Informar valores desconhecidos, estimativas e conflitos de horário; não tratar custos desconhecidos como zero.
+- Salvar e editar o roteiro com links para os fornecedores. Não realizar reservas ou pagamentos no MVP.
+
+## 7. Arquitetura do frontend
+
+Usar Nuxt 4 com organização de arquivos em `app/`. Separar páginas, componentes, layouts, composables, serviços de API, stores, tipos e utilitários. Agrupar componentes por domínio. Não concentrar toda a lógica em um único arquivo `.vue`.
+
+- Criar componentes reutilizáveis para cards, filtros, formulários, preços e estados de carregamento/erro.
+- Centralizar comunicação com o backend em `services/api/`; URL configurável no runtimeConfig. Usar tipos TypeScript para os contratos REST.
+- Usar Pinia para estado compartilhado, sem duplicar desnecessariamente dados do servidor.
+- Proteger rotas privadas e tratar expiração da sessão; não armazenar tokens sensíveis em localStorage. Middleware de frontend não substitui permissões da API.
+- Acompanhar pesquisas assíncronas com polling moderado, cancelando-o ao sair da página ou finalizar a busca.
+- Usar Tailwind, interface mobile-first, acessibilidade, estados vazios e mensagens de erro claras.
+- Aplicar SSR/SEO em páginas públicas com conteúdo útil; não indexar roteiros privados ou expor dados pessoais.
+
+Telas iniciais: página inicial, cadastro/login, painel de viagens, formulário de planejamento, resultados de pesquisa por categoria e editor de roteiro com resumo de orçamento.
+
+## 8. Monetização e evolução
+
+Preparar a arquitetura para evolução sem implementar módulos vazios ou integrações prematuras:
+- Afiliados: links de reserva e indicação comercial transparente.
+- Stripe: planos premium e assinaturas; processamento e webhooks seguros no backend futuramente.
+- OpenAI API: chat contextual que consulte os serviços já existentes, use dados reais e solicite confirmação antes de alterar roteiros. Chaves e chamadas de IA apenas no backend.
+
+## 9. Regras de desenvolvimento
+
+- Código e identificadores em inglês; documentação e interface em português do Brasil.
+- Priorizar legibilidade, baixo acoplamento, responsabilidades bem definidas, reutilização e simplicidade. Escalar serviços e workers quando houver demanda; não criar abstrações sem uso concreto.
+- Separar ambientes local e produção. Nunca versionar segredos; fornecer `.env.example` sem valores reais. Validar entradas, proteger dados pessoais e respeitar a LGPD.
+- Preservar código e alterações existentes. Não executar comandos destrutivos nem realizar push sem autorização.
+- Usar versões estáveis e compatíveis das dependências, registrando-as nos arquivos de configuração.
+- Criar testes de permissões, cálculos financeiros, geração de roteiros, adaptadores, tarefas e fluxo principal. Mockar APIs externas nos testes.
+- Manter README em cada projeto com comandos de instalação, migrations, Docker, testes, configuração das APIs, limitações e URL de integração entre frontend e backend.
+- Analisar o repositório, apresentar um plano breve e implementar em etapas, verificando cada etapa. Informar o que foi executado, o que passou nos testes e o que depende de credenciais ou configuração externa.
+
+## 11. Critérios de conclusão
+
+O usuário consegue se cadastrar, criar uma viagem, pesquisar e comparar opções, montar e editar um roteiro diário, visualizar custos e orçamento, salvar o roteiro e acessar links de reserva disponíveis. Pesquisas sem provedores reais configurados devem estar claramente identificadas como demonstração. Ambos os projetos devem executar localmente conforme seus READMEs, com testes essenciais e documentação da API funcionando. GPT e Stripe ficam para uma fase futura.

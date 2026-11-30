@@ -1,0 +1,13 @@
+import type { OfferCategory, OfferFilters, OfferList, SearchJob } from '~/types'
+import type { ApiClient } from './client'
+
+export const searchApi = (client: ApiClient) => ({
+  /** Inicia uma pesquisa assíncrona (HTTP 202). */
+  start: (tripId: number, categories?: OfferCategory[]) =>
+    client.post<SearchJob>(`/trips/${tripId}/search/`, categories ? { categories } : {}),
+  /** Última pesquisa da viagem (erro 404 se nunca houve pesquisa). */
+  latest: (tripId: number) => client.get<SearchJob>(`/trips/${tripId}/search/`),
+  status: (jobId: number) => client.get<SearchJob>(`/search/${jobId}/`),
+  offers: (jobId: number, filters: OfferFilters) =>
+    client.get<OfferList>(`/search/${jobId}/offers/`, { ...filters }),
+})

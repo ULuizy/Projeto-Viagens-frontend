@@ -1,0 +1,33 @@
+# Nuxt
+.output
+.data
+.nuxt
+.nitro
+.cache
+dist
+
+# Dependências
+node_modules
+
+# Logs
+logs
+*.log
+
+# Ambiente
+.env
+.env.*
+!.env.example
+!.env.mobile
+
+# Editores / SO
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Assinatura dos apps (NUNCA versionar)
+*.jks
+*.keystore
+keystore.properties
+*.p12
+*.mobileprovision

@@ -1,0 +1,40 @@
+import { authApi } from '~/services/api/auth'
+import { createApiClient } from '~/services/api/client'
+import { favoritesApi } from '~/services/api/favorites'
+import { itinerariesApi } from '~/services/api/itineraries'
+import { notificationsApi } from '~/services/api/notifications'
+import { platformHeaders } from '~/services/api/platformHeaders'
+import { searchApi } from '~/services/api/search'
+import { tripsApi } from '~/services/api/trips'
+
+/**
+ * Ponto único de acesso à API autenticada.
+ * Em HTTP 401 tenta renovar a sessão uma vez; se falhar, leva ao login.
+ */
+export function useApi() {
+  const { apiBase } = useRuntimeConfig().public
+  const auth = useAuthStore()
+
+  const client = createApiClient({
+    baseURL: apiBase,
+    getToken: () => auth.accessToken,
+    headers: platformHeaders(),
+    onUnauthorized: async () => {
+      const renewed = await auth.refresh()
+      if (!renewed) {
+        useNotificationsStore().notify('Sua sessão expirou. Entre novamente.', 'warning')
+        await navigateTo({ path: '/entrar', query: { next: useRoute().fullPath } })
+      }
+      return renewed
+    },
+  })
+
+  return {
+    auth: authApi(client),
+    trips: tripsApi(client),
+    search: searchApi(client),
+    itineraries: itinerariesApi(client),
+    favorites: favoritesApi(client),
+    notifications: notificationsApi(client),
+  }
+}

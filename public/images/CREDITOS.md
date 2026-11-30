@@ -1,0 +1,31 @@
+# Créditos das fotos
+
+Fotos obtidas no [Wikimedia Commons](https://commons.wikimedia.org) sob licenças livres que permitem uso comercial.
+As licenças CC BY e CC BY-SA exigem crédito ao autor (exibido na página /creditos do app).
+As imagens foram redimensionadas e convertidas para WebP (obra derivada); fotos CC BY-SA mantêm a mesma licença.
+
+| Arquivo | Autor | Licença | Fonte |
+|---|---|---|---|
+| `/images/destinos/salvador.webp` | Paul R. Burley | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Largo do Pelourinho Salvador 2019-9754 (cropped).jpg](https://commons.wikimedia.org/wiki/File:Largo_do_Pelourinho_Salvador_2019-9754_(cropped).jpg) |
+| `/images/ofertas/farol-da-barra.webp` | Paul R. Burley | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Farol da Barra 7684.jpg](https://commons.wikimedia.org/wiki/File:Farol_da_Barra_7684.jpg) |
+| `/images/ofertas/baia-todos-os-santos.webp` | Paul R. Burley | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Baía de Todos os Santos Salvador Bahia 2018-1760.jpg](https://commons.wikimedia.org/wiki/File:Ba%C3%ADa_de_Todos_os_Santos_Salvador_Bahia_2018-1760.jpg) |
+| `/images/ofertas/elevador-lacerda.webp` | Paul R. Burley | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Elevador Lacerda Salvador Bahia 2019-0359.jpg](https://commons.wikimedia.org/wiki/File:Elevador_Lacerda_Salvador_Bahia_2019-0359.jpg) |
+| `/images/ofertas/mercado-modelo.webp` | Paul R. Burley | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Mercado Modelo Salvador 2019-0416.jpg](https://commons.wikimedia.org/wiki/File:Mercado_Modelo_Salvador_2019-0416.jpg) |
+| `/images/ofertas/porto-da-barra.webp` | Roberto Sabino | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Praia do Porto da Barra (Salvador).jpg](https://commons.wikimedia.org/wiki/File:Praia_do_Porto_da_Barra_(Salvador).jpg) |
+| `/images/ofertas/acaraje.webp` | Ben Tavener from Curitiba, Brazil | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Acarajé - Bahia 2011 (7290756706).jpg](https://commons.wikimedia.org/wiki/File:Acaraj%C3%A9_-_Bahia_2011_(7290756706).jpg) |
+| `/images/ofertas/moqueca.webp` | BR | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Moqueca.jpg](https://commons.wikimedia.org/wiki/File:Moqueca.jpg) |
+| `/images/ofertas/frutos-do-mar.webp` | Turismo Bahia | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) | [Moqueca- Ilha de Maré. Foto Tatiana Azeviche Setur (31969364150).jpg](https://commons.wikimedia.org/wiki/File:Moqueca-_Ilha_de_Mar%C3%A9._Foto_Tatiana_Azeviche_Setur_(31969364150).jpg) |
+| `/images/ofertas/hotel-piscina.webp` | Paul R. Burley | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Hotel Icaraí Itaparica Bahia Pool 2018-0671.jpg](https://commons.wikimedia.org/wiki/File:Hotel_Icara%C3%AD_Itaparica_Bahia_Pool_2018-0671.jpg) |
+| `/images/ofertas/hotel-piscina-2.webp` | Paul R. Burley | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Hotel Icaraí Itaparica Bahia Pool 2018-0683.jpg](https://commons.wikimedia.org/wiki/File:Hotel_Icara%C3%AD_Itaparica_Bahia_Pool_2018-0683.jpg) |
+| `/images/ofertas/hotel-praia.webp` | DlauriniJr | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Stella Maris - The Beach.jpg](https://commons.wikimedia.org/wiki/File:Stella_Maris_-_The_Beach.jpg) |
+| `/images/ofertas/pousada.webp` | Friduxa | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Casario Pousada Rio de Contas, BA.jpg](https://commons.wikimedia.org/wiki/File:Casario_Pousada_Rio_de_Contas,_BA.jpg) |
+| `/images/ofertas/barraca-praia.webp` | Andrevruas | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [Barracapraia.jpg](https://commons.wikimedia.org/wiki/File:Barracapraia.jpg) |
+| `/images/ofertas/onibus.webp` | MB-one | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en) | [Marcopolo Paradiso 1800DD, Busworld Europe 2023, Brussels (P1140329).jpg](https://commons.wikimedia.org/wiki/File:Marcopolo_Paradiso_1800DD,_Busworld_Europe_2023,_Brussels_(P1140329).jpg) |
+| `/images/ofertas/aviao.webp` | Tobias1984 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Airplane wing sky and clouds.jpg](https://commons.wikimedia.org/wiki/File:Airplane_wing_sky_and_clouds.jpg) |
+| `/images/destinos/rio-de-janeiro.webp` | Wilfredor | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Rio de Janeiro city from Pão de Açúcar, Brazil.jpg](https://commons.wikimedia.org/wiki/File:Rio_de_Janeiro_city_from_P%C3%A3o_de_A%C3%A7%C3%BAcar,_Brazil.jpg) |
+| `/images/destinos/gramado.webp` | Cesar Cardoso from Brasilia, Brazil | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Gramado (6051549336).jpg](https://commons.wikimedia.org/wiki/File:Gramado_(6051549336).jpg) |
+| `/images/destinos/fernando-de-noronha.webp` | Ricardo Polisel Alves | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Morro Dois Irmãos - Fernando de Noronha.jpg](https://commons.wikimedia.org/wiki/File:Morro_Dois_Irm%C3%A3os_-_Fernando_de_Noronha.jpg) |
+| `/images/destinos/foz-do-iguacu.webp` | Pribruder | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Cataratas do Iguaçu (2022).jpg](https://commons.wikimedia.org/wiki/File:Cataratas_do_Igua%C3%A7u_(2022).jpg) |
+| `/images/destinos/florianopolis.webp` | Mariordo (Mario Roberto Durán Ortiz) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Panorama Praia Brava 12 2014 Florianopolis 1019.JPG](https://commons.wikimedia.org/wiki/File:Panorama_Praia_Brava_12_2014_Florianopolis_1019.JPG) |
+| `/images/destinos/ouro-preto.webp` | Alvesgaspar | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Ouro Preto November 2009-11a.jpg](https://commons.wikimedia.org/wiki/File:Ouro_Preto_November_2009-11a.jpg) |
+| `/images/destinos/lencois-maranhenses.webp` | Heris Luiz Cordeiro Rocha | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Dunas e lagoas dos Lençois Maranhenses (cropped).jpg](https://commons.wikimedia.org/wiki/File:Dunas_e_lagoas_dos_Len%C3%A7ois_Maranhenses_(cropped).jpg) |

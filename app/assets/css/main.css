@@ -1,0 +1,132 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/nunito";
+@import "./tokens.css";
+
+/* `dark:` do Tailwind segue o tema escolhido no app (classe .dark), não o do sistema. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    @apply bg-bg font-sans text-fg antialiased;
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply min-h-dvh;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+
+  ::selection {
+    @apply bg-brand-soft text-brand-soft-fg;
+  }
+}
+
+@layer components {
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-fg;
+  }
+
+  .field-control {
+    @apply block min-h-11 w-full rounded-(--radius-field) border border-line bg-surface px-3.5 py-2.5 text-base text-fg
+      transition placeholder:text-muted/70
+      focus:border-brand focus:ring-4 focus:ring-brand/15 focus:outline-none
+      disabled:opacity-60 aria-invalid:border-danger aria-invalid:ring-danger/15;
+  }
+
+  /* Cartão padrão do app (branco, borda suave, sombra leve). */
+  .card {
+    @apply rounded-(--radius-card) border border-line bg-surface shadow-card;
+  }
+
+  .safe-top {
+    padding-top: var(--sat);
+  }
+
+  .safe-bottom {
+    padding-bottom: var(--sab);
+  }
+
+  .sticky-safe {
+    top: var(--sat);
+  }
+}
+
+@layer utilities {
+  .tap {
+    @apply transition-transform duration-150 active:scale-[0.97];
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Transições entre páginas */
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.page-leave-to {
+  opacity: 0;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-rise {
+  animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* Respeita a preferência do sistema por menos movimento. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
