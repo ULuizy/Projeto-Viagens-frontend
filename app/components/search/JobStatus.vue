@@ -10,7 +10,7 @@ const tone = computed(() => ({
 
 const failures = computed(() => props.job.provider_results.filter(r => r.status === 'error'))
 const done = computed(() => props.job.provider_results.length)
-// Estimativa visual de progresso: 5 fontes de demonstração por padrão.
+// Estimativa visual de progresso (o número de fontes varia com as integrações ativas).
 const progress = computed(() => (props.job.is_finished ? 100 : Math.max(12, Math.min(92, done.value * 20))))
 
 const statusIcon = { ok: CircleCheck, error: CircleX, skipped: CircleMinus }
@@ -48,7 +48,8 @@ const statusTone = { ok: 'text-success', error: 'text-danger', skipped: 'text-mu
       >
         <component :is="statusIcon[r.status]" :class="['size-3.5', statusTone[r.status]]" aria-hidden="true" />
         {{ r.label.replace('Demonstração ', '').replace(/[()]/g, '') }}
-        <span class="sr-only">: {{ r.status === 'ok' ? `${r.count} opções` : r.status === 'error' ? 'falhou' : 'não se aplica' }}</span>
+        <span v-if="r.status === 'ok'" class="font-normal text-muted">{{ r.count }}{{ r.cached ? ' · em cache' : '' }}</span>
+        <span class="sr-only">: {{ r.status === 'ok' ? `${r.count} opções${r.cached ? ', resultado em cache' : ''}` : r.status === 'error' ? 'indisponível' : 'não se aplica' }}</span>
       </li>
     </ul>
 

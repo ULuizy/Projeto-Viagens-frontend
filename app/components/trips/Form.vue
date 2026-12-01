@@ -49,8 +49,8 @@ function submit() {
 </script>
 
 <template>
-  <form class="space-y-4" novalidate @submit.prevent="submit">
-    <UiAlert v-if="localError || fieldError('non_field_errors')" level="error">
+  <form class="grid grid-cols-1 gap-4 lg:grid-cols-2" novalidate @submit.prevent="submit">
+    <UiAlert v-if="localError || fieldError('non_field_errors')" level="error" class="lg:col-span-2">
       {{ localError || fieldError('non_field_errors') }}
     </UiAlert>
 
@@ -92,7 +92,7 @@ function submit() {
       </p>
     </UiCard>
 
-    <div class="grid gap-4 md:grid-cols-2">
+    <div class="grid gap-4 md:grid-cols-2 lg:col-span-2">
       <UiCard title="Quem vai?" :icon="Users">
         <UiStepper id="travelers" v-model="form.travelers" label="Viajantes" :min="1" :max="20" />
         <p v-if="fieldError('travelers')" class="mt-1.5 text-xs font-semibold text-danger">{{ fieldError('travelers') }}</p>
@@ -123,7 +123,7 @@ function submit() {
     </UiCard>
 
     <!-- Barra de ação fixa no celular (acima da barra de abas) -->
-    <div class="sticky bottom-24 z-20 flex gap-2 rounded-2xl border border-line/70 bg-surface/90 p-2 shadow-card backdrop-blur md:static md:border-0 md:bg-transparent md:p-0 md:shadow-none">
+    <div class="sticky bottom-24 z-20 flex gap-2 lg:col-span-2 rounded-2xl border border-line/70 bg-surface/90 p-2 shadow-card backdrop-blur md:static md:border-0 md:bg-transparent md:p-0 md:shadow-none">
       <slot name="actions" />
       <UiButton type="submit" size="lg" class="flex-1 md:flex-none" :loading="pending">{{ submitLabel ?? 'Salvar' }}</UiButton>
     </div>

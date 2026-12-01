@@ -41,7 +41,7 @@ const selected = ref<{ offer: Offer, destination: string } | null>(null)
           <NuxtLink :to="`/viagens/${group.trip.id}`" class="hover:underline">{{ group.trip.origin }} → {{ group.trip.destination }}</NuxtLink>
           <span class="ml-2 text-sm font-semibold text-muted">{{ formatDateRange(group.trip.start_date, group.trip.end_date) }}</span>
         </h2>
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           <OffersOfferTile
             v-for="fav in group.items"
             :key="fav.id"

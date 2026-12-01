@@ -33,6 +33,13 @@ export function formatDateTime(value: string | null | undefined): string {
   }).format(new Date(value)).replace(',', '')
 }
 
+/** Horário informado no aeroporto, sem convertê-lo para o fuso do navegador. */
+export function formatLocalDateTime(value: string | null | undefined): string {
+  if (!value) return '—'
+  const match = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/.exec(value)
+  return match ? `${match[3]}/${match[2]} ${match[4]}` : '—'
+}
+
 /** "07:30:00" → "07:30". */
 export function formatTime(value: string | null | undefined): string {
   return value ? value.slice(0, 5) : ''

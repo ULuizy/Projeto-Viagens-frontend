@@ -20,7 +20,7 @@ const heading = computed(() => {
 const isFree = computed(() => props.offer.price !== null && Number(props.offer.price) === 0)
 const unitLabel = computed(() => {
   const o = props.offer
-  if (o.category === 'transport') return o.direction === 'return' ? 'volta, por pessoa' : 'ida, por pessoa'
+  if (o.category === 'transport') return `${o.direction === 'return' ? 'volta' : 'ida'}, ${PRICE_UNIT_LABELS[o.price_unit ?? 'per_person']}`
   if (o.price_unit === 'per_night') return '/noite'
   return PRICE_UNIT_LABELS[o.price_unit ?? 'per_person']
 })
@@ -39,7 +39,9 @@ const unitLabel = computed(() => {
       :class="['tap card flex w-full overflow-hidden text-left transition hover:shadow-float', best && 'ring-2 ring-highlight']"
       @click="$emit('open')"
     >
-      <OffersPhoto :offer="offer" :destination="destination" class="w-24 shrink-0 self-stretch sm:w-36" />
+      <div :class="['w-24 shrink-0 self-stretch sm:w-36', offer.kind === 'flight' && 'bg-white']">
+        <OffersPhoto :offer="offer" :destination="destination" class="size-full" />
+      </div>
       <div class="flex min-w-0 flex-1 gap-2 p-3 sm:p-3.5">
         <div class="min-w-0 flex-1">
           <h3 class="flex items-center gap-1.5 font-display text-base leading-tight font-extrabold">
@@ -49,7 +51,7 @@ const unitLabel = computed(() => {
           <template v-if="offer.category === 'transport'">
             <p class="mt-1 text-[0.8rem] leading-snug text-muted">{{ offer.origin_name }} → {{ offer.destination_name }}</p>
             <p class="text-[0.8rem] leading-snug text-muted">
-              {{ offer.direction ? DIRECTION_LABELS[offer.direction] : 'Ida' }}: {{ formatDateTime(offer.departure_at) }}
+              {{ offer.direction ? DIRECTION_LABELS[offer.direction] : 'Ida' }}: {{ offer.provider === 'serpapi_flights' ? formatLocalDateTime(offer.departure_local) : formatDateTime(offer.departure_at) }}
               <template v-if="offer.duration_minutes"> • ~{{ formatDuration(offer.duration_minutes) }}</template>
             </p>
             <p class="mt-1.5 text-[0.8rem] font-semibold">{{ offer.title }}</p>

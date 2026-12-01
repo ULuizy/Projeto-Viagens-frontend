@@ -8,7 +8,7 @@ const haptics = useHaptics()
 
 const options = [
   { value: 'plane', label: 'Avião', icon: Plane, tone: 'bg-brand-soft text-brand-soft-fg', ring: 'has-checked:ring-brand', check: 'bg-brand text-on-brand' },
-  { value: 'bus', label: 'Ônibus', icon: Bus, tone: 'bg-surface-2 text-fg', ring: 'has-checked:ring-fg/40', check: 'bg-fg text-surface' },
+  { value: 'bus', label: 'Ônibus', icon: Bus, tone: 'bg-neutral-soft text-neutral-soft-fg', ring: 'has-checked:ring-fg/40', check: 'bg-fg text-surface' },
   { value: 'accommodation', label: 'Hospedagem', icon: BedDouble, tone: 'bg-purple-soft text-purple-soft-fg', ring: 'has-checked:ring-purple', check: 'bg-purple text-surface' },
   { value: 'restaurant', label: 'Restaurantes', icon: UtensilsCrossed, tone: 'bg-accent-soft text-accent-soft-fg', ring: 'has-checked:ring-accent', check: 'bg-accent text-surface' },
   { value: 'attraction', label: 'Passeios', icon: Camera, tone: 'bg-go-soft text-go-soft-fg', ring: 'has-checked:ring-go', check: 'bg-go text-on-go' },

@@ -10,21 +10,20 @@ describe('fotos (regras para não enganar o usuário)', () => {
     expect(offerImage(offer({ image_url: 'https://cdn.exemplo.com/a.jpg' }), 'Gramado')).toEqual({ src: 'https://cdn.exemplo.com/a.jpg', illustrative: false })
   })
 
-  it('marca fotos genéricas como ilustrativas', () => {
+  it('não usa foto genérica quando o fornecedor não devolve imagem', () => {
     const image = offerImage(offer({ category: 'accommodation', kind: 'hotel', title: 'Hotel Exemplo' }), 'Gramado')
-    expect(image.illustrative).toBe(true)
-    expect(image.src).toMatch(/\/images\/ofertas\/hotel/)
+    expect(image.src).toBeUndefined()
   })
 
-  it('só mostra ponto turístico de Salvador em viagens para Salvador', () => {
+  it('não usa fotos locais para ofertas de atrações', () => {
     const farol = offer({ title: 'Mirante Exemplo' })
-    expect(offerImage(farol, 'Salvador (BA)').src).toContain('farol-da-barra')
-    expect(offerImage(farol, 'Gramado').src).toBeUndefined() // cai na ilustração
+    expect(offerImage(farol, 'Salvador (BA)').src).toBeUndefined()
+    expect(offerImage(farol, 'Gramado').src).toBeUndefined()
   })
 
   it('normaliza nomes de destino', () => {
     expect(destinationKey('Florianópolis (SC)')).toBe('florianopolis')
-    expect(destinationPhoto('Salvador')).toBe('/images/destinos/salvador.webp')
+    expect(destinationPhoto('Salvador')).toBeUndefined()
     expect(destinationPhoto('Cidade Sem Foto')).toBeUndefined()
   })
 })

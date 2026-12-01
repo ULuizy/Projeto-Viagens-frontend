@@ -7,7 +7,7 @@
 import { ArrowLeftRight, ArrowRight, CalendarDays, Coins, MapPin, Search, Sparkles } from '~/icons'
 import type { PlannerDraft } from '~/composables/useTripPlanner'
 
-const props = withDefaults(defineProps<{ initial?: Partial<PlannerDraft>, layout?: 'bar' | 'card', preferences?: boolean }>(), { layout: 'card' })
+const props = withDefaults(defineProps<{ initial?: Partial<PlannerDraft>, layout?: 'bar' | 'card', preferences?: boolean, wide?: boolean }>(), { layout: 'card' })
 const draft = reactive<PlannerDraft>({ ...emptyDraft(), ...props.initial })
 const error = ref('')
 const datesOpen = ref(false)
@@ -77,7 +77,7 @@ function submit() {
     </div>
 
     <!-- Celular e tablet: cartão vertical -->
-    <div v-else>
+    <div v-else :class="wide && 'lg:grid lg:grid-cols-2 lg:items-start lg:gap-8'">
       <div class="space-y-2.5 rounded-2xl bg-surface p-3 text-fg shadow-float">
         <PlannerFieldRow :icon="MapPin" label="Origem" as="label" for="pl-origin" :chevron="false">
           <input id="pl-origin" v-model="draft.origin" class="w-full bg-transparent text-[0.98rem] font-semibold outline-none placeholder:font-normal placeholder:text-muted/80" placeholder="De onde você sai?" autocomplete="address-level2">
@@ -89,7 +89,8 @@ function submit() {
         <PlannerFieldRow :icon="Coins" label="Orçamento" :value="budgetLabel" placeholder="Quanto quer gastar?" @click="budgetOpen = true" />
       </div>
 
-      <PlannerIncludeChips v-model="draft.include" class="mt-6" />
+      <div :class="wide && 'lg:rounded-2xl lg:bg-surface lg:p-5 lg:shadow-card'">
+      <PlannerIncludeChips v-model="draft.include" :class="wide ? 'mt-6 lg:mt-0' : 'mt-6'" />
 
       <details v-if="preferences" class="group mt-5 rounded-2xl border border-line bg-surface p-4">
         <summary class="flex cursor-pointer list-none items-center justify-between font-display font-extrabold">
@@ -100,13 +101,15 @@ function submit() {
           <UiChipGroup v-model="draft.interests" legend="O que você curte? (prioriza passeios no roteiro)" :options="INTEREST_OPTIONS" />
         </div>
       </details>
+
+      <p v-if="error" class="mt-3 rounded-xl bg-danger-soft px-4 py-2.5 text-sm font-semibold text-danger" role="alert">{{ error }}</p>
+      <UiButton type="submit" variant="cta" size="lg" block :icon="Sparkles" :icon-right="ArrowRight" :loading="pending" class="mt-6">
+        Montar roteiro
+      </UiButton>
+      </div>
     </div>
 
-    <p v-if="error" class="mt-3 rounded-xl bg-danger-soft px-4 py-2.5 text-sm font-semibold text-danger" role="alert">{{ error }}</p>
-
-    <UiButton v-if="layout === 'card'" type="submit" variant="cta" size="lg" block :icon="Sparkles" :icon-right="ArrowRight" :loading="pending" class="mt-6">
-      Montar roteiro
-    </UiButton>
+    <p v-if="error && layout === 'bar'" class="mt-3 rounded-xl bg-danger-soft px-4 py-2.5 text-sm font-semibold text-danger" role="alert">{{ error }}</p>
 
     <UiSheet v-model="datesOpen" title="Quando e quem vai?">
       <div class="space-y-4">

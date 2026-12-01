@@ -34,9 +34,7 @@ watch(() => route.fullPath, () => menu.value?.removeAttribute('open'))
         <LayoutNotificationBell on-dark />
         <details ref="menu" class="group relative">
           <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-xl px-2 hover:bg-white/10">
-            <span class="flex size-9 items-center justify-center rounded-full bg-white/95 text-navy" aria-hidden="true">
-              <UserRound class="size-5" />
-            </span>
+            <AccountUserAvatar :user="auth.user" size="sm" eager class="ring-2 ring-white/80" />
             <span class="hidden font-semibold lg:inline">Minha Conta</span>
             <ChevronDown class="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>

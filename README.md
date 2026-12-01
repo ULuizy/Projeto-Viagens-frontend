@@ -73,7 +73,9 @@ Fiel aos modelos de referência (painel desktop e as três telas do app). Tudo o
 | `app/design/photo-credits.json` | Autor e licença de cada foto (exibidos em `/creditos`) |
 
 - **Tokens semânticos:** os componentes usam só nomes como `bg-surface`, `text-fg`, `bg-brand`, `bg-go` (verde) e
-  `bg-accent-soft`. O **modo escuro** é automático e só troca os valores.
+  `bg-accent-soft`. O **tema claro é o padrão**; o botão de sol/lua no topo (`components/layout/ThemeToggle.vue`,
+  `composables/useTheme.ts`) alterna para o escuro, que só troca os valores. A escolha fica no cookie `theme`
+  (classe `.dark` no `<html>`, aplicada já no SSR, sem piscar).
 - **Tipografia:** Nunito (títulos) e Inter (textos), empacotadas para funcionar offline no app.
 - **Contraste WCAG AA** (≥ 4,5:1) verificado em todos os pares texto/fundo, nos dois temas, inclusive nas capas
   coloridas das viagens (cor derivada do destino).
@@ -82,7 +84,9 @@ Fiel aos modelos de referência (painel desktop e as três telas do app). Tudo o
   para o conteúdo", `aria-live` em carregamentos e notificações, e respeito a "reduzir movimento".
 - **Interação:** botões com efeito de toque, transições entre páginas, skeletons no carregamento, progresso
   animado da pesquisa, anel do orçamento, painéis deslizantes (bottom sheets) e retorno tátil no app.
-- **Ícones:** Lucide. **Marca:** `components/brand/Logo.vue`, `public/favicon.svg` e `scripts/brand-assets.mjs`
+- **Ícones:** Phosphor (`@phosphor-icons/vue`), centralizados em `app/icons/index.ts` com o peso de cada um
+  (categorias preenchidas, setas e ações em contorno). Importe sempre de `~/icons`. **Layout:** ocupa toda a
+  largura da tela; no computador, planejador, edição, perfil e login usam duas colunas. **Marca:** `components/brand/Logo.vue`, `public/favicon.svg` e `scripts/brand-assets.mjs`
   (ícone, splash e PWA gerados a partir do mesmo desenho).
 
 ### Fotos
@@ -154,10 +158,34 @@ tests/                  Vitest: formatação, cliente da API, polling, sessão w
 O middleware de rotas apenas melhora a navegação. A segurança real está na API, que valida o token e o dono de cada
 recurso.
 
-## Dados de demonstração
+## Comparar passagens
 
-Enquanto o backend não tiver provedores reais configurados, as ofertas vêm marcadas como `demo`. A interface exibe
-um aviso e o selo "Demonstração" em cada oferta e item do roteiro, sem link de compra.
+A pesquisa reúne as companhias retornadas pela SerpApi (Google Flights) para a rota e as datas escolhidas, para comparação de preços e horários. Ida e volta são pesquisadas separadamente, com preço por trecho para um adulto; o total para mais viajantes é uma estimativa. Quando disponível, o link abre a pesquisa geral no Google Flights, não necessariamente a oferta escolhida; confirme o preço e a disponibilidade para todo o grupo antes da compra. Veja a configuração e as limitações no [README do backend](../travel-backend/README.md#passagens-aéreas-serpapi).
+
+## Foto de perfil
+
+Em **Perfil**, o botão da câmera troca a foto e "Remover foto" a apaga. A imagem é reduzida no aparelho (lado maior de
+1024 px, WebP) antes do envio, o que poupa dados móveis; o servidor valida e gera WebP em 96/256/512 px. O componente
+`AccountUserAvatar` usa `srcset` (o navegador baixa só o tamanho necessário), mostra iniciais sobre uma cor estável
+quando não há foto ou ela falha, e aparece no cabeçalho, no menu do celular e no perfil. Funciona no app Android/iOS
+(Capacitor) pelo seletor de arquivos do sistema (galeria ou câmera). Veja o [README do backend](../travel-backend/README.md#foto-de-perfil).
+
+## Origem dos dados (reais, estimativas e demonstração)
+
+O frontend não conhece nenhuma chave de fornecedor: tudo vem da API do backend, que ativa as integrações pelo
+`.env` (veja o [README do backend](../travel-backend/README.md#integrações-e-provedores)). A interface mostra, em
+cada oferta:
+
+- **Selo do tipo de dado:** "Preço consultado" (real), "Estimativa" (faixa ou preço em cache da fonte), "Demonstração"
+  (fictício) ou "Dados do fornecedor" (real, mas sem preço; o preço aparece como indisponível, nunca como zero).
+- **Fonte e data da consulta**, observações do preço (diária x total, faixa, taxas) e aviso de **consulta antiga**.
+- **Foto da API** com o crédito do autor (a foto do Google vem por link assinado do backend); se falhar, cai na
+  ilustração. "Imagem ilustrativa" continua sinalizando fotos genéricas.
+- **Link de parceiro:** quando o link de reserva gera comissão, a interface avisa. Sem link, informa o motivo.
+- **Fontes da pesquisa:** cada fonte aparece como concluída, em cache, indisponível ou não aplicável; se uma falhar,
+  os demais resultados continuam (resultados parciais). Sem credenciais, as ofertas são de demonstração.
+
+Os tipos TypeScript vêm do contrato OpenAPI: com o backend no ar, `npm run generate:types`.
 
 ## Limitações
 

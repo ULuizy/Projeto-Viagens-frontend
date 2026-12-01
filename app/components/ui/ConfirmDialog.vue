@@ -11,7 +11,7 @@ const open = computed({
 <template>
   <UiSheet v-model="open" :title="dialogs.current?.title ?? ''" :description="dialogs.current?.message">
     <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-      <UiButton variant="secondary" @click="dialogs.answer(false)">Cancelar</UiButton>
+      <UiButton variant="secondary" @click="dialogs.answer(false)">{{ dialogs.current?.cancelLabel ?? 'Cancelar' }}</UiButton>
       <UiButton :variant="dialogs.current?.danger ? 'danger' : 'primary'" @click="dialogs.answer(true)">
         {{ dialogs.current?.confirmLabel ?? 'Confirmar' }}
       </UiButton>

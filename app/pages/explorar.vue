@@ -41,7 +41,7 @@ const filtered = computed(() => {
       </div>
     </div>
 
-    <div v-if="filtered.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div v-if="filtered.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       <ExploreDestinationCard v-for="d in filtered" :key="d.key" :destination="d" />
     </div>
     <UiEmptyState v-else :icon="Search" title="Nenhum destino encontrado" text="Você pode planejar qualquer cidade: é só digitá-la no planejador." >

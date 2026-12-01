@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight, Crown, FileText, Heart, Image, Lock, LogOut, ShieldAlert, UserRound } from '~/icons'
+import { Camera, ChevronRight, Crown, FileText, Heart, Image, Lock, LogOut, ShieldAlert, Trash2 } from '~/icons'
 
 definePageMeta({ middleware: 'auth', topBar: 'solid' })
 useHead({ title: 'Perfil' })
@@ -27,6 +27,15 @@ const { run: deleteAccount, pending: deleting } = useAction(async () => {
   await navigateTo(isNativeApp() ? '/entrar' : '/')
 }, { notifyError: true })
 
+const avatar = useAvatarUpload()
+const fileInput = ref<HTMLInputElement | null>(null)
+async function onPick(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = '' // permite escolher o mesmo arquivo de novo
+  if (file) await avatar.upload.run(file)
+}
+
 const links = [
   { to: '/favoritos', label: 'Favoritos', icon: Heart, tone: 'text-danger' },
   { to: '/planos', label: 'Planos', icon: Crown, tone: 'text-purple' },
@@ -37,15 +46,35 @@ const links = [
 </script>
 
 <template>
-  <div class="mx-auto max-w-xl space-y-5">
-    <section class="card flex items-center gap-4 p-5">
-      <span class="flex size-16 items-center justify-center rounded-full bg-gradient-to-br from-brand to-navy-2 text-white" aria-hidden="true">
-        <UserRound class="size-8" />
-      </span>
+  <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+    <section class="card flex items-center gap-4 p-5 lg:col-span-2">
+      <div class="relative shrink-0">
+        <AccountUserAvatar :user="auth.user" size="xl" eager :class="avatar.pending.value && 'opacity-60'" />
+        <button
+          type="button"
+          class="tap absolute -right-1 -bottom-1 flex size-10 items-center justify-center rounded-full bg-brand text-on-brand shadow-float ring-2 ring-surface hover:bg-brand-hover disabled:opacity-60"
+          :disabled="avatar.pending.value"
+          aria-label="Alterar foto de perfil"
+          @click="fileInput?.click()"
+        >
+          <Camera class="size-5" aria-hidden="true" />
+        </button>
+        <input ref="fileInput" type="file" class="sr-only" tabindex="-1" :accept="AVATAR_ACCEPT" aria-hidden="true" @change="onPick">
+      </div>
       <div class="min-w-0">
         <h1 class="truncate font-display text-2xl font-extrabold">{{ auth.user?.username }}</h1>
         <p class="truncate text-muted">{{ auth.user?.email }}</p>
         <p class="text-xs text-muted">No {{ BRAND.name }} desde {{ formatDate(auth.user?.date_joined) }} · Plano Gratuito</p>
+        <button
+          v-if="auth.user?.avatar"
+          type="button"
+          class="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-danger hover:underline disabled:opacity-60"
+          :disabled="avatar.pending.value"
+          @click="avatar.remove.run()"
+        >
+          <Trash2 class="size-4" aria-hidden="true" /> Remover foto
+        </button>
+        <p class="sr-only" role="status" aria-live="polite">{{ avatar.pending.value ? 'Enviando foto…' : '' }}</p>
       </div>
     </section>
 

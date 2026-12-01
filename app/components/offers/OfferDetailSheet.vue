@@ -13,17 +13,19 @@ const open = computed({ get: () => props.offer !== null, set: v => !v && emit('c
   <UiSheet v-model="open" :title="offer?.title ?? ''" :description="offer ? `${CATEGORY_META[offer.category].label} · ${KIND_LABELS[offer.kind]}` : ''">
     <div v-if="offer" class="space-y-4">
       <div class="relative overflow-hidden rounded-2xl">
-        <OffersPhoto :offer="offer" :destination="destination" favorite class="aspect-[16/9]" />
+        <OffersGallery :offer="offer" :destination="destination" />
       </div>
 
       <div class="flex flex-wrap gap-1.5">
-        <SearchDataKindBadge :kind="offer.data_kind" />
+        <SearchDataKindBadge :kind="offer.data_kind" :priced="offer.price !== null" />
+        <UiBadge v-if="offer.is_stale" tone="warning">Consulta antiga: confirme o preço</UiBadge>
         <UiBadge v-for="h in offer.highlights ?? []" :key="h" tone="accent">{{ HIGHLIGHT_LABELS[h] }}</UiBadge>
       </div>
 
       <ul class="space-y-1.5 text-sm">
         <template v-if="offer.category === 'transport'">
-          <li class="flex items-center gap-2"><Clock class="size-4 text-muted" aria-hidden="true" /> {{ offer.origin_name }} → {{ offer.destination_name }} · {{ formatDateTime(offer.departure_at) }} → {{ formatDateTime(offer.arrival_at) }}</li>
+          <li class="flex items-center gap-2"><Clock class="size-4 text-muted" aria-hidden="true" /> {{ offer.origin_name }}<template v-if="offer.departure_airport"> ({{ offer.departure_airport }})</template> → {{ offer.destination_name }}<template v-if="offer.arrival_airport"> ({{ offer.arrival_airport }})</template> · {{ offer.provider === 'serpapi_flights' ? formatLocalDateTime(offer.departure_local) : formatDateTime(offer.departure_at) }} → {{ offer.provider === 'serpapi_flights' ? formatLocalDateTime(offer.arrival_local) : formatDateTime(offer.arrival_at) }}</li>
+          <li v-if="offer.provider === 'serpapi_flights'" class="text-xs text-muted">Horários locais dos aeroportos.</li>
           <li v-if="offer.duration_minutes" class="flex items-center gap-2"><Timer class="size-4 text-muted" aria-hidden="true" /> {{ formatDuration(offer.duration_minutes) }} de viagem</li>
         </template>
         <li v-if="offer.address" class="flex items-center gap-2"><MapPin class="size-4 text-muted" aria-hidden="true" /> {{ offer.address }}</li>
@@ -33,7 +35,13 @@ const open = computed({ get: () => props.offer !== null, set: v => !v && emit('c
 
       <div class="rounded-2xl bg-surface-2 p-4">
         <SearchPriceTag :offer="offer" />
-        <p class="mt-1 text-xs text-muted">{{ offer.provider_label }} · consultado em {{ formatDateTime(offer.retrieved_at) }}</p>
+        <p v-if="offer.price_note" class="mt-1 text-xs text-muted">{{ offer.price_note }}</p>
+        <p class="mt-1 text-xs text-muted">Fonte: {{ offer.provider_label }} · consultado em {{ formatDateTime(offer.retrieved_at) }}</p>
+        <p v-if="offer.image_credit && (offer.images?.length ?? 0) < 2" class="mt-1 text-xs text-muted">
+          Foto:
+          <a v-if="offer.image_credit_url" :href="offer.image_credit_url" target="_blank" rel="noopener noreferrer nofollow" class="underline">{{ offer.image_credit }}</a>
+          <template v-else>{{ offer.image_credit }}</template>
+        </p>
       </div>
 
       <div v-if="itineraries?.length" class="border-t border-line pt-4">
@@ -45,8 +53,12 @@ const open = computed({ get: () => props.offer !== null, set: v => !v && emit('c
         target="_blank"
         rel="noopener noreferrer nofollow"
         class="tap flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-brand font-bold text-brand hover:bg-brand-soft"
-      >Reservar no site do fornecedor <ExternalLink class="size-4" aria-hidden="true" /></a>
-      <p v-else class="text-center text-xs text-muted">Sem link de compra{{ offer.data_kind === 'demo' ? ' (dados de demonstração)' : '' }}.</p>
+      >{{ offer.provider === 'serpapi_flights' ? 'Ver pesquisa no Google Flights' : 'Reservar no site do fornecedor' }} <ExternalLink class="size-4" aria-hidden="true" /></a>
+      <p v-if="offer.booking_url && offer.provider === 'serpapi_flights'" class="text-center text-xs text-muted">O link abre a pesquisa de voos; confirme a tarifa e a disponibilidade no fornecedor.</p>
+      <p v-if="offer.booking_url && offer.is_affiliate" class="text-center text-xs text-muted">
+        Link de parceiro: o TripRoteiro pode receber uma comissão se você reservar, sem custo extra para você.
+      </p>
+      <p v-else-if="!offer.booking_url" class="text-center text-xs text-muted">Sem link de reserva{{ offer.data_kind === 'demo' ? ' (dados de demonstração)' : ' disponível nesta fonte' }}.</p>
     </div>
   </UiSheet>
 </template>

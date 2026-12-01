@@ -4,6 +4,8 @@ export interface ConfirmOptions {
   title: string
   message?: string
   confirmLabel?: string
+  /** Texto do botão que desiste (padrão "Cancelar"); use outro quando "cancelar" for a própria ação. */
+  cancelLabel?: string
   danger?: boolean
 }
 

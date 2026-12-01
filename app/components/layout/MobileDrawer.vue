@@ -39,7 +39,10 @@ watch(() => route.fullPath, () => (open.value = false))
 
       <nav class="flex-1 overflow-y-auto p-3" aria-label="Menu do app">
         <template v-if="signedIn">
-          <p class="px-3 pt-2 pb-3 text-sm text-muted">Olá, <strong class="text-fg">{{ auth.user?.username }}</strong></p>
+          <NuxtLink to="/conta" class="flex items-center gap-3 rounded-xl px-3 pt-2 pb-3 hover:bg-surface-2">
+            <AccountUserAvatar :user="auth.user" size="md" />
+            <span class="min-w-0 text-sm text-muted">Olá, <strong class="block truncate text-base text-fg">{{ auth.user?.username }}</strong></span>
+          </NuxtLink>
           <NuxtLink
             v-for="item in drawerItems"
             :key="item.to"

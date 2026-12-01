@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatDuration, formatMoney, formatTime, pluralize } from '~/utils/format'
+import { formatDate, formatDuration, formatLocalDateTime, formatMoney, formatTime, pluralize } from '~/utils/format'
 
 describe('formatMoney', () => {
   it('formata reais no padrão brasileiro', () => {
@@ -21,6 +21,11 @@ describe('datas e horários', () => {
   it('formata data ISO sem conversão de fuso', () => {
     expect(formatDate('2027-01-10')).toBe('10/01/2027')
     expect(formatDate(null)).toBe('—')
+  })
+
+  it('mantém o horário local informado pelo aeroporto', () => {
+    expect(formatLocalDateTime('2027-01-10 07:30')).toBe('10/01 07:30')
+    expect(formatLocalDateTime(null)).toBe('—')
   })
 
   it('formata hora e duração', () => {

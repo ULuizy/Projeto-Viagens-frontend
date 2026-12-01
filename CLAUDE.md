@@ -47,7 +47,7 @@ Este repositório contém apenas o frontend Nuxt. A API fica em `../travel-backe
 - Permitir selecionar, remover e reorganizar itens.
 - Calcular custos de transporte, hospedagem, alimentação e passeios, total da viagem, custo por pessoa e saldo do orçamento.
 - Informar valores desconhecidos, estimativas e conflitos de horário; não tratar custos desconhecidos como zero.
-- Salvar e editar o roteiro com links para os fornecedores. Não realizar reservas ou pagamentos no MVP.
+- Salvar e editar o roteiro com links para os fornecedores. As passagens aéreas são comparadas com dados da SerpApi (Google Flights); quando houver link disponível, a compra é concluída no fornecedor.
 
 ## 7. Arquitetura do frontend
 
@@ -62,6 +62,19 @@ Usar Nuxt 4 com organização de arquivos em `app/`. Separar páginas, component
 - Aplicar SSR/SEO em páginas públicas com conteúdo útil; não indexar roteiros privados ou expor dados pessoais.
 
 Telas iniciais: página inicial, cadastro/login, painel de viagens, formulário de planejamento, resultados de pesquisa por categoria e editor de roteiro com resumo de orçamento.
+
+### Dados de fornecedores na interface
+
+- Exibir sempre a fonte (`provider_label`), a data da consulta (`retrieved_at`) e o tipo do dado (`data_kind`: preço
+  consultado, estimativa, demonstração); sinalizar consulta antiga (`is_stale`) e resultados em cache.
+- Nunca apresentar dado de demonstração ou estimativa como real. Preço `null` = "indisponível"; não somar como zero.
+- Fotos vêm da API (`image_url`, inclusive links assinados do backend); exibir o crédito (`image_credit`) e cair na
+  ilustração se a foto falhar. Link de parceiro (`is_affiliate`) deve ser identificado ao usuário.
+- Mostrar fontes indisponíveis e resultados parciais (`provider_results`) sem esconder o que deu certo.
+- Passagens aéreas: comparar todas as companhias retornadas pela SerpApi e indicar quando não houver link de compra; a compra é externa.
+- Foto de perfil: reduzir no aparelho antes de enviar, usar `srcset` (96/256/512 px), ter alternativa com iniciais e nunca
+  depender do arquivo existir.
+- Chaves de fornecedores nunca existem no frontend; tudo passa pela API do backend.
 
 ## 8. Monetização e evolução
 

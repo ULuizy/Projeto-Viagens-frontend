@@ -8,6 +8,8 @@ export class ApiError extends Error {
     public code: string,
     message: string,
     public fields: Record<string, string[]> = {},
+    /** Corpo completo do erro: erros de negócio trazem dados extras (ex.: `new_amount`). */
+    public data: Record<string, unknown> = {},
   ) {
     super(message)
     this.name = 'ApiError'
@@ -31,6 +33,7 @@ export function toApiError(error: unknown): ApiError {
       data?.code ?? 'error',
       data?.message ?? 'Ocorreu um erro inesperado. Tente novamente.',
       data?.fields ?? {},
+      (data ?? {}) as Record<string, unknown>,
     )
   }
   return new ApiError(0, 'network_error', NETWORK_MESSAGE)
@@ -79,7 +82,7 @@ export function createApiClient({ baseURL, getToken, headers = {}, onUnauthorize
     get: <T>(path: string, query?: RequestOptions['query']) => request<T>('GET', path, { query }),
     post: <T>(path: string, body?: object) => request<T>('POST', path, { body }),
     patch: <T>(path: string, body: object) => request<T>('PATCH', path, { body }),
-    delete: (path: string) => request<void>('DELETE', path),
+    delete: <T = void>(path: string) => request<T>('DELETE', path),
   }
 }
 

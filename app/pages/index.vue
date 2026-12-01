@@ -11,12 +11,10 @@ useSeoMeta({
   ogDescription: BRAND.description,
   ogType: 'website',
   ogUrl: siteUrl,
-  ogImage: `${siteUrl}/images/destinos/salvador.webp`,
 })
 useHead({ link: [{ rel: 'canonical', href: siteUrl }] })
 
 const auth = useAuthStore()
-const salvador = findDestination('Salvador')!
 
 // Quem já tem conta vai para o Início do app; no app instalado, direto para o login.
 onMounted(async () => {
@@ -35,11 +33,11 @@ const features = [
 
 <template>
   <div class="space-y-14 md:space-y-20">
-    <PlannerHomeHero :spotlight="{ name: salvador.name, label: `${salvador.name} – ${salvador.state}`, text: salvador.text }" />
+    <PlannerHomeHero />
 
     <section aria-labelledby="recursos">
       <h2 id="recursos" class="text-center font-display text-3xl font-extrabold">Tudo para planejar sem estourar o orçamento</h2>
-      <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <li v-for="f in features" :key="f.title" class="card p-6">
           <span :class="['flex size-12 items-center justify-center rounded-2xl', f.tone]"><component :is="f.icon" class="size-6" aria-hidden="true" /></span>
           <h3 class="mt-4 font-display text-lg font-extrabold">{{ f.title }}</h3>
@@ -53,7 +51,7 @@ const features = [
         <h2 id="destinos" class="font-display text-3xl font-extrabold">Descubra destinos</h2>
         <NuxtLink to="/explorar" class="flex items-center gap-1 font-bold text-go hover:underline">Ver todos <ArrowRight class="size-4" aria-hidden="true" /></NuxtLink>
       </div>
-      <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <ExploreDestinationCard v-for="d in DESTINATIONS.slice(0, 4)" :key="d.key" :destination="d" />
       </div>
     </section>

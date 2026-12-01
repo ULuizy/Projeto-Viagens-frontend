@@ -3,7 +3,7 @@ defineProps<{ title: string, updatedAt: string }>()
 </script>
 
 <template>
-  <article class="mx-auto max-w-3xl space-y-5">
+  <article class="space-y-5">
     <UiPageTitle :title="title" :subtitle="`Última atualização: ${updatedAt}`" />
     <UiCard>
       <div class="legal space-y-4 text-[0.95rem] leading-relaxed">

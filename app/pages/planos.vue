@@ -21,7 +21,7 @@ const premium = [
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl space-y-8">
+  <div class="space-y-8">
     <header class="text-center">
       <h1 class="font-display text-4xl font-extrabold">Planos</h1>
       <p class="mt-2 text-muted">Comece grátis. O plano Premium está em desenvolvimento — nenhuma cobrança é feita hoje.</p>

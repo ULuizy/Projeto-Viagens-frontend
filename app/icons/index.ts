@@ -15,7 +15,7 @@ import {
   PhMagicWand, PhMagnifyingGlass, PhMapPin, PhMapTrifold, PhMinus, PhMinusCircle, PhMoon, PhMountains,
   PhMusicNotes, PhPalette, PhPath, PhPencilSimple, PhPlus, PhRobot, PhSealCheck, PhShareNetwork, PhShieldCheck,
   PhShieldWarning, PhShoppingBag, PhSignIn, PhSignOut, PhSlidersHorizontal, PhSparkle, PhStar, PhSuitcaseRolling,
-  PhSun, PhTent, PhThumbsUp, PhTimer, PhTrash, PhTray, PhTree, PhTreePalm, PhUser, PhUserPlus, PhUsers,
+  PhSun, PhTent, PhThumbsUp, PhTicket, PhTimer, PhTrash, PhTray, PhTree, PhTreePalm, PhUser, PhUserPlus, PhUsers,
   PhUsersThree, PhWallet, PhWarning, PhWarningCircle, PhX, PhXCircle,
 } from '@phosphor-icons/vue'
 import { type Component, type FunctionalComponent, h } from 'vue'
@@ -34,6 +34,7 @@ const regular = (c: Component) => icon(c, 'regular')
 
 // Categorias e recursos (preenchidos, como nos modelos)
 export const Plane = fill(PhAirplaneTilt)
+export const Ticket = fill(PhTicket)
 export const Bus = fill(PhBus)
 export const BedDouble = fill(PhBed)
 export const UtensilsCrossed = fill(PhForkKnife)

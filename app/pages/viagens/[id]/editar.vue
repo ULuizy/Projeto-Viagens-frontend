@@ -14,7 +14,8 @@ const { data: trip, pending: loading, error: loadError, refresh } = useAsyncData
 })
 
 const { run: save, pending: saving, error } = useAction(async (body: TripRequest) => {
-  await api.trips.update(id, body)
+  trip.value = await api.trips.update(id, body)
+  clearNuxtData(['trips', 'home-trips', `trip-dashboard-${id}`])
   notifications.notify('Viagem atualizada. Refaça a pesquisa se mudou datas, destino ou viajantes.', 'info')
   await navigateTo(`/viagens/${id}`)
 })
@@ -34,7 +35,7 @@ const { run: remove } = useAction(async () => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-3xl space-y-5">
+  <div class="space-y-5">
     <UiPageTitle title="Editar viagem" :subtitle="trip ? `${trip.origin} → ${trip.destination}` : undefined" />
     <UiAsyncState :pending="loading" :error="loadError" skeleton="list" @retry="refresh">
       <TripsForm v-if="trip" :initial="trip" :pending="saving" :error="error" submit-label="Salvar alterações" @submit="save">

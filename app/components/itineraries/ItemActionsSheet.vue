@@ -34,7 +34,7 @@ const index = computed(() => props.dayItems.findIndex(i => i.id === props.item?.
             </template>
             <p v-if="item.offer.address" class="mt-1 truncate text-muted">{{ item.offer.address }}</p>
             <p v-if="item.notes" class="mt-1 italic">“{{ item.notes }}”</p>
-            <SearchDataKindBadge :kind="item.offer.data_kind" class="mt-1.5" />
+            <SearchDataKindBadge :kind="item.offer.data_kind" :priced="item.offer.price !== null" class="mt-1.5" />
           </div>
         </div>
 
@@ -50,7 +50,7 @@ const index = computed(() => props.dayItems.findIndex(i => i.id === props.item?.
           target="_blank"
           rel="noopener noreferrer nofollow"
           class="tap flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-brand font-bold text-brand hover:bg-brand-soft"
-        >Reservar no fornecedor <ExternalLink class="size-4" aria-hidden="true" /></a>
+        >{{ item.offer.provider === 'serpapi_flights' ? 'Ver pesquisa no Google Flights' : 'Reservar no fornecedor' }} <ExternalLink class="size-4" aria-hidden="true" /></a>
       </template>
     </div>
   </UiSheet>

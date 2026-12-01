@@ -20,10 +20,11 @@ useSeoMeta({
     <h2>Dados que coletamos</h2>
     <ul>
       <li><strong>Conta:</strong> nome de usuário, e-mail e senha (armazenada de forma criptografada, sem acesso em texto puro).</li>
+      <li><strong>Foto de perfil (opcional):</strong> se você enviar uma foto, guardamos uma versão reduzida dela (sem os dados de localização e da câmera que a imagem original possa conter). Ela é apagada quando você a remove ou exclui sua conta.</li>
       <li><strong>Viagens:</strong> origem, destino, datas, número de viajantes, orçamento, preferências e roteiros que você cria.</li>
       <li><strong>Dados técnicos:</strong> registros de acesso necessários à segurança e ao funcionamento do serviço.</li>
     </ul>
-    <p>Não coletamos localização, contatos, fotos, dados de pagamento nem dados sensíveis, e não usamos rastreamento publicitário.</p>
+    <p>Não coletamos localização nem contatos do seu aparelho, não guardamos dados de cartão e não coletamos dados sensíveis, e não usamos rastreamento publicitário.</p>
 
     <h2>Para que usamos</h2>
     <ul>

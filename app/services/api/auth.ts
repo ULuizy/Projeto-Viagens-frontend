@@ -12,4 +12,11 @@ export const authApi = (client: ApiClient) => ({
   logout: (refresh?: string | null) => client.post<void>('/auth/logout/', refresh ? { refresh } : {}),
   me: () => client.get<User>('/auth/me/'),
   deleteAccount: () => client.delete('/auth/me/'),
+  /** Foto de perfil: multipart; o servidor valida, reprocessa (WebP 96/256/512) e devolve o usuário atualizado. */
+  uploadAvatar: (file: Blob) => {
+    const form = new FormData()
+    form.append('file', file, file.type === 'image/webp' ? 'avatar.webp' : 'avatar')
+    return client.post<User>('/auth/me/avatar/', form)
+  },
+  removeAvatar: () => client.delete<User>('/auth/me/avatar/'),
 })

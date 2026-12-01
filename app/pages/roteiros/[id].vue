@@ -33,6 +33,7 @@ async function mutate(action: () => Promise<unknown>, message?: string, close = 
   busy.value = true
   try {
     await action()
+    clearNuxtData(`trip-dashboard-${data.value!.itinerary.trip}`)
     await refresh()
     if (message) notifications.notify(message)
     if (close) selected.value = null
@@ -65,6 +66,7 @@ function startRename() {
 }
 const { run: rename, pending: savingName } = useAction(async () => {
   await api.itineraries.rename(id, name.value)
+  clearNuxtData(`trip-dashboard-${data.value!.itinerary.trip}`)
   await refresh()
   renaming.value = false
   notifications.notify('Roteiro salvo.')
@@ -75,6 +77,7 @@ const { run: removeItinerary } = useAction(async () => {
   if (!ok) return
   const tripId = data.value!.itinerary.trip
   await api.itineraries.remove(id)
+  clearNuxtData(`trip-dashboard-${tripId}`)
   notifications.notify('Roteiro excluído.', 'info')
   await navigateTo(`/viagens/${tripId}`)
 }, { notifyError: true })

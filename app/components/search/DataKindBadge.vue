@@ -2,7 +2,8 @@
 import { BadgeCheck, Calculator, FlaskConical } from '~/icons'
 import type { DataKind } from '~/types'
 
-defineProps<{ kind: DataKind }>()
+const props = withDefaults(defineProps<{ kind: DataKind, priced?: boolean }>(), { priced: true })
+const label = computed(() => (props.kind === 'real' && !props.priced ? 'Dados do fornecedor' : DATA_KIND_LABELS[props.kind]))
 const styles = {
   real: { tone: 'success', icon: BadgeCheck },
   estimate: { tone: 'warning', icon: Calculator },
@@ -11,5 +12,5 @@ const styles = {
 </script>
 
 <template>
-  <UiBadge :tone="styles[kind].tone" :icon="styles[kind].icon">{{ DATA_KIND_LABELS[kind] }}</UiBadge>
+  <UiBadge :tone="styles[kind].tone" :icon="styles[kind].icon">{{ label }}</UiBadge>
 </template>

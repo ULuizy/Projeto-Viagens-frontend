@@ -47,7 +47,7 @@ const TABS: { value: Tab, label: string }[] = [
 ]
 const initialTab = TABS.find(t => t.value === route.query.aba)?.value ?? 'summary'
 const tab = ref<Tab>(initialTab)
-const sort = ref<OfferSort>((Object.keys(SORT_LABELS) as OfferSort[]).find(s => s === route.query.ordem) ?? 'best_value')
+const sort = ref<OfferSort>((Object.keys(SORT_LABELS) as OfferSort[]).find(s => s === route.query.ordem) ?? (route.query.meio === 'flight' ? 'price' : 'best_value'))
 const filters = ref<OfferFilters>({
   category: initialTab === 'summary' ? 'transport' : initialTab,
   kind: route.query.meio === 'flight' || route.query.meio === 'bus' ? route.query.meio : undefined,
@@ -162,6 +162,8 @@ function shareResults() {
 
     <SearchJobStatus v-if="job && !job.is_finished" :job="job" class="card p-4" />
     <SearchDemoNotice v-if="job?.contains_demo" />
+
+    <p v-if="tab === 'transport' && filters.kind === 'flight'" class="text-sm text-muted">Compare os voos por preço, horário e duração. Os preços consultados são por adulto; o total para o grupo é estimado e não garante a mesma tarifa ou disponibilidade para todos. Confirme no fornecedor.</p>
 
     <!-- Abas (pílulas) -->
     <div class="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0 no-scrollbar" role="tablist" aria-label="Categorias">

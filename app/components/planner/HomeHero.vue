@@ -7,12 +7,30 @@
 import { MapPin } from '~/icons'
 import type { PlannerDraft } from '~/composables/useTripPlanner'
 
-defineProps<{ initial?: Partial<PlannerDraft>, spotlight?: { name: string, label: string, text: string } }>()
+defineProps<{ initial?: Partial<PlannerDraft> }>()
+
+const slides = [
+  { name: 'Rio de Janeiro', landmark: 'Pão de Açúcar', image: '/images/destinos/rio-de-janeiro.webp' },
+  { name: 'Foz do Iguaçu', landmark: 'Cataratas do Iguaçu', image: '/images/destinos/foz-do-iguacu.webp' },
+  { name: 'Fernando de Noronha', landmark: 'Morro Dois Irmãos', image: '/images/destinos/fernando-de-noronha.webp' },
+  { name: 'Salvador', landmark: 'Pelourinho', image: '/images/destinos/salvador.webp' },
+]
+const activeSlide = ref(0)
+let carouselTimer: ReturnType<typeof setInterval> | undefined
+
+onMounted(() => {
+  carouselTimer = window.setInterval(() => {
+    activeSlide.value = (activeSlide.value + 1) % slides.length
+  }, 6000)
+})
+onBeforeUnmount(() => {
+  if (carouselTimer) clearInterval(carouselTimer)
+})
 </script>
 
 <template>
   <div>
-    <MediaHeroBanner :destination="spotlight?.name ?? 'Salvador'" scene="city" class="lg:min-h-[23rem]!">
+    <MediaHeroBanner :destination="slides[activeSlide].name" :image="slides[activeSlide].image" scene="city" class="lg:min-h-[22rem]!">
       <div class="max-w-2xl pb-16 lg:pb-28">
         <!-- celular -->
         <h1 class="font-display text-[2.6rem] leading-[1.05] font-extrabold drop-shadow-sm lg:hidden">
@@ -36,12 +54,19 @@ defineProps<{ initial?: Partial<PlannerDraft>, spotlight?: { name: string, label
       </div>
 
       <template #overlay>
-        <div
-          v-if="spotlight"
-          class="absolute right-5 bottom-28 hidden max-w-60 rounded-2xl bg-navy/85 p-4 text-white shadow-xl backdrop-blur lg:block"
-        >
-          <p class="flex items-center gap-1.5 font-display text-lg font-extrabold"><MapPin class="size-5" aria-hidden="true" /> {{ spotlight.label }}</p>
-          <p class="mt-1 text-sm text-white/90">{{ spotlight.text }}</p>
+        <div class="absolute inset-x-4 bottom-20 z-20 flex items-center justify-between gap-2 lg:inset-x-10 lg:top-1/2 lg:bottom-auto lg:ml-auto lg:max-w-[22rem] lg:-translate-y-1/2 lg:justify-end">
+          <p class="flex max-w-[58%] min-w-0 items-center gap-1.5 truncate rounded-full bg-navy/75 px-3 py-2 text-xs font-bold text-white shadow-lg backdrop-blur sm:max-w-none sm:text-sm">
+            <MapPin class="size-4 shrink-0" aria-hidden="true" />
+            <span class="truncate">{{ slides[activeSlide].name }} <span class="hidden text-white/70 sm:inline">· {{ slides[activeSlide].landmark }}</span></span>
+          </p>
+          <div class="flex shrink-0 items-center gap-1.5 rounded-full bg-navy/75 px-3 py-2 shadow-lg backdrop-blur" role="img" :aria-label="`Foto ${activeSlide + 1} de ${slides.length}`">
+            <span
+              v-for="(slide, index) in slides"
+              :key="slide.name"
+              :class="['rounded-full transition-all duration-500', activeSlide === index ? 'h-2 w-5 bg-white' : 'size-2 bg-white/50']"
+              aria-hidden="true"
+            />
+          </div>
         </div>
         <div class="absolute inset-x-10 bottom-6 hidden lg:block">
           <PlannerForm :initial="initial" layout="bar" />

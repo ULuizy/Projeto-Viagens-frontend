@@ -53,6 +53,34 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/me/avatar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Enviar foto de perfil
+         * @description Reencoda a imagem em WebP quadrado (96/256/512 px), remove metadados (EXIF/GPS) e substitui a foto anterior. Aceita JPEG, PNG e WebP de até 5 MB.
+         */
+        put: operations["auth_me_avatar_update"];
+        /**
+         * Enviar foto de perfil
+         * @description Reencoda a imagem em WebP quadrado (96/256/512 px), remove metadados (EXIF/GPS) e substitui a foto anterior. Aceita JPEG, PNG e WebP de até 5 MB.
+         */
+        post: operations["auth_me_avatar_create"];
+        /**
+         * Remover foto de perfil
+         * @description Foto de perfil do próprio usuário (sempre a do usuário autenticado: não há id na rota).
+         */
+        delete: operations["auth_me_avatar_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/refresh/": {
         parameters: {
             query?: never;
@@ -246,6 +274,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/routes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Distância e tempo de deslocamento entre dois pontos
+         * @description Usa os provedores de rota ativos; sem nenhum, devolve estimativa em linha reta (estimated=true).
+         */
+        get: operations["routes_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/search/{id}/": {
         parameters: {
             query?: never;
@@ -389,6 +437,13 @@ export interface components {
             refresh?: string;
             user: components["schemas"]["User"];
         };
+        AvatarUploadRequest: {
+            /**
+             * Format: binary
+             * @description Foto JPEG, PNG ou WebP de até 5 MB (até 25 megapixels).
+             */
+            file: string;
+        };
         /** @enum {unknown} */
         BlankEnum: "";
         /**
@@ -509,10 +564,7 @@ export interface components {
         };
         ItineraryDay: {
             readonly id: number;
-            /**
-             * Dia
-             * Format: int64
-             */
+            /** Dia */
             number: number;
             /**
              * Data
@@ -523,10 +575,7 @@ export interface components {
         };
         ItineraryDayRef: {
             readonly id: number;
-            /**
-             * Dia
-             * Format: int64
-             */
+            /** Dia */
             number: number;
             /**
              * Data
@@ -535,10 +584,7 @@ export interface components {
             date: string;
         };
         ItineraryDayRefRequest: {
-            /**
-             * Dia
-             * Format: int64
-             */
+            /** Dia */
             number: number;
             /**
              * Data
@@ -623,9 +669,11 @@ export interface components {
          * @description * `search_completed` - Pesquisa concluída
          *     * `search_partial` - Pesquisa concluída com falhas
          *     * `search_failed` - Pesquisa falhou
+         *     * `booking_confirmed` - Passagem confirmada
+         *     * `booking_attention` - Passagem requer atenção
          * @enum {string}
          */
-        NotificationKindEnum: "search_completed" | "search_partial" | "search_failed";
+        NotificationKindEnum: "search_completed" | "search_partial" | "search_failed" | "booking_confirmed" | "booking_attention";
         NotificationList: {
             unread_count: number;
             results: components["schemas"]["Notification"][];
@@ -640,6 +688,21 @@ export interface components {
             readonly estimated_total: string | null;
             readonly highlights: components["schemas"]["HighlightsEnum"][];
             readonly is_stale: boolean;
+            /** @description Primeira foto (atalho para images[0].url). */
+            readonly image_url: string;
+            /** @description Crédito da primeira foto. */
+            readonly image_credit: string;
+            readonly image_credit_url: string;
+            /** @description Galeria: 1 a PLACE_PHOTOS_MAX fotos com crédito, na ordem de exibição. */
+            readonly images: {
+                [key: string]: string;
+            }[];
+            /** @description O link de reserva gera comissão (link de parceiro). */
+            readonly is_affiliate: boolean;
+            readonly departure_local: string;
+            readonly arrival_local: string;
+            readonly departure_airport: string;
+            readonly arrival_airport: string;
             category: components["schemas"]["OfferCategoryEnum"];
             kind: components["schemas"]["OfferKindEnum"];
             direction?: components["schemas"]["DirectionEnum"] | components["schemas"]["BlankEnum"];
@@ -660,7 +723,6 @@ export interface components {
             price_note?: string;
             /** Format: decimal */
             rating?: string | null;
-            /** Format: int64 */
             rating_count?: number | null;
             /** Localização */
             address?: string;
@@ -674,24 +736,18 @@ export interface components {
             departure_at?: string | null;
             /** Format: date-time */
             arrival_at?: string | null;
-            /** Format: int64 */
             duration_minutes?: number | null;
             /** Format: time */
             opens_at?: string | null;
             /** Format: time */
             closes_at?: string | null;
-            /**
-             * Tempo médio de visita
-             * Format: int64
-             */
+            /** Tempo médio de visita */
             visit_minutes?: number | null;
             /** Tipo de comida */
             cuisine?: string;
             tags?: unknown;
             /** Link de compra/reserva */
             booking_url?: string;
-            /** Foto */
-            image_url?: string;
             /**
              * Consultado em
              * Format: date-time
@@ -747,7 +803,6 @@ export interface components {
             price_note?: string;
             /** Format: decimal */
             rating?: string | null;
-            /** Format: int64 */
             rating_count?: number | null;
             /** Localização */
             address?: string;
@@ -761,24 +816,18 @@ export interface components {
             departure_at?: string | null;
             /** Format: date-time */
             arrival_at?: string | null;
-            /** Format: int64 */
             duration_minutes?: number | null;
             /** Format: time */
             opens_at?: string | null;
             /** Format: time */
             closes_at?: string | null;
-            /**
-             * Tempo médio de visita
-             * Format: int64
-             */
+            /** Tempo médio de visita */
             visit_minutes?: number | null;
             /** Tipo de comida */
             cuisine?: string;
             tags?: unknown;
             /** Link de compra/reserva */
             booking_url?: string;
-            /** Foto */
-            image_url?: string;
             /**
              * Consultado em
              * Format: date-time
@@ -921,6 +970,14 @@ export interface components {
             email: string;
             password: string;
         };
+        Route: {
+            distance_m: number;
+            duration_s: number;
+            /** @description Fonte da rota ou 'estimate' (linha reta com fator de desvio). */
+            provider: string;
+            /** @description True quando não é uma rota real, só uma estimativa. */
+            estimated: boolean;
+        };
         SearchJob: {
             readonly id: number;
             readonly trip: number;
@@ -1049,6 +1106,10 @@ export interface components {
              * Format: date-time
              */
             readonly date_joined: string;
+            /** @description Foto de perfil em 3 tamanhos ({'96': url, '256': url, '512': url}) ou null. As URLs são imutáveis (hash no nome). */
+            readonly avatar: {
+                [key: string]: string;
+            } | null;
         };
     };
     responses: never;
@@ -1151,6 +1212,71 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    auth_me_avatar_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["AvatarUploadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+        };
+    };
+    auth_me_avatar_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["AvatarUploadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+        };
+    };
+    auth_me_avatar_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
             };
         };
     };
@@ -1523,6 +1649,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    routes_retrieve: {
+        parameters: {
+            query: {
+                destination_lat: number;
+                destination_lng: number;
+                /**
+                 * @description * `drive` - drive
+                 *     * `walk` - walk
+                 */
+                mode?: "drive" | "walk";
+                origin_lat: number;
+                origin_lng: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Route"];
+                };
             };
         };
     };

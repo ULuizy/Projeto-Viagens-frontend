@@ -58,6 +58,7 @@ export default defineNuxtConfig({
         '/conta': privatePage,
         '/inicio': privatePage,
         '/favoritos': privatePage,
+        '/passagens/**': privatePage,
         // Login e cadastro: sem SSR (quem já está logado é redirecionado sem divergência de hidratação).
         '/entrar': privatePage,
         '/cadastro': { ssr: false },

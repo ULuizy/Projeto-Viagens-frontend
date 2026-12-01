@@ -26,7 +26,7 @@ const { data, pending, error, refresh } = useAsyncData('trips', () => api.trips.
           <UiButton to="/viagens/nova" variant="cta" size="lg" :icon="Plus">Planejar minha primeira viagem</UiButton>
         </UiEmptyState>
       </template>
-      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         <li v-for="(trip, index) in data?.results" :key="trip.id" class="animate-rise" :style="{ animationDelay: `${index * 50}ms` }">
           <TripsCard :trip="trip" />
         </li>

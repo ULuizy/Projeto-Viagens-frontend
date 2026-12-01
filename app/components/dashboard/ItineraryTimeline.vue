@@ -37,7 +37,7 @@ const days = computed(() =>
     <ol v-if="itinerary" class="relative flex-1 space-y-4 p-4 pl-5 md:p-5">
       <span class="absolute top-6 bottom-6 left-[1.6rem] w-0.5 bg-go/40 md:left-[1.85rem]" aria-hidden="true" />
       <li v-for="day in days" :key="day.id" class="relative flex gap-3">
-        <span class="relative z-10 mt-1 size-3.5 shrink-0 rounded-full border-[3px] border-go bg-surface" aria-hidden="true" />
+        <span class="relative z-10 mt-1 size-5 shrink-0 rounded-full border-[3px] border-go bg-surface" aria-hidden="true" />
         <component :is="day.icon" class="mt-0.5 size-6 shrink-0 text-brand" aria-hidden="true" />
         <div class="min-w-0">
           <p class="font-display font-extrabold">{{ day.label }}</p>
