@@ -11,8 +11,8 @@ defineProps<{ steps: TripStep[], dark?: boolean }>()
 
 <template>
   <ol class="flex items-center" aria-label="Etapas do planejamento">
-    <li v-for="(step, index) in steps" :key="step.id" :class="['flex items-center', index < steps.length - 1 && 'flex-1']" :aria-current="step.current ? 'step' : undefined">
-      <span class="flex items-center gap-1.5 sm:gap-2">
+    <li v-for="(step, index) in steps" :key="step.id" :class="['flex items-start min-[400px]:items-center', index < steps.length - 1 && 'flex-1']" :aria-current="step.current ? 'step' : undefined">
+      <span class="flex flex-col items-center gap-1 min-[400px]:flex-row min-[400px]:gap-1.5 sm:gap-2">
         <span
           :class="['flex size-6 shrink-0 items-center sm:size-7 justify-center rounded-full text-xs font-extrabold',
                    step.done ? 'bg-go text-on-go' : step.current ? 'bg-brand text-on-brand ring-4 ring-brand/20' : dark ? 'bg-white/20 text-white' : 'bg-surface-2 text-muted']"
@@ -24,7 +24,7 @@ defineProps<{ steps: TripStep[], dark?: boolean }>()
           {{ step.label }}<span class="sr-only">{{ step.done ? ' (concluída)' : step.current ? ' (etapa atual)' : ' (pendente)' }}</span>
         </span>
       </span>
-      <span v-if="index < steps.length - 1" :class="['mx-1.5 h-0.5 min-w-2 flex-1 rounded-full sm:mx-3', step.done ? 'bg-go' : dark ? 'bg-white/25' : 'bg-line']" aria-hidden="true" />
+      <span v-if="index < steps.length - 1" :class="['mx-1.5 mt-3 h-0.5 min-w-2 flex-1 rounded-full min-[400px]:mt-0 sm:mx-3', step.done ? 'bg-go' : dark ? 'bg-white/25' : 'bg-line']" aria-hidden="true" />
     </li>
   </ol>
 </template>

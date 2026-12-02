@@ -31,12 +31,12 @@ const isPublicPage = computed(() => !signedIn.value)
       id="conteudo"
       :class="['page-container relative flex-1',
                'pt-4 md:pt-6',
-               signedIn ? 'pb-28 md:pb-12' : 'pb-12']"
+               signedIn ? 'pb-[calc(var(--sab)+6rem)] md:pb-12' : 'pb-[calc(var(--sab)+3rem)]']"
     >
       <slot />
     </main>
 
-    <footer v-if="!native && isPublicPage" class="page-container pb-8 text-xs text-muted">
+    <footer v-if="!native && isPublicPage" class="page-container pb-[calc(var(--sab)+2rem)] text-xs text-muted">
       <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
         <p>© {{ new Date().getFullYear() }} {{ BRAND.name }}. Preços e disponibilidade são definidos pelos fornecedores e podem mudar.</p>
         <nav class="flex gap-4 font-semibold" aria-label="Institucional">
@@ -53,7 +53,7 @@ const isPublicPage = computed(() => !signedIn.value)
 
     <div
       :class="['fixed inset-x-4 z-50 mx-auto flex max-w-sm flex-col gap-2 md:right-6 md:left-auto md:mx-0',
-               signedIn ? 'bottom-24 md:bottom-6' : 'bottom-6']"
+               signedIn ? 'bottom-[calc(var(--sab)+5rem)] md:bottom-6' : 'bottom-[calc(var(--sab)+1.5rem)]']"
       aria-live="polite"
     >
       <TransitionGroup name="toast">

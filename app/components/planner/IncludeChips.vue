@@ -18,18 +18,18 @@ const options = [
 <template>
   <fieldset>
     <legend class="mb-3 font-display text-lg font-extrabold">O que incluir no seu roteiro?</legend>
-    <div class="grid grid-cols-2 gap-2.5">
+    <div class="grid grid-cols-1 gap-2.5 min-[340px]:grid-cols-2">
       <label
         v-for="o in options"
         :key="o.value"
-        :class="['tap group relative flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl px-4 text-[0.98rem] font-semibold ring-2 ring-transparent transition has-focus-visible:outline-2 has-focus-visible:outline-brand',
+        :class="['tap group relative flex min-h-12 cursor-pointer items-center gap-2 rounded-xl px-3 text-[clamp(0.85rem,3.8vw,0.98rem)] font-semibold ring-2 ring-transparent transition has-focus-visible:outline-2 has-focus-visible:outline-brand',
                  o.tone, o.ring]"
       >
         <input v-model="model" class="sr-only" type="checkbox" :value="o.value" @change="haptics.tap()">
         <component :is="o.icon" class="size-5 shrink-0" aria-hidden="true" />
-        <span class="flex-1">{{ o.label }}</span>
-        <span :class="['hidden size-6 items-center justify-center rounded-full group-has-checked:flex', o.check]" aria-hidden="true">
-          <Check class="size-4" />
+        <span class="min-w-0 flex-1">{{ o.label }}</span>
+        <span :class="['absolute -top-1.5 -right-1 hidden size-5 items-center justify-center rounded-full ring-2 ring-bg group-has-checked:flex', o.check]" aria-hidden="true">
+          <Check class="size-3.5" />
         </span>
       </label>
     </div>

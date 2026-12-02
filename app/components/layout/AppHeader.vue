@@ -12,13 +12,14 @@ watch(() => route.fullPath, () => menu.value?.removeAttribute('open'))
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 hidden border-b border-line bg-surface text-fg md:block">
-    <nav class="page-container flex h-[4.5rem] items-center gap-4" aria-label="Principal">
+  <header class="safe-top sticky top-0 z-30 hidden border-b border-line bg-surface text-fg md:block">
+    <nav class="page-container flex min-h-[4.5rem] flex-wrap items-center gap-x-4 lg:flex-nowrap" aria-label="Principal">
       <NuxtLink :to="signedIn ? '/inicio' : '/'" class="mr-auto shrink-0" :aria-label="`${BRAND.name} — início`">
         <BrandLogo />
       </NuxtLink>
 
-      <ul class="flex items-center gap-0.5 lg:gap-1">
+      <!-- Tablet: os links ocupam uma segunda linha; no computador, ficam ao lado da marca. -->
+      <ul class="no-scrollbar order-last flex w-full items-center gap-0.5 overflow-x-auto pb-2 lg:order-none lg:w-auto lg:gap-1 lg:overflow-visible lg:pb-0">
         <li v-for="item in TOP_NAV" :key="item.to" :class="item.to === '/planos' || item.to === '/explorar' || signedIn ? '' : 'hidden'">
           <NuxtLink
             :to="item.to"

@@ -25,7 +25,7 @@ const status = computed(() => {
       <span :class="['absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-bold', status.tone]">{{ status.label }}</span>
       <div class="absolute inset-x-4 bottom-3 text-white">
         <h2 class="font-display text-2xl leading-tight font-extrabold">
-          <NuxtLink :to="`/viagens/${trip.id}`" class="after:absolute after:inset-0 focus-visible:outline-none">{{ trip.destination }}</NuxtLink>
+          {{ trip.destination }}
         </h2>
         <p class="text-sm font-semibold text-white/90">de {{ trip.origin }}</p>
       </div>
@@ -39,9 +39,14 @@ const status = computed(() => {
         <Wallet class="size-6 shrink-0 text-brand" aria-hidden="true" />
         <p class="text-xs text-muted">Orçamento <span class="block font-display text-lg leading-tight font-extrabold text-fg">{{ formatMoneyShort(trip.total_budget, trip.currency) }}</span></p>
       </div>
-      <p :class="['mt-auto flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 text-sm font-bold', status.done ? 'border-line text-muted' : 'border-brand text-brand']">
+      <!-- `after:inset-0` estica o link para o card inteiro; por isso ele não pode ficar dentro de um elemento posicionado. -->
+      <NuxtLink
+        :to="`/viagens/${trip.id}`"
+        :aria-label="`${status.done ? 'Ver viagem' : 'Continuar planejamento'}: ${trip.destination}`"
+        :class="['mt-auto flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 text-sm font-bold after:absolute after:inset-0', status.done ? 'border-line text-muted' : 'border-brand text-brand']"
+      >
         {{ status.done ? 'Ver viagem' : 'Continuar planejamento' }} <ArrowRight class="size-4" aria-hidden="true" />
-      </p>
+      </NuxtLink>
     </div>
   </article>
 </template>

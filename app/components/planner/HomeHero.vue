@@ -37,9 +37,9 @@ onBeforeUnmount(() => {
 <template>
   <div>
     <MediaHeroBanner :destination="current.name" scene="city" transition="slide" class="lg:min-h-[27rem]!">
-      <div class="max-w-2xl pb-16 lg:pb-44">
+      <div class="max-w-2xl pb-[6.5rem] lg:pb-44">
         <!-- celular -->
-        <h1 class="font-display text-[2.15rem] leading-[1.1] font-extrabold drop-shadow-sm lg:hidden">
+        <h1 class="font-display text-[clamp(1.75rem,9vw,2.15rem)] leading-[1.1] font-extrabold drop-shadow-sm lg:hidden">
           Planeje sua<br>próxima viagem
         </h1>
         <p class="mt-3 max-w-xs text-lg leading-snug text-white/95 lg:hidden">Roteiros sob medida, experiências inesquecíveis.</p>

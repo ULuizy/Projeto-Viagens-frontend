@@ -29,8 +29,8 @@ watch(() => route.fullPath, () => (open.value = false))
     @close="open = false"
     @click="(e) => e.target === dialog && (open = false)"
   >
-    <div class="safe-top flex h-full flex-col bg-surface shadow-2xl">
-      <div class="flex items-center justify-between bg-navy px-4 py-4 text-white">
+    <div class="flex h-full flex-col bg-surface shadow-2xl">
+      <div class="flex items-center justify-between bg-navy px-4 pt-[calc(var(--sat)+1rem)] pb-4 text-white">
         <BrandLogo on-dark size="sm" />
         <button class="flex size-11 items-center justify-center rounded-xl hover:bg-white/10" aria-label="Fechar menu" @click="open = false">
           <X class="size-6" aria-hidden="true" />
@@ -64,7 +64,7 @@ watch(() => route.fullPath, () => (open.value = false))
         <NuxtLink to="/creditos" class="flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-muted hover:bg-surface-2"><Image class="size-5" aria-hidden="true" /> Créditos das fotos</NuxtLink>
       </nav>
 
-      <div v-if="signedIn" class="safe-bottom border-t border-line p-3">
+      <div v-if="signedIn" class="border-t border-line p-3 pb-[calc(var(--sab)+0.75rem)]">
         <button class="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 font-semibold text-danger hover:bg-danger-soft" @click="emit('logout')">
           <LogOut class="size-5" aria-hidden="true" /> Sair
         </button>

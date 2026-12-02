@@ -74,7 +74,7 @@ watch(() => props.destination ?? null, name => show(name))
     <div class="absolute inset-0 -z-10 bg-navy/25 md:bg-navy/10" aria-hidden="true" />
     <div class="absolute inset-0 -z-10 bg-gradient-to-b from-navy/80 via-navy/45 to-navy/20 md:bg-gradient-to-r md:from-navy/85 md:via-navy/50 md:to-navy/0" aria-hidden="true" />
     <div class="absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b from-navy/70 to-transparent md:hidden" aria-hidden="true" />
-    <div class="safe-top relative px-5 pt-16 pb-6 [text-shadow:0_1px_12px_rgb(7_23_47/0.55)] md:px-10 md:pt-10 md:pb-8">
+    <div class="relative px-5 pt-[calc(var(--sat)+4rem)] pb-6 [text-shadow:0_1px_12px_rgb(7_23_47/0.55)] md:px-10 md:pt-10 md:pb-8">
       <slot />
     </div>
     <slot name="overlay" />

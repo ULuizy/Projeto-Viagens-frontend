@@ -39,14 +39,15 @@ const unitLabel = computed(() => {
       :class="['tap card flex w-full overflow-hidden text-left transition hover:shadow-float', best && 'ring-2 ring-highlight']"
       @click="$emit('open')"
     >
-      <div :class="['w-24 shrink-0 self-stretch sm:w-36', offer.kind === 'flight' && 'bg-white']">
+      <div :class="['w-[clamp(4.5rem,22vw,6rem)] shrink-0 self-stretch sm:w-36', offer.kind === 'flight' && 'bg-white']">
         <OffersPhoto :offer="offer" :destination="destination" class="size-full" />
       </div>
-      <div class="flex min-w-0 flex-1 gap-2 p-3 sm:p-3.5">
+      <!-- Celular: o preço vai abaixo dos detalhes, para o título não ser cortado; em telas largas, fica à direita. -->
+      <div class="flex min-w-0 flex-1 flex-col gap-2 p-3 min-[420px]:flex-row sm:p-3.5">
         <div class="min-w-0 flex-1">
           <h3 class="flex items-center gap-1.5 font-display text-base leading-tight font-extrabold">
             <component :is="icon" :class="['size-5 shrink-0', meta.text]" aria-hidden="true" />
-            <span class="truncate">{{ heading }}</span>
+            <span class="min-w-0">{{ heading }}</span>
           </h3>
           <template v-if="offer.category === 'transport'">
             <p class="mt-1 text-[0.8rem] leading-snug text-muted">{{ offer.origin_name }} → {{ offer.destination_name }}</p>
@@ -73,8 +74,8 @@ const unitLabel = computed(() => {
             </div>
           </template>
         </div>
-        <div class="flex shrink-0 flex-col items-end justify-between text-right">
-          <ChevronRight class="size-5 text-muted" aria-hidden="true" />
+        <div class="flex shrink-0 items-end justify-end text-right min-[420px]:flex-col min-[420px]:justify-between">
+          <ChevronRight class="hidden size-5 text-muted min-[420px]:block" aria-hidden="true" />
           <div>
             <p v-if="!isFree && offer.price !== null" class="text-[0.7rem] text-muted">A partir de</p>
             <p v-if="isFree" class="font-display text-xl font-extrabold text-go">Grátis</p>

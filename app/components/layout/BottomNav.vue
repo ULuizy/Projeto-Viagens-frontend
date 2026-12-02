@@ -6,12 +6,12 @@ const haptics = useHaptics()
 
 <template>
   <nav class="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface md:hidden" aria-label="Navegação do app">
-    <ul class="mx-auto grid max-w-lg grid-cols-5">
+    <ul class="mx-auto grid max-w-lg grid-cols-[repeat(5,minmax(max-content,1fr))]">
       <li v-for="item in BOTTOM_NAV" :key="item.to">
         <NuxtLink
           :to="item.to"
           :aria-current="item.match(route.path) ? 'page' : undefined"
-          :class="['tap flex min-h-16 flex-col items-center justify-center gap-1 text-[0.66rem] leading-tight font-semibold tracking-tight whitespace-nowrap',
+          :class="['tap flex min-h-15 flex-col items-center justify-center gap-1 px-0.5 text-[clamp(0.6rem,2.8vw,0.66rem)] leading-tight font-semibold tracking-tight whitespace-nowrap',
                    item.match(route.path) ? 'text-brand' : 'text-muted']"
           @click="haptics.tap()"
         >

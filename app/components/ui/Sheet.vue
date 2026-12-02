@@ -32,7 +32,7 @@ function onBackdrop(event: MouseEvent) {
     @close="open = false"
     @click="onBackdrop"
   >
-    <div class="safe-bottom max-h-[88dvh] overflow-y-auto rounded-t-3xl border border-line bg-surface p-5 shadow-2xl md:rounded-3xl">
+    <div class="max-h-[88dvh] overflow-y-auto rounded-t-3xl border border-line bg-surface p-5 pb-[calc(var(--sab)+1.25rem)] shadow-2xl md:rounded-3xl md:pb-5">
       <div class="mx-auto mb-3 h-1.5 w-10 rounded-full bg-line md:hidden" aria-hidden="true" />
       <header class="mb-4 flex items-start justify-between gap-3">
         <div>
