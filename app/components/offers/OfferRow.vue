@@ -104,8 +104,8 @@ const unitLabel = computed(() => {
         :icon-right="ExternalLink"
         class="ml-auto"
       >{{ link.matches_property ? 'Reservar' : 'Consultar' }} na {{ link.label }}</UiButton>
-      <p v-if="offer.booking_links?.length" class="w-full text-right text-[0.68rem] leading-snug text-muted">
-        Link de parceiro: o TripRoteiro pode receber comissão se você reservar, sem custo extra.
+      <p v-if="offer.booking_links?.length" class="w-full text-right text-xs leading-snug text-muted">
+        {{ offer.booking_links[0]!.disclosure }}
       </p>
     </div>
   </article>

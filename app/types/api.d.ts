@@ -291,6 +291,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/offers/{id}/deals/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Comparar preços de uma hospedagem entre sites
+         * @description Consulta os detalhes da propriedade na fonte (uma consulta, com cache). Não altera a oferta.
+         */
+        post: operations["offers_deals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/routes/": {
         parameters: {
             query?: never;
@@ -322,6 +342,26 @@ export interface paths {
         get: operations["search_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search/{id}/more/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Carregar mais hospedagens
+         * @description Busca a próxima página na fonte (uma consulta) e acrescenta as ofertas à pesquisa.
+         */
+        post: operations["search_more_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -511,6 +551,15 @@ export interface components {
          * @enum {string}
          */
         BudgetTypeEnum: "total" | "per_person";
+        ComparedDeal: {
+            /** @description Site de reservas. */
+            source: string;
+            /** Format: decimal */
+            rate_per_night: string;
+            free_cancellation: boolean;
+            /** @description Link do Google para o site (sem comissão); vazio se não veio. */
+            url: string;
+        };
         CostSummary: {
             currency: string;
             by_category: {
@@ -1028,6 +1077,12 @@ export interface components {
             accommodation_type?: components["schemas"]["AccommodationTypeEnum"];
             interests?: components["schemas"]["InterestsEnum"][];
         };
+        PriceComparison: {
+            /** Format: date-time */
+            retrieved_at: string;
+            deals: components["schemas"]["ComparedDeal"][];
+            booking_links: components["schemas"]["BookingLink"][];
+        };
         /**
          * @description * `per_person` - por pessoa
          *     * `per_night` - por diária
@@ -1086,6 +1141,8 @@ export interface components {
             };
             readonly contains_demo: boolean;
             readonly is_finished: boolean;
+            /** @description Há mais hospedagens a carregar em POST /search/{id}/more/ (uma consulta à fonte). */
+            readonly has_more_accommodations: boolean;
             readonly message: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -1799,6 +1856,27 @@ export interface operations {
             };
         };
     };
+    offers_deals_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceComparison"];
+                };
+            };
+        };
+    };
     routes_retrieve: {
         parameters: {
             query: {
@@ -1829,6 +1907,27 @@ export interface operations {
         };
     };
     search_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchJob"];
+                };
+            };
+        };
+    };
+    search_more_create: {
         parameters: {
             query?: never;
             header?: never;

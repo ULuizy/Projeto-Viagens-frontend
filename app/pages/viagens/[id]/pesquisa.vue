@@ -2,7 +2,7 @@
 /** "Opções para Salvador (BA)": comparação com abas, ordenação, filtros e resumo do orçamento. */
 import { ArrowRight, ChevronDown, Heart, SearchX, Share2, SlidersHorizontal, WandSparkles } from '~/icons'
 import { toApiError } from '~/services/api/client'
-import type { Offer, OfferCategory, OfferFilters, OfferSort } from '~/types'
+import type { Offer, OfferCategory, OfferFilters, OfferKind, OfferSort } from '~/types'
 
 definePageMeta({ middleware: 'auth', topBar: 'solid', back: route => `/viagens/${route.params.id}` })
 useHead({ title: 'Opções' })
@@ -36,6 +36,11 @@ onMounted(async () => {
   }
 })
 
+const { run: loadMore, pending: loadingMore } = useAction(async () => {
+  // O total de ofertas muda e o `watch` abaixo recarrega a aba aberta.
+  polling.job.value = await api.search.more(jobId.value!)
+}, { notifyError: true })
+
 // ---- abas e filtros ----
 type Tab = 'summary' | OfferCategory
 const TABS: { value: Tab, label: string }[] = [
@@ -59,6 +64,12 @@ function selectTab(value: Tab) {
   tab.value = value
   if (value !== 'summary') filters.value = { category: value }
 }
+
+// Tipo de hospedagem: filtra no servidor o que a pesquisa já trouxe (sem nova consulta à fonte).
+const STAY_KINDS: { value: OfferKind | undefined, label: string }[] = [
+  { value: undefined, label: 'Todos' },
+  ...(['hotel', 'pousada', 'hostel', 'apartment'] as const).map(value => ({ value, label: KIND_LABELS[value] })),
+]
 
 // ---- ofertas (por categoria; a aba Resumo usa as quatro) ----
 const offers = reactive<Record<OfferCategory, Offer[]>>({ transport: [], accommodation: [], restaurant: [], attraction: [] })
@@ -195,6 +206,20 @@ function shareResults() {
       </button>
     </div>
 
+    <div v-if="tab === 'accommodation'" class="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0 no-scrollbar" role="group" aria-label="Tipo de hospedagem">
+      <button
+        v-for="k in STAY_KINDS"
+        :key="k.label"
+        type="button"
+        :aria-pressed="filters.kind === k.value"
+        :class="['tap min-h-10 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors',
+                 filters.kind === k.value ? 'border-brand bg-brand-soft text-brand-soft-fg' : 'border-line bg-surface text-fg hover:bg-surface-2']"
+        @click="filters.kind = k.value"
+      >
+        {{ k.label }}
+      </button>
+    </div>
+
     <UiAsyncState :pending="(!job && !loadError) || loading" :error="loadError || offersError" skeleton="list" @retry="loadCurrent">
       <!-- Resumo -->
       <div v-if="tab === 'summary'" class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
@@ -241,6 +266,9 @@ function shareResults() {
           :title="job?.is_finished ? 'Nenhuma opção por aqui' : 'Buscando nesta categoria…'"
           :text="job?.is_finished ? 'Ajuste os filtros ou pesquise novamente.' : 'Os resultados aparecem assim que cada fonte responder.'"
         />
+        <UiButton v-if="tab === 'accommodation' && job?.has_more_accommodations" variant="outline" block :loading="loadingMore" @click="loadMore()">
+          Carregar mais hotéis e pousadas
+        </UiButton>
       </template>
     </UiAsyncState>
 

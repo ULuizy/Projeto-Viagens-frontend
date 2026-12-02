@@ -1,4 +1,4 @@
-import type { OfferCategory, OfferFilters, OfferList, SearchJob } from '~/types'
+import type { OfferCategory, OfferFilters, OfferList, PriceComparison, SearchJob } from '~/types'
 import type { ApiClient } from './client'
 
 export const searchApi = (client: ApiClient) => ({
@@ -10,4 +10,8 @@ export const searchApi = (client: ApiClient) => ({
   status: (jobId: number) => client.get<SearchJob>(`/search/${jobId}/`),
   offers: (jobId: number, filters: OfferFilters) =>
     client.get<OfferList>(`/search/${jobId}/offers/`, { ...filters }),
+  /** Carrega a próxima página de hospedagens (uma consulta à fonte). */
+  more: (jobId: number) => client.post<SearchJob>(`/search/${jobId}/more/`, {}),
+  /** Preço e link de cada site para uma hospedagem (uma consulta à fonte). */
+  compare: (offerId: number) => client.post<PriceComparison>(`/offers/${offerId}/deals/`, {}),
 })
