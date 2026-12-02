@@ -53,6 +53,10 @@ export default defineNuxtConfig({
       apiBase: 'http://localhost:8010/api/v1',
       siteUrl: 'http://localhost:3010',
       appVersion,
+      // Login com Google: client IDs OAuth (públicos; não há segredo). Vazio = botão escondido.
+      // NUXT_PUBLIC_GOOGLE_CLIENT_ID (tipo "Aplicativo da Web") e NUXT_PUBLIC_GOOGLE_IOS_CLIENT_ID.
+      googleClientId: '',
+      googleIosClientId: '',
       // Maps JavaScript API: chave de NAVEGADOR (pública por natureza), restrita por referenciador HTTP no Google Cloud.
       // Sem chave, o mapa usa Leaflet + OpenStreetMap. NUXT_PUBLIC_GOOGLE_MAPS_KEY / NUXT_PUBLIC_GOOGLE_MAPS_MAP_ID.
       googleMapsKey: '',

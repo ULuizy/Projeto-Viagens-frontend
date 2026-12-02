@@ -10,6 +10,10 @@ export const authApi = (client: ApiClient) => ({
   login: (body: LoginRequest) => client.post<AuthResponse>('/auth/login/', body),
   refresh: (refresh?: string | null) => client.post<AuthResponse>('/auth/refresh/', refresh ? { refresh } : {}),
   logout: (refresh?: string | null) => client.post<void>('/auth/logout/', refresh ? { refresh } : {}),
+  googleNonce: () => client.post<{ nonce: string }>('/auth/google/nonce/'),
+  google: (body: { credential: string, nonce: string }) => client.post<AuthResponse>('/auth/google/', body),
+  googleConnect: (body: { credential: string, nonce: string, password: string }) => client.post<User>('/auth/google/connect/', body),
+  googleDisconnect: (body: { password: string }) => client.post<User>('/auth/google/disconnect/', body),
   me: () => client.get<User>('/auth/me/'),
   deleteAccount: () => client.delete('/auth/me/'),
   /** Foto de perfil: multipart; o servidor valida, reprocessa (WebP 96/256/512) e devolve o usuário atualizado. */

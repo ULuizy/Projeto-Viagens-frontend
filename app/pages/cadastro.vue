@@ -48,6 +48,7 @@ const { run: register, pending, error } = useAction(async () => {
       </label>
       <UiButton type="submit" size="lg" block :loading="pending" :disabled="!accepted" :icon="UserPlus">Criar conta</UiButton>
     </form>
+    <AccountGoogleSignIn next="/viagens/nova" text="signup_with" />
     <template #footer>
       Já tem conta? <NuxtLink to="/entrar" class="font-bold text-brand hover:underline">Entrar</NuxtLink>
     </template>

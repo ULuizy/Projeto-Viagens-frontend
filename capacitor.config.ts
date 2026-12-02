@@ -11,6 +11,8 @@ const config: CapacitorConfig = {
   appName: 'TripRoteiro',
   webDir: '.output/public',
   backgroundColor: '#0b2b5c',
+  // O registro do Capacitor inclui o que os plugins recebem e devolvem (tokens inclusive): desligado.
+  loggingBehavior: 'none',
   android: {
     allowMixedContent: false, // a API em produção deve usar HTTPS
   },
@@ -19,6 +21,10 @@ const config: CapacitorConfig = {
     preferredContentMode: 'mobile',
   },
   plugins: {
+    // Só o Google: os outros provedores do plugin não entram no app.
+    SocialLogin: {
+      providers: { google: true, facebook: false, apple: false, twitter: false },
+    },
     SystemBars: {
       insetsHandling: 'css',
       initialViewportFitValueHint: 'cover',

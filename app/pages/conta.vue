@@ -107,6 +107,8 @@ const links = [
       </ul>
     </UiCard>
 
+    <AccountGoogleConnection />
+
     <UiButton variant="secondary" size="lg" block :icon="LogOut" :loading="leaving" @click="logout()">Sair</UiButton>
 
     <UiCard title="Excluir conta" :icon="ShieldAlert">

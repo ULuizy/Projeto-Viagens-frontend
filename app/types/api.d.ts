@@ -4,6 +4,72 @@
  */
 
 export interface paths {
+    "/api/v1/auth/google/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Entra (200) ou cria a conta (201) com um ID token do Google. Peça antes um nonce em `/auth/google/nonce/`. */
+        post: operations["auth_google_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/google/connect/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Conecta o Google à conta logada; exige a senha. */
+        post: operations["auth_google_connect_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/google/disconnect/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_google_disconnect_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/google/nonce/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_google_nonce_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login/": {
         parameters: {
             query?: never;
@@ -623,6 +689,17 @@ export interface components {
              */
             end_date: string;
         };
+        GoogleConnectRequest: {
+            /** @description ID token emitido pelo Google. */
+            credential: string;
+            nonce: string;
+            password: string;
+        };
+        GoogleCredentialRequest: {
+            /** @description ID token emitido pelo Google. */
+            credential: string;
+            nonce: string;
+        };
         /**
          * @description * `cheapest` - cheapest
          *     * `best_value` - best_value
@@ -770,6 +847,10 @@ export interface components {
         LoginRequest: {
             username: string;
             password: string;
+        };
+        Nonce: {
+            /** @description Uso único, válido por 10 minutos; vai dentro do ID token pedido ao Google. */
+            nonce: string;
         };
         Notification: {
             readonly id: number;
@@ -1025,6 +1106,9 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Trip"][];
         };
+        PasswordConfirmRequest: {
+            password: string;
+        };
         /** @description Item do roteiro. A oferta guarda fonte, preço e data da consulta (histórico). */
         PatchedItineraryItemRequest: {
             day?: number;
@@ -1272,6 +1356,13 @@ export interface components {
             readonly avatar: {
                 [key: string]: string;
             } | null;
+            /** @description Falso nas contas criadas pelo Google. */
+            readonly has_password: boolean;
+            /**
+             * Format: email
+             * @description E-mail da conta Google conectada, ou null.
+             */
+            readonly google_email: string | null;
         };
     };
     responses: never;
@@ -1282,6 +1373,138 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    auth_google_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Envie `native` no app Android/iOS: o refresh token vem no corpo (para o Keychain/Keystore) em vez de cookie. No navegador, omita (refresh em cookie HttpOnly). */
+                "X-Client-Platform"?: "native";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleCredentialRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GoogleCredentialRequest"];
+                "multipart/form-data": components["schemas"]["GoogleCredentialRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResponse"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthResponse"];
+                };
+            };
+            /** @description Token recusado */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `account_exists` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auth_google_connect_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Envie `native` no app Android/iOS: o refresh token vem no corpo (para o Keychain/Keystore) em vez de cookie. No navegador, omita (refresh em cookie HttpOnly). */
+                "X-Client-Platform"?: "native";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleConnectRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["GoogleConnectRequest"];
+                "multipart/form-data": components["schemas"]["GoogleConnectRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+        };
+    };
+    auth_google_disconnect_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordConfirmRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PasswordConfirmRequest"];
+                "multipart/form-data": components["schemas"]["PasswordConfirmRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+        };
+    };
+    auth_google_nonce_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Envie `native` no app Android/iOS: o refresh token vem no corpo (para o Keychain/Keystore) em vez de cookie. No navegador, omita (refresh em cookie HttpOnly). */
+                "X-Client-Platform"?: "native";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Nonce"];
+                };
+            };
+            /** @description Login com Google desligado */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     auth_login_create: {
         parameters: {
             query?: never;

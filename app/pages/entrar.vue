@@ -34,6 +34,7 @@ const { run: login, pending, error } = useAction(async () => {
       </div>
       <UiButton type="submit" size="lg" block :loading="pending" :icon="LogIn">Entrar</UiButton>
     </form>
+    <AccountGoogleSignIn :next="nextPath()" />
     <template #footer>
       Ainda não tem conta?
       <NuxtLink to="/cadastro" class="font-bold text-brand hover:underline">Criar conta grátis</NuxtLink>

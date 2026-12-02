@@ -164,6 +164,23 @@ recurso.
 
 A pesquisa reúne as companhias retornadas pela SerpApi (Google Flights) para a rota e as datas escolhidas, para comparação de preços e horários. Ida e volta são pesquisadas separadamente, com preço por trecho para um adulto; o total para mais viajantes é uma estimativa. Quando disponível, o link abre a pesquisa geral no Google Flights, não necessariamente a oferta escolhida; confirme o preço e a disponibilidade para todo o grupo antes da compra. Veja a configuração e as limitações no [README do backend](../travel-backend/README.md#passagens-aéreas-serpapi).
 
+## Login com Google
+
+Botão em **Entrar** e **Criar conta**; em **Perfil** dá para conectar/desconectar (pede a senha). Aparece só com
+`NUXT_PUBLIC_GOOGLE_CLIENT_ID` preenchido (em `.env` para o site e `.env.mobile` para o app). A validação é toda no backend
+(veja o [README do backend](../travel-backend/README.md), *Login com Google*, com o passo a passo do Google Cloud).
+
+- **Site:** botão oficial do Google Identity Services. Se o servidor web enviar CSP, libere `https://accounts.google.com/gsi/`
+  (script, frame, connect e style); se enviar `Cross-Origin-Opener-Policy`, use `same-origin-allow-popups`.
+- **App:** SDK nativo pelo plugin `@capgo/capacitor-social-login`. **Exige gerar e instalar um app novo** (`npm run cap:sync`
+  e build no Android Studio/Xcode): a atualização remota do Capgo não leva código nativo. Em versões antigas o botão não
+  aparece.
+- **iOS:** além do `NUXT_PUBLIC_GOOGLE_IOS_CLIENT_ID`, adicione em `ios/App/App/Info.plist`, em `CFBundleURLTypes`, o ID
+  invertido (`com.googleusercontent.apps.…`) e confira o repasse de URL no README do plugin. A App Store exige também uma
+  opção como "Iniciar sessão com a Apple"; sem o ID de iOS o botão não aparece no iPhone.
+- **Tokens:** o do Google só existe em memória até ser enviado à API; o access token fica em memória; o refresh, em cookie
+  HttpOnly (web) ou Keychain/Keystore (app). Nada em `localStorage`, URL ou log (`loggingBehavior: 'none'` no Capacitor).
+
 ## Foto de perfil
 
 Em **Perfil**, o botão da câmera troca a foto e "Remover foto" a apaga. A imagem é reduzida no aparelho (lado maior de

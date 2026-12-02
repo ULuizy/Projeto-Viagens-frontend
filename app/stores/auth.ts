@@ -75,6 +75,10 @@ export const useAuthStore = defineStore('auth', () => {
     await setSession(await api().register(body))
   }
 
+  async function googleLogin(body: { credential: string, nonce: string }) {
+    await setSession(await api().google(body))
+  }
+
   async function logout() {
     try {
       await api().logout(await getRefreshTokenStore().get())
@@ -89,5 +93,5 @@ export const useAuthStore = defineStore('auth', () => {
     await clearSession()
   }
 
-  return { user, accessToken, isAuthenticated, init, refresh, login, register, logout, deleteAccount, clearSession }
+  return { user, accessToken, isAuthenticated, init, refresh, login, register, googleLogin, logout, deleteAccount, clearSession }
 })

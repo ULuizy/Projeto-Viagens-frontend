@@ -11,7 +11,7 @@ useSeoMeta({
     MODELO: revise com assessoria jurídica e preencha os trechos marcados antes de publicar nas lojas.
     A URL desta página (ex.: https://seudominio.com.br/privacidade) é exigida pela Google Play e pela App Store.
   -->
-  <AccountLegalPage title="Política de privacidade" updated-at="30/11/2026">
+  <AccountLegalPage title="Política de privacidade" updated-at="02/12/2026">
     <p>
       Esta política explica como <mark>[NOME DA EMPRESA / CNPJ]</mark> (“nós”) trata os dados pessoais de quem usa o
       TripRoteiro, em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD).
@@ -20,6 +20,7 @@ useSeoMeta({
     <h2>Dados que coletamos</h2>
     <ul>
       <li><strong>Conta:</strong> nome de usuário, e-mail e senha (armazenada de forma criptografada, sem acesso em texto puro).</li>
+      <li><strong>Login com Google (opcional):</strong> recebemos do Google apenas o identificador da conta e o e-mail verificado. Não recebemos sua senha do Google nem guardamos os tokens dele.</li>
       <li><strong>Foto de perfil (opcional):</strong> se você enviar uma foto, guardamos uma versão reduzida dela (sem os dados de localização e da câmera que a imagem original possa conter). Ela é apagada quando você a remove ou exclui sua conta.</li>
       <li><strong>Viagens:</strong> origem, destino, datas, número de viajantes, orçamento, preferências e roteiros que você cria.</li>
       <li><strong>Dados técnicos:</strong> registros de acesso necessários à segurança e ao funcionamento do serviço.</li>
