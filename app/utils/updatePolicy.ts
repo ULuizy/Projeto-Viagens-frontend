@@ -48,3 +48,17 @@ export function describeUpdateError(error: unknown): string {
   }
   return 'Não foi possível instalar a atualização agora. Tente novamente em instantes.'
 }
+
+/**
+ * O pacote publicado é mais novo que o código em uso? Sem isso, um APK recém-instalado seria "atualizado" para um pacote
+ * antigo do canal (o Capgo só vê que o nome é diferente do pacote embutido). Para desfazer uma versão ruim, publique
+ * uma nova, com número maior.
+ */
+export function isNewerVersion(published: string, running: string): boolean {
+  const [a, b] = [published, running].map(version => version.split('.').map(part => Number.parseInt(part, 10) || 0))
+  for (let i = 0; i < 3; i++) {
+    const difference = (a![i] ?? 0) - (b![i] ?? 0)
+    if (difference) return difference > 0
+  }
+  return false
+}

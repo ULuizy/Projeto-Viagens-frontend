@@ -93,6 +93,10 @@ o ideal é publicar já com **fornecedores reais de preços** configurados no ba
 
 ## Atualizações remotas (Capgo)
 
+> O app só aceita pacote com versão **maior** que a do código em uso (um APK novo não volta para um pacote antigo). Depois
+> de gerar um APK com mudanças, publique também com `npm run release:app`. Para desfazer uma versão ruim, publique outra
+> com número maior; trocar o canal para um pacote antigo não tem efeito.
+
 Permite publicar uma nova versão **do frontend** (telas, textos, correções) sem gerar APK/IPA nem passar pela loja. O app instalado
 consulta o Capgo, mostra o modal **"Nova versão disponível"** (*Atualizar agora* / *Atualizar mais tarde*), baixa o pacote e recarrega.
 

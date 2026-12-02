@@ -46,7 +46,7 @@ export const useUpdaterStore = defineStore('updater', () => {
     lastCheckAt = now
     status.value = 'checking'
     try {
-      const found = await fetchLatest()
+      const found = await fetchLatest(String(useRuntimeConfig().public.appVersion))
       update.value = found
       status.value = found ? 'available' : 'idle'
       if (found && !isSnoozed(now, readSnooze(), found.version)) promptOpen.value = true

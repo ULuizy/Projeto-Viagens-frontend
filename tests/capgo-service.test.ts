@@ -33,7 +33,7 @@ describe('fetchLatest', () => {
   it('devolve a versão nova com o necessário para baixar', async () => {
     plugin.getLatest.mockResolvedValue({ version: '1.0.1', url: 'https://cdn/b.zip', checksum: 'c', sessionKey: 's' })
     plugin.current.mockResolvedValue(current)
-    expect(await fetchLatest()).toEqual({ version: '1.0.1', url: 'https://cdn/b.zip', checksum: 'c', sessionKey: 's' })
+    expect(await fetchLatest('1.0.0')).toEqual({ version: '1.0.1', url: 'https://cdn/b.zip', checksum: 'c', sessionKey: 's' })
   })
 
   it.each([
@@ -45,13 +45,18 @@ describe('fetchLatest', () => {
   ])('devolve null quando %s', async (_nome, resposta) => {
     plugin.getLatest.mockResolvedValue(resposta)
     plugin.current.mockResolvedValue(current)
-    expect(await fetchLatest()).toBeNull()
+    expect(await fetchLatest('1.0.0')).toBeNull()
+  })
+
+  it('não volta para um pacote mais antigo que o código do APK', async () => {
+    plugin.getLatest.mockResolvedValue({ version: '1.0.8', url: 'u' })
+    expect(await fetchLatest('1.0.9')).toBeNull()
   })
 
   it('devolve null se a versão já é a instalada', async () => {
     plugin.getLatest.mockResolvedValue({ version: '1.0.0', url: 'u' })
     plugin.current.mockResolvedValue(current)
-    expect(await fetchLatest()).toBeNull()
+    expect(await fetchLatest('1.0.0')).toBeNull()
   })
 })
 

@@ -5,6 +5,7 @@
  * Modo manual (`autoUpdate: 'off'` em capacitor.config.ts): o app consulta, mostra o modal e só então baixa e aplica.
  */
 import { CapacitorUpdater } from '@capgo/capacitor-updater'
+import { isNewerVersion } from '~/utils/updatePolicy'
 
 export interface AvailableUpdate {
   version: string
@@ -27,14 +28,14 @@ export async function notifyReady(): Promise<void> {
 }
 
 /** Consulta o canal configurado e devolve a atualização, ou `null` se o app já está na versão mais nova. */
-export async function fetchLatest(): Promise<AvailableUpdate | null> {
+export async function fetchLatest(runningVersion: string): Promise<AvailableUpdate | null> {
   const latest = await CapacitorUpdater.getLatest()
   if (latest.error || latest.kind === 'up_to_date' || latest.kind === 'blocked' || latest.kind === 'failed') return null
   // Marcada como incompatível com o app instalado: exige novo APK/IPA, não pode ser aplicada por aqui.
   if (latest.breaking || latest.major) return null
   if (!latest.url || !latest.version) return null
-  const { bundle } = await CapacitorUpdater.current()
-  if (bundle.version === latest.version) return null
+  // `runningVersion` é a do código em execução (a do APK ou a do último pacote aplicado).
+  if (!isNewerVersion(latest.version, runningVersion)) return null
   return { version: latest.version, url: latest.url, checksum: latest.checksum, sessionKey: latest.sessionKey }
 }
 

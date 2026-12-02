@@ -5,6 +5,7 @@ import { computed, ref } from 'vue'
 // Auto-imports do Nuxt usados pela store.
 vi.stubGlobal('ref', ref)
 vi.stubGlobal('computed', computed)
+vi.stubGlobal('useRuntimeConfig', () => ({ public: { appVersion: '1.0.0' } }))
 
 const native = vi.hoisted(() => ({ value: true }))
 const capgo = vi.hoisted(() => ({
