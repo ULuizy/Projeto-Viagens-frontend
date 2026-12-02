@@ -96,7 +96,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="space-y-2">
     <UiAlert v-if="error" level="error">{{ error }}</UiAlert>
-    <UiButton v-if="native" variant="secondary" size="lg" block :loading="pending" @click="signInNative()">
+    <UiButton v-if="native" variant="secondary" size="lg" block :loading="pending" class="px-3! text-base!" @click="signInNative()">
       <svg viewBox="0 0 48 48" class="size-5" aria-hidden="true">
         <path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.5 13.7 17.8 9.5 24 9.5z" />
         <path fill="#4285F4" d="M47 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 7.2-10.4 7.2-17.6z" />

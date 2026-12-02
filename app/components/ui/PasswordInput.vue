@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Eye, EyeOff } from '~/icons'
 
-defineProps<{ id: string, autocomplete: string, invalid?: boolean, describedby?: string }>()
+defineProps<{ id: string, autocomplete: string, invalid?: boolean, describedby?: string, placeholder?: string }>()
 const model = defineModel<string>({ required: true })
 const visible = ref(false)
 </script>
@@ -13,6 +13,7 @@ const visible = ref(false)
       v-model="model"
       :type="visible ? 'text' : 'password'"
       :autocomplete="autocomplete"
+      :placeholder="placeholder"
       required
       class="field-control pr-12"
       :aria-invalid="invalid || undefined"

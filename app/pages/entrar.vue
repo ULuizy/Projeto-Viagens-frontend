@@ -26,11 +26,11 @@ const { run: login, pending, error } = useAction(async () => {
       <UiAlert v-if="error" level="error">{{ error.fieldError('non_field_errors') ?? error.message }}</UiAlert>
       <div>
         <label for="username" class="field-label">Usuário</label>
-        <input id="username" v-model.trim="form.username" autocomplete="username" autocapitalize="none" required class="field-control">
+        <input id="username" v-model.trim="form.username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Digite seu usuário" required class="field-control">
       </div>
       <div>
         <label for="password" class="field-label">Senha</label>
-        <UiPasswordInput id="password" v-model="form.password" autocomplete="current-password" />
+        <UiPasswordInput id="password" v-model="form.password" autocomplete="current-password" placeholder="Digite sua senha" />
       </div>
       <UiButton type="submit" size="lg" block :loading="pending" :icon="LogIn">Entrar</UiButton>
     </form>

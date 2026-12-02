@@ -21,12 +21,12 @@ const { run: register, pending, error } = useAction(async () => {
       <UiAlert v-if="error && !Object.keys(error.fields).length" level="error">{{ error.message }}</UiAlert>
       <UiField id="username" label="Usuário" :error="error?.fieldError('username')">
         <template #default="{ invalid, describedby }">
-          <input id="username" v-model.trim="form.username" autocomplete="username" autocapitalize="none" required class="field-control" :aria-invalid="invalid || undefined" :aria-describedby="describedby">
+          <input id="username" v-model.trim="form.username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Escolha um usuário" required class="field-control" :aria-invalid="invalid || undefined" :aria-describedby="describedby">
         </template>
       </UiField>
       <UiField id="email" label="E-mail" :error="error?.fieldError('email')">
         <template #default="{ invalid, describedby }">
-          <input id="email" v-model.trim="form.email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" required class="field-control" :aria-invalid="invalid || undefined" :aria-describedby="describedby">
+          <input id="email" v-model.trim="form.email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="voce@exemplo.com" required class="field-control" :aria-invalid="invalid || undefined" :aria-describedby="describedby">
         </template>
       </UiField>
       <UiField
@@ -36,7 +36,7 @@ const { run: register, pending, error } = useAction(async () => {
         hint="Mínimo de 8 caracteres, sem ser apenas números."
       >
         <template #default="{ invalid, describedby }">
-          <UiPasswordInput id="password" v-model="form.password" autocomplete="new-password" :invalid="invalid" :describedby="describedby" />
+          <UiPasswordInput id="password" v-model="form.password" autocomplete="new-password" placeholder="Crie uma senha" :invalid="invalid" :describedby="describedby" />
         </template>
       </UiField>
       <label class="flex cursor-pointer items-start gap-3 text-sm text-muted">
