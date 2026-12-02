@@ -32,6 +32,8 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-11-01',
   devtools: { enabled: false },
   ssr: !isNative,
+  // App nativo: saída 100% estática (sem servidor), que o Capacitor empacota e o Capgo publica. O web (SSR) não usa isto.
+  nitro: isNative ? { preset: 'static' } : {},
   modules: ['@pinia/nuxt'],
   // Design system (marca, categorias, cores dos dias) disponível sem imports manuais.
   imports: { dirs: ['design'] },
