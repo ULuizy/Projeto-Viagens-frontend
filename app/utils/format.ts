@@ -54,6 +54,12 @@ export function formatDuration(minutes: number | null | undefined): string {
   return rest ? `${hours}h${String(rest).padStart(2, '0')}` : `${hours}h`
 }
 
+/** "Direto", "1 escala", "2 escalas"; vazio quando a fonte não informa. */
+export function formatStops(stops: number | null | undefined): string {
+  if (stops === null || stops === undefined) return ''
+  return stops === 0 ? 'Direto' : `${stops} ${stops === 1 ? 'escala' : 'escalas'}`
+}
+
 const MONTHS = ['jan.', 'fev.', 'mar.', 'abr.', 'maio', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.']
 
 /** "2025-04-10", "2025-04-13" → "10 a 13 de abr. de 2025". */

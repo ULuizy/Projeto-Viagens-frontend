@@ -58,6 +58,7 @@ export const SORT_LABELS: Record<OfferSort, string> = {
   price: 'Menor custo',
   '-rating': 'Melhor avaliação',
   duration: 'Menor duração',
+  stops: 'Menos escalas',
   departure: 'Horário de partida',
 }
 

@@ -24,7 +24,7 @@ watch(() => route.fullPath, () => (open.value = false))
 <template>
   <dialog
     ref="dialog"
-    class="drawer m-0 h-dvh max-h-none w-[min(20rem,85vw)] max-w-none bg-transparent p-0 text-fg backdrop:bg-navy/50 backdrop:backdrop-blur-sm"
+    class="drawer m-0 h-dvh max-h-none w-[min(20rem,85vw)] max-w-none bg-transparent p-0 text-fg backdrop:bg-navy/50"
     aria-label="Menu"
     @close="open = false"
     @click="(e) => e.target === dialog && (open = false)"

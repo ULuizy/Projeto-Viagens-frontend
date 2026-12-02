@@ -64,3 +64,22 @@ describe('createApiClient', () => {
     expect(fetchMock).toHaveBeenCalledOnce()
   })
 })
+
+describe('GETs simultâneos idênticos', () => {
+  it('compartilham uma única requisição e voltam a buscar depois que ela termina', async () => {
+    fetchMock.mockResolvedValue({ id: 1 })
+    const client = createApiClient({ baseURL: 'http://api' })
+    const [a, b] = await Promise.all([client.get('/trips/1/'), client.get('/trips/1/')])
+    expect(a).toEqual(b)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    await client.get('/trips/1/')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('não junta consultas diferentes nem POSTs', async () => {
+    fetchMock.mockResolvedValue({})
+    const client = createApiClient({ baseURL: 'http://api' })
+    await Promise.all([client.get('/offers/', { page: 1 }), client.get('/offers/', { page: 2 }), client.post('/x/', {}), client.post('/x/', {})])
+    expect(fetchMock).toHaveBeenCalledTimes(4)
+  })
+})

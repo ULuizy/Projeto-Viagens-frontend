@@ -27,7 +27,7 @@ function onBackdrop(event: MouseEvent) {
 <template>
   <dialog
     ref="dialog"
-    class="sheet m-0 mt-auto w-full max-w-none bg-transparent p-0 text-fg backdrop:bg-black/50 backdrop:backdrop-blur-sm md:m-auto md:max-w-lg"
+    class="sheet m-0 mt-auto w-full max-w-none bg-transparent p-0 text-fg backdrop:bg-black/50 md:m-auto md:max-w-lg"
     :aria-label="title"
     @close="open = false"
     @click="onBackdrop"

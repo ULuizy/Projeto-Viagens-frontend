@@ -185,6 +185,23 @@ export interface paths {
         patch: operations["itineraries_partial_update"];
         trace?: never;
     };
+    "/api/v1/itineraries/{id}/ai-suggestions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sugestões de personalização com IA (não altera o roteiro) */
+        post: operations["itineraries_ai_suggestions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/itineraries/{id}/items/": {
         parameters: {
             query?: never;
@@ -421,6 +438,28 @@ export interface components {
          * @enum {string}
          */
         AccommodationTypeEnum: "any" | "hotel" | "pousada" | "hostel" | "apartment";
+        AiRequestRequest: {
+            /**
+             * @description Pedido opcional do viajante (ex.: "quero um roteiro mais tranquilo").
+             * @default
+             */
+            message: string;
+        };
+        AiResponse: {
+            summary: string;
+            suggestions: components["schemas"]["AiSuggestion"][];
+            questions: string[];
+            disclaimer: string;
+        };
+        AiSuggestion: {
+            type: components["schemas"]["TypeEnum"];
+            /** @description Número do dia a que se refere, se houver. */
+            day: number | null;
+            /** @description Item do roteiro a que se refere, se houver. */
+            item_id: number | null;
+            title: string;
+            reason: string;
+        };
         Alert: {
             level: components["schemas"]["LevelEnum"];
             message: string;
@@ -446,6 +485,26 @@ export interface components {
         };
         /** @enum {unknown} */
         BlankEnum: "";
+        /** @description Botão de reserva de um parceiro de afiliados. Só a compra no parceiro; o TripRoteiro não vende. */
+        BookingLink: {
+            partner: string;
+            /** @description Nome do parceiro, ex.: Hoteis.com. */
+            label: string;
+            /** @description Link de saída do TripRoteiro: registra o clique e redireciona ao parceiro. */
+            url: string;
+            /**
+             * Format: decimal
+             * @description Diária que a fonte informou para ESTE parceiro; nulo se ela não trouxe o preço dele.
+             */
+            price_per_night: string | null;
+            /** @description True: o link leva à hospedagem, que o parceiro lista ('Reservar'). False: consulta no destino ('Consultar'). */
+            matches_property: boolean;
+            /** @description Nome do parceiro entre os sites da oferta (para casar com `deals`); vazio se não listado. */
+            listed_source: string;
+            free_cancellation: boolean;
+            /** @description Aviso de comissão a exibir junto ao botão. */
+            disclosure: string;
+        };
         /**
          * @description * `total` - Total para o grupo
          *     * `per_person` - Por pessoa
@@ -564,7 +623,10 @@ export interface components {
         };
         ItineraryDay: {
             readonly id: number;
-            /** Dia */
+            /**
+             * Dia
+             * Format: int64
+             */
             number: number;
             /**
              * Data
@@ -575,7 +637,10 @@ export interface components {
         };
         ItineraryDayRef: {
             readonly id: number;
-            /** Dia */
+            /**
+             * Dia
+             * Format: int64
+             */
             number: number;
             /**
              * Data
@@ -584,7 +649,10 @@ export interface components {
             date: string;
         };
         ItineraryDayRefRequest: {
-            /** Dia */
+            /**
+             * Dia
+             * Format: int64
+             */
             number: number;
             /**
              * Data
@@ -703,6 +771,24 @@ export interface components {
             readonly arrival_local: string;
             readonly departure_airport: string;
             readonly arrival_airport: string;
+            /** @description Voos: número de escalas (0 = direto); nulo se desconhecido. */
+            readonly stops: number | null;
+            /** @description Voos: companhias do itinerário. */
+            readonly airlines: string[];
+            /** @description Voos: números dos voos, quando informados pela fonte. */
+            readonly flight_numbers: string[];
+            /** @description Hospedagens: comodidades informadas pela fonte. */
+            readonly amenities: string[];
+            /** @description Hospedagens: diária de cada site de reservas, da mais barata à mais cara. */
+            readonly deals: {
+                [key: string]: unknown;
+            }[];
+            /** @description Hospedagens: menor total da estadia, quando informado. */
+            readonly stay_total: string;
+            /** @description Hospedagens: botões de reserva de parceiros de afiliados. */
+            readonly booking_links: components["schemas"]["BookingLink"][];
+            /** @description Voos: avaliação do preço pelo Google Flights (low, typical, high), se informada. */
+            readonly price_level: string;
             category: components["schemas"]["OfferCategoryEnum"];
             kind: components["schemas"]["OfferKindEnum"];
             direction?: components["schemas"]["DirectionEnum"] | components["schemas"]["BlankEnum"];
@@ -723,6 +809,7 @@ export interface components {
             price_note?: string;
             /** Format: decimal */
             rating?: string | null;
+            /** Format: int64 */
             rating_count?: number | null;
             /** Localização */
             address?: string;
@@ -736,12 +823,16 @@ export interface components {
             departure_at?: string | null;
             /** Format: date-time */
             arrival_at?: string | null;
+            /** Format: int64 */
             duration_minutes?: number | null;
             /** Format: time */
             opens_at?: string | null;
             /** Format: time */
             closes_at?: string | null;
-            /** Tempo médio de visita */
+            /**
+             * Tempo médio de visita
+             * Format: int64
+             */
             visit_minutes?: number | null;
             /** Tipo de comida */
             cuisine?: string;
@@ -803,6 +894,7 @@ export interface components {
             price_note?: string;
             /** Format: decimal */
             rating?: string | null;
+            /** Format: int64 */
             rating_count?: number | null;
             /** Localização */
             address?: string;
@@ -816,12 +908,16 @@ export interface components {
             departure_at?: string | null;
             /** Format: date-time */
             arrival_at?: string | null;
+            /** Format: int64 */
             duration_minutes?: number | null;
             /** Format: time */
             opens_at?: string | null;
             /** Format: time */
             closes_at?: string | null;
-            /** Tempo médio de visita */
+            /**
+             * Tempo médio de visita
+             * Format: int64
+             */
             visit_minutes?: number | null;
             /** Tipo de comida */
             cuisine?: string;
@@ -1089,6 +1185,15 @@ export interface components {
             accommodation_type?: components["schemas"]["AccommodationTypeEnum"];
             interests?: components["schemas"]["InterestsEnum"][];
         };
+        /**
+         * @description * `reorder` - reorder
+         *     * `timing` - timing
+         *     * `budget` - budget
+         *     * `add_idea` - add_idea
+         *     * `tip` - tip
+         * @enum {string}
+         */
+        TypeEnum: "reorder" | "timing" | "budget" | "add_idea" | "tip";
         User: {
             readonly id: number;
             /**
@@ -1510,6 +1615,48 @@ export interface operations {
             };
         };
     };
+    itineraries_ai_suggestions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este roteiro. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AiRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AiRequestRequest"];
+                "multipart/form-data": components["schemas"]["AiRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiResponse"];
+                };
+            };
+            /** @description No response body */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No response body */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     itineraries_items_create: {
         parameters: {
             query?: never;
@@ -1705,6 +1852,8 @@ export interface operations {
     search_offers_retrieve: {
         parameters: {
             query: {
+                /** @description Voos: parte do nome da companhia. */
+                airline?: string;
                 /**
                  * @description * `transport` - Transporte
                  *     * `accommodation` - Hospedagem
@@ -1728,16 +1877,21 @@ export interface operations {
                  *     * `attraction` - Atração
                  */
                 kind?: "flight" | "bus" | "hotel" | "pousada" | "hostel" | "apartment" | "restaurant" | "attraction";
+                /** @description Transporte: duração máxima em minutos. */
+                max_duration?: number;
                 max_price?: string;
+                /** @description Voos: máximo de escalas (0 = só diretos). */
+                max_stops?: number;
                 min_rating?: string;
                 /**
                  * @description * `best_value` - Melhor custo-benefício
                  *     * `price` - Menor custo estimado
                  *     * `-rating` - Melhor avaliação
                  *     * `duration` - Menor duração
+                 *     * `stops` - Menos escalas
                  *     * `departure` - Horário de partida
                  */
-                sort?: "best_value" | "price" | "-rating" | "duration" | "departure";
+                sort?: "best_value" | "price" | "-rating" | "duration" | "stops" | "departure";
             };
             header?: never;
             path: {

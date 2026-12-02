@@ -14,7 +14,7 @@ const variants = {
   ghost: 'text-muted hover:bg-surface-2 hover:text-fg',
   soft: 'bg-surface-2 text-fg hover:bg-line',
   danger: 'text-danger hover:bg-danger-soft',
-  glass: 'bg-white/15 text-white backdrop-blur hover:bg-white/25',
+  glass: 'bg-white/15 text-white hover:bg-white/25',
 }
 const haptics = useHaptics()
 </script>

@@ -10,11 +10,18 @@ const { data, pending, error, refresh } = useAsyncData('trips', () => api.trips.
   watch: [page],
   server: false,
 })
+
+// Só a viagem futura mais próxima é a "Próxima viagem".
+const nextTripId = computed(() => {
+  const today = new Date().toISOString().slice(0, 10)
+  const upcoming = (data.value?.results ?? []).filter(t => t.end_date >= today && t.start_date > today).sort((a, b) => a.start_date.localeCompare(b.start_date))
+  return upcoming[0]?.id
+})
 </script>
 
 <template>
   <div class="space-y-6">
-    <UiPageTitle title="Minhas viagens" subtitle="Seus planejamentos e roteiros.">
+    <UiPageTitle title="Minhas viagens" subtitle="Continue planejando ou confira suas viagens.">
       <template #actions>
         <UiButton to="/viagens/nova" variant="go" :icon="Plus">Nova viagem</UiButton>
       </template>
@@ -28,7 +35,7 @@ const { data, pending, error, refresh } = useAsyncData('trips', () => api.trips.
       </template>
       <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         <li v-for="(trip, index) in data?.results" :key="trip.id" class="animate-rise" :style="{ animationDelay: `${index * 50}ms` }">
-          <TripsCard :trip="trip" />
+          <TripsCard :trip="trip" :highlight="trip.id === nextTripId" />
         </li>
       </ul>
       <nav v-if="data && (data.next || data.previous)" class="mt-6 flex justify-center gap-2" aria-label="Paginação">

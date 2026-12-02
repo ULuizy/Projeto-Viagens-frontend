@@ -13,18 +13,18 @@
   --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
 
   /* Neutros */
-  --bg: #f3f6fb;
+  --bg: #f2f5fb;
   --surface: #ffffff;
   --surface-2: #f1f4f9;
   --neutral-soft: #dde2ea;
   --neutral-soft-fg: #1f2a40;
-  --fg: #0f1d3a;
-  --muted: #56627a;
-  --line: #e2e8f1;
+  --fg: #17243d;
+  --muted: #647084;
+  --line: #e5eaf2;
 
   /* Marca: azul royal (ações principais, navegação ativa) e marinho (topo) */
-  --brand: #1a5fd0;
-  --brand-strong: #144bab;
+  --brand: #1759b8;
+  --brand-strong: #124a99;
   --brand-soft: #e7f0ff;
   --brand-soft-fg: #1747a6;
   --on-brand: #ffffff;
@@ -32,8 +32,8 @@
   --navy-2: #12408a;
 
   /* Verde: planejar, economizar, totais e saldo positivo */
-  --go: #157f3b;
-  --go-strong: #106a30;
+  --go: #16834a;
+  --go-strong: #116a3b;
   --on-go: #ffffff;
   --go-soft: #dff6e7;
   --go-soft-fg: #11632f;
@@ -67,8 +67,20 @@
   --hero-from: #0b2b5c;
   --hero-to: #1a5fd0;
 
-  --shadow: 0 1px 2px rgb(15 29 58 / 0.05), 0 10px 30px -14px rgb(15 29 58 / 0.22);
-  --shadow-lg: 0 20px 50px -20px rgb(11 43 92 / 0.45);
+  --shadow: 0 1px 2px rgb(15 29 58 / 0.04), 0 8px 24px -12px rgb(15 29 58 / 0.16);
+  --shadow-lg: 0 18px 44px -22px rgb(11 43 92 / 0.4);
+
+  /* Layout: largura máxima do conteúdo e margens laterais (celular → computador). */
+  --container: min(100%, 130rem);
+  --gutter: 1rem;
+}
+
+@media (min-width: 48rem) {
+  :root { --gutter: 1.25rem; }
+}
+
+@media (min-width: 64rem) {
+  :root { --gutter: 1.25rem; }
 }
 
 /* Tema escuro: ativado pelo botão sol/lua (classe .dark no <html>). O padrão é o tema claro. */
@@ -126,7 +138,7 @@
 
 @theme inline {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Nunito Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -176,6 +188,7 @@
   --shadow-float: var(--shadow-lg);
 
   /* Raios: cards 16px, campos/botões 12px, chips arredondados */
-  --radius-card: 1rem;
+  --radius-card: 1.25rem;
   --radius-field: 0.75rem;
+  --radius-hero: 1.75rem;
 }

@@ -53,7 +53,7 @@ const filters = ref<OfferFilters>({
   kind: route.query.meio === 'flight' || route.query.meio === 'bus' ? route.query.meio : undefined,
 })
 const filtersOpen = ref(false)
-const activeFilters = computed(() => [filters.value.kind, filters.value.direction, filters.value.max_price, filters.value.min_rating].filter(Boolean).length)
+const activeFilters = computed(() => [filters.value.kind, filters.value.direction, filters.value.max_price, filters.value.min_rating, filters.value.max_stops !== undefined, filters.value.airline, filters.value.max_duration].filter(Boolean).length)
 
 function selectTab(value: Tab) {
   tab.value = value
@@ -148,7 +148,7 @@ function shareResults() {
 
     <!-- Cabeçalho: foto do destino + título + datas -->
     <header v-if="trip" class="flex items-center gap-3 md:gap-4">
-      <MediaPicture :src="destinationPhoto(trip.destination)" :alt="`Foto de ${trip.destination}`" scene="lighthouse" class="size-16 shrink-0 rounded-xl md:size-20" />
+      <MediaPicture :destination="trip.destination" sizes="80px" :alt="`Foto de ${trip.destination}`" scene="lighthouse" class="size-16 shrink-0 rounded-xl md:size-20" />
       <div class="min-w-0 flex-1">
         <h1 class="font-display text-2xl leading-tight font-extrabold md:text-3xl">Opções para {{ trip.destination }}</h1>
         <p class="text-sm text-muted">
@@ -229,6 +229,7 @@ function shareResults() {
 
       <!-- Categoria -->
       <template v-else>
+        <SearchFlightPicks v-if="tab === 'transport' && visible.length" :offers="visible" class="pt-2" @open="selected = $event" />
         <ul v-if="visible.length" class="grid grid-cols-1 gap-4 pt-2 lg:grid-cols-2">
           <li v-for="(offer, index) in visible" :key="offer.id" class="animate-rise" :style="{ animationDelay: `${Math.min(index, 8) * 35}ms` }">
             <OffersOfferRow :offer="offer" :destination="trip?.destination" @open="selected = offer" />

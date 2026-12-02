@@ -18,13 +18,13 @@ O foco inicial é um MVP funcional, simples, modular e escalável. Priorizar via
 - Docker: execução independente do backend.
 
 ### Futuro (não implementar no MVP)
-- OpenAI API (GPT): assistente de viagens com chat.
+- OpenAI API: chat livre do assistente de viagens (a personalização do roteiro por sugestões já existe; veja §6).
 - Stripe: assinaturas e pagamentos de recursos premium.
 - Programas de afiliados, parcerias e publicidade identificada.
 
 ## 3. Organização
 
-Este repositório contém apenas o frontend Nuxt. A API fica em `../travel-backend`; os tipos em `app/types/api.d.ts` são gerados do OpenAPI do backend (`npm run generate:types`) e não devem ser editados à mão. Chaves de APIs externas (OpenAI, Stripe, fornecedores) nunca ficam no frontend.
+Este repositório contém apenas o frontend Nuxt. A API fica em `../travel-backend`; os tipos em `app/types/api.d.ts` são gerados do OpenAPI do backend (`npm run generate:types`) e não devem ser editados à mão. Chaves de APIs externas (OpenAI, Stripe, fornecedores) nunca ficam no frontend; a única exceção é a chave de **navegador** da Maps JavaScript API (`NUXT_PUBLIC_GOOGLE_MAPS_KEY`), pública por natureza e restrita por referenciador HTTP e por API no Google Cloud. Sem ela, o mapa usa Leaflet/OpenStreetMap.
 
 ## 4. Funcionalidades do MVP
 
@@ -81,10 +81,12 @@ Telas iniciais: página inicial, cadastro/login, painel de viagens, formulário 
 Preparar a arquitetura para evolução sem implementar módulos vazios ou integrações prematuras:
 - Afiliados: links de reserva e indicação comercial transparente.
 - Stripe: planos premium e assinaturas; processamento e webhooks seguros no backend futuramente.
-- OpenAI API: chat contextual que consulte os serviços já existentes, use dados reais e solicite confirmação antes de alterar roteiros. Chaves e chamadas de IA apenas no backend.
+- OpenAI API: a personalização do roteiro por sugestões já existe (somente sugere). Um chat contextual ou um assistente que altere roteiros deve consultar os serviços já existentes, usar dados reais e solicitar confirmação antes de alterar. Chaves e chamadas de IA apenas no backend.
 
 ## 9. Regras de desenvolvimento
 
+- Chamadas à API sempre otimizadas: sem requisições duplicadas, em paralelo quando independentes, só o necessário (paginação/filtros no servidor), sem polling desnecessário e sem refetch ao navegar. Conferir na aba Rede ao criar ou alterar telas (detalhes no README do front).
+- **Atualizações remotas (Capgo):** o app nativo recebe o frontend por `npx nuxt generate` + `npx @capgo/cli@latest bundle upload --channel=production` (versão nova no `package.json` a cada envio). `nuxt generate` gera sempre o pacote do app (alvo native + `.env.mobile`); o web usa `nuxt build`. Mudança em plugin nativo exige novo APK/IPA. Detalhes em `travel-frontend/PUBLICACAO.md`.
 - Código e identificadores em inglês; documentação e interface em português do Brasil.
 - Priorizar legibilidade, baixo acoplamento, responsabilidades bem definidas, reutilização e simplicidade. Escalar serviços e workers quando houver demanda; não criar abstrações sem uso concreto.
 - Separar ambientes local e produção. Nunca versionar segredos; fornecer `.env.example` sem valores reais. Validar entradas, proteger dados pessoais e respeitar a LGPD.
@@ -96,4 +98,4 @@ Preparar a arquitetura para evolução sem implementar módulos vazios ou integr
 
 ## 11. Critérios de conclusão
 
-O usuário consegue se cadastrar, criar uma viagem, pesquisar e comparar opções, montar e editar um roteiro diário, visualizar custos e orçamento, salvar o roteiro e acessar links de reserva disponíveis. Pesquisas sem provedores reais configurados devem estar claramente identificadas como demonstração. Ambos os projetos devem executar localmente conforme seus READMEs, com testes essenciais e documentação da API funcionando. GPT e Stripe ficam para uma fase futura.
+O usuário consegue se cadastrar, criar uma viagem, pesquisar e comparar opções, montar e editar um roteiro diário, visualizar custos e orçamento, salvar o roteiro e acessar links de reserva disponíveis. Pesquisas sem provedores reais configurados devem estar claramente identificadas como demonstração. Ambos os projetos devem executar localmente conforme seus READMEs, com testes essenciais e documentação da API funcionando. O chat livre de IA e o Stripe ficam para uma fase futura.

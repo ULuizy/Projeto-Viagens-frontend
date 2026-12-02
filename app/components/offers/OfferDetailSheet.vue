@@ -44,6 +44,12 @@ const open = computed({ get: () => props.offer !== null, set: v => !v && emit('c
         </p>
       </div>
 
+      <ul v-if="offer.amenities?.length" class="flex flex-wrap gap-1.5" aria-label="Comodidades">
+        <li v-for="amenity in offer.amenities" :key="amenity" class="rounded-md bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted">{{ amenity }}</li>
+      </ul>
+
+      <OffersStayDeals v-if="offer.category === 'accommodation'" :offer="offer" />
+
       <div v-if="itineraries?.length" class="border-t border-line pt-4">
         <SearchAddToItinerary :itineraries="itineraries" :pending="adding" @add="(i, d) => emit('add', i, d)" />
       </div>
@@ -53,7 +59,7 @@ const open = computed({ get: () => props.offer !== null, set: v => !v && emit('c
         target="_blank"
         rel="noopener noreferrer nofollow"
         class="tap flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-brand font-bold text-brand hover:bg-brand-soft"
-      >{{ offer.provider === 'serpapi_flights' ? 'Ver pesquisa no Google Flights' : 'Reservar no site do fornecedor' }} <ExternalLink class="size-4" aria-hidden="true" /></a>
+      >{{ offer.provider === 'serpapi_flights' ? 'Ver pesquisa no Google Flights' : offer.provider === 'serpapi_hotels' ? 'Site do estabelecimento' : 'Reservar no site do fornecedor' }} <ExternalLink class="size-4" aria-hidden="true" /></a>
       <p v-if="offer.booking_url && offer.provider === 'serpapi_flights'" class="text-center text-xs text-muted">O link abre a pesquisa de voos; confirme a tarifa e a disponibilidade no fornecedor.</p>
       <p v-if="offer.booking_url && offer.is_affiliate" class="text-center text-xs text-muted">
         Link de parceiro: o TripRoteiro pode receber uma comissão se você reservar, sem custo extra para você.

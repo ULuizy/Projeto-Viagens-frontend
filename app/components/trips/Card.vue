@@ -1,35 +1,47 @@
 <script setup lang="ts">
-/** Card de viagem (Minhas viagens): foto do destino, rota, datas, viajantes e orçamento. */
-import { CalendarDays, ChevronRight, Users, Wallet } from '~/icons'
+/**
+ * Card de viagem (Minhas viagens): foto com status (próxima, em andamento ou concluída),
+ * destino, datas, viajantes, orçamento e acesso rápido para continuar o planejamento.
+ */
+import { ArrowRight, CalendarDays, Users, Wallet } from '~/icons'
 import type { Trip } from '~/types'
 
-const props = defineProps<{ trip: Trip }>()
+/** `highlight`: só a viagem mais próxima leva o selo "Próxima viagem"; as demais futuras são "Planejadas". */
+const props = defineProps<{ trip: Trip, highlight?: boolean }>()
 const today = new Date().toISOString().slice(0, 10)
-const status = computed(() =>
-  props.trip.end_date < today ? 'Concluída' : props.trip.start_date <= today ? 'Em andamento' : 'Próxima',
-)
+const status = computed(() => {
+  if (props.trip.end_date < today) return { label: 'Concluída', tone: 'bg-neutral-soft text-neutral-soft-fg', done: true }
+  if (props.trip.start_date <= today) return { label: 'Em andamento', tone: 'bg-brand text-on-brand', done: false }
+  if (props.highlight) return { label: 'Próxima viagem', tone: 'bg-go text-on-go', done: false }
+  return { label: 'Planejada', tone: 'bg-surface text-fg', done: false }
+})
 </script>
 
 <template>
-  <NuxtLink :to="`/viagens/${trip.id}`" class="tap card group flex h-full flex-col overflow-hidden transition-shadow hover:shadow-float">
+  <article :class="['card card-interactive group relative flex h-full flex-col overflow-hidden', status.done && 'opacity-90']">
     <div class="relative aspect-[16/9] overflow-hidden">
-      <MediaPicture :src="destinationPhoto(trip.destination)" :alt="`Foto de ${trip.destination}`" scene="city" class="size-full transition-transform duration-500 group-hover:scale-105" />
-      <div class="absolute inset-0 bg-gradient-to-t from-navy/85 via-navy/20 to-transparent" aria-hidden="true" />
-      <span class="absolute top-3 left-3 rounded-full bg-surface/90 px-2.5 py-1 text-xs font-bold text-fg">{{ status }}</span>
+      <MediaPicture :destination="trip.destination" :alt="`Foto de ${trip.destination}`" scene="city" :class="['size-full transition-transform duration-500 group-hover:scale-105', status.done && 'grayscale-[40%]']" />
+      <div class="absolute inset-0 bg-gradient-to-t from-navy/85 via-navy/15 to-transparent" aria-hidden="true" />
+      <span :class="['absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-bold', status.tone]">{{ status.label }}</span>
       <div class="absolute inset-x-4 bottom-3 text-white">
-        <p class="text-sm font-semibold text-white/90">{{ trip.origin }} →</p>
-        <h2 class="font-display text-2xl leading-tight font-extrabold">{{ trip.destination }}</h2>
+        <h2 class="font-display text-2xl leading-tight font-extrabold">
+          <NuxtLink :to="`/viagens/${trip.id}`" class="after:absolute after:inset-0 focus-visible:outline-none">{{ trip.destination }}</NuxtLink>
+        </h2>
+        <p class="text-sm font-semibold text-white/90">de {{ trip.origin }}</p>
       </div>
     </div>
-    <div class="flex flex-1 items-center gap-3 p-4">
-      <ul class="min-w-0 flex-1 space-y-1 text-sm">
+    <div class="flex flex-1 flex-col gap-3 p-4">
+      <ul class="space-y-1.5 text-sm">
         <li class="flex items-center gap-2"><CalendarDays class="size-4 text-brand" aria-hidden="true" /> {{ formatDateRange(trip.start_date, trip.end_date) }}</li>
-        <li class="flex items-center gap-2 text-muted">
-          <Users class="size-4 text-brand" aria-hidden="true" /> {{ pluralize(trip.travelers ?? 1, 'viajante') }}
-          <Wallet class="ml-2 size-4 text-go" aria-hidden="true" /> <span class="font-semibold text-fg">{{ formatMoneyShort(trip.total_budget, trip.currency) }}</span>
-        </li>
+        <li class="flex items-center gap-2 text-muted"><Users class="size-4 text-brand" aria-hidden="true" /> {{ pluralize(trip.travelers ?? 1, 'viajante') }} · {{ pluralize(trip.nights, 'noite') }}</li>
       </ul>
-      <ChevronRight class="size-5 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+      <div class="flex items-center gap-3 rounded-xl bg-brand-soft px-3 py-2.5">
+        <Wallet class="size-6 shrink-0 text-brand" aria-hidden="true" />
+        <p class="text-xs text-muted">Orçamento <span class="block font-display text-lg leading-tight font-extrabold text-fg">{{ formatMoneyShort(trip.total_budget, trip.currency) }}</span></p>
+      </div>
+      <p :class="['mt-auto flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 text-sm font-bold', status.done ? 'border-line text-muted' : 'border-brand text-brand']">
+        {{ status.done ? 'Ver viagem' : 'Continuar planejamento' }} <ArrowRight class="size-4" aria-hidden="true" />
+      </p>
     </div>
-  </NuxtLink>
+  </article>
 </template>

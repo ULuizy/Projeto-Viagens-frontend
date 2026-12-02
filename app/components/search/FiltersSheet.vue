@@ -5,8 +5,12 @@ import type { OfferFilters } from '~/types'
 const open = defineModel<boolean>('open', { required: true })
 const filters = defineModel<OfferFilters>({ required: true })
 const draft = reactive<OfferFilters>({ ...filters.value })
+const maxHours = ref<number | ''>('')
+const flights = computed(() => filters.value.category === 'transport' && filters.value.kind !== 'bus')
 watch(open, (value) => {
-  if (value) Object.assign(draft, { kind: undefined, direction: undefined, max_price: undefined, min_rating: undefined }, filters.value)
+  if (!value) return
+  Object.assign(draft, { kind: undefined, direction: undefined, max_price: undefined, min_rating: undefined, max_stops: undefined, airline: undefined, max_duration: undefined }, filters.value)
+  maxHours.value = draft.max_duration ? Math.round(draft.max_duration / 60) : ''
 })
 
 function apply() {
@@ -16,6 +20,9 @@ function apply() {
     direction: draft.direction || undefined,
     max_price: draft.max_price || undefined,
     min_rating: draft.min_rating || undefined,
+    max_stops: draft.max_stops === undefined || draft.max_stops === null ? undefined : Number(draft.max_stops),
+    airline: draft.airline?.trim() || undefined,
+    max_duration: Number(maxHours.value) > 0 ? Number(maxHours.value) * 60 : undefined,
   }
   open.value = false
 }
@@ -46,6 +53,25 @@ function clear() {
               <option value="flight">Avião</option>
               <option value="bus">Ônibus</option>
             </select>
+          </div>
+        </div>
+        <div v-if="flights" class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="f-stops" class="field-label">Escalas</label>
+            <select id="f-stops" v-model="draft.max_stops" class="field-control">
+              <option :value="undefined">Qualquer</option>
+              <option :value="0">Só diretos</option>
+              <option :value="1">Até 1 escala</option>
+              <option :value="2">Até 2 escalas</option>
+            </select>
+          </div>
+          <div>
+            <label for="f-hours" class="field-label">Duração máx. (h)</label>
+            <input id="f-hours" v-model="maxHours" type="number" min="1" step="1" inputmode="numeric" class="field-control" placeholder="Sem limite">
+          </div>
+          <div class="col-span-2">
+            <label for="f-airline" class="field-label">Companhia aérea</label>
+            <input id="f-airline" v-model="draft.airline" type="text" maxlength="60" class="field-control" placeholder="Qualquer (ex.: LATAM)">
           </div>
         </div>
       </template>

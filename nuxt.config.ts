@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { parseEnv } from 'node:util'
 import tailwindcss from '@tailwindcss/vite'
 
 /**
@@ -6,6 +9,20 @@ import tailwindcss from '@tailwindcss/vite'
  * - native (NUXT_APP_TARGET=native, usado por `npm run build:mobile`): SPA estática
  *   empacotada pelo Capacitor nos apps Android e iOS.
  */
+/**
+ * `nuxt generate` gera sempre o pacote do APP (alvo native + variáveis de .env.mobile), porque é o comando usado para publicar
+ * atualizações remotas (Capgo): `npx nuxt generate` e `npx @capgo/cli bundle upload --channel=production`.
+ * O site web usa `nuxt build` (Dockerfile) e não passa por aqui. Sem isso o pacote sairia com a API em localhost.
+ */
+const isGenerate = process.argv.includes('generate')
+if (isGenerate) {
+  const file = resolve(process.cwd(), '.env.mobile')
+  if (!existsSync(file)) throw new Error('`nuxt generate` gera o pacote do app e precisa do arquivo .env.mobile (veja PUBLICACAO.md).')
+  // Sobrescreve o .env de desenvolvimento: o app instalado não acessa o localhost do computador.
+  for (const [key, value] of Object.entries(parseEnv(readFileSync(file, 'utf8')))) process.env[key] = value
+  process.env.NUXT_APP_TARGET = 'native'
+}
+
 const isNative = process.env.NUXT_APP_TARGET === 'native'
 
 // Páginas privadas: renderizadas só no navegador (o token fica em memória) e fora dos buscadores.
@@ -30,6 +47,10 @@ export default defineNuxtConfig({
       // No app nativo o valor é fixado no build (.env.mobile) e deve ser uma URL HTTPS pública.
       apiBase: 'http://localhost:8010/api/v1',
       siteUrl: 'http://localhost:3010',
+      // Maps JavaScript API: chave de NAVEGADOR (pública por natureza), restrita por referenciador HTTP no Google Cloud.
+      // Sem chave, o mapa usa Leaflet + OpenStreetMap. NUXT_PUBLIC_GOOGLE_MAPS_KEY / NUXT_PUBLIC_GOOGLE_MAPS_MAP_ID.
+      googleMapsKey: '',
+      googleMapsMapId: 'DEMO_MAP_ID',
     },
   },
   app: {
@@ -44,7 +65,7 @@ export default defineNuxtConfig({
         { name: 'format-detection', content: 'telephone=no' },
       ],
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'icon', type: 'image/png', sizes: '64x64', href: '/favicon.png' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
         { rel: 'manifest', href: '/manifest.webmanifest' },
       ],

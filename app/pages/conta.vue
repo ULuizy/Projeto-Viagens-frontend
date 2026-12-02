@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Camera, ChevronRight, Crown, FileText, Heart, Image, Lock, LogOut, ShieldAlert, Trash2 } from '~/icons'
+import { Camera, ChevronRight, Crown, FileText, Heart, Image, Lock, LogOut, Moon, ShieldAlert, Sun, Trash2 } from '~/icons'
 
 definePageMeta({ middleware: 'auth', topBar: 'solid' })
 useHead({ title: 'Perfil' })
@@ -27,6 +27,7 @@ const { run: deleteAccount, pending: deleting } = useAction(async () => {
   await navigateTo(isNativeApp() ? '/entrar' : '/')
 }, { notifyError: true })
 
+const { isDark, toggle: toggleTheme } = useTheme()
 const avatar = useAvatarUpload()
 const fileInput = ref<HTMLInputElement | null>(null)
 async function onPick(event: Event) {
@@ -38,7 +39,7 @@ async function onPick(event: Event) {
 
 const links = [
   { to: '/favoritos', label: 'Favoritos', icon: Heart, tone: 'text-danger' },
-  { to: '/planos', label: 'Planos', icon: Crown, tone: 'text-purple' },
+  { to: '/planos', label: 'Planos e assinaturas', icon: Crown, tone: 'text-purple' },
   { to: '/privacidade', label: 'Política de privacidade', icon: Lock, tone: 'text-muted' },
   { to: '/termos', label: 'Termos de uso', icon: FileText, tone: 'text-muted' },
   { to: '/creditos', label: 'Créditos das fotos', icon: Image, tone: 'text-muted' },
@@ -46,13 +47,13 @@ const links = [
 </script>
 
 <template>
-  <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
-    <section class="card flex items-center gap-4 p-5 lg:col-span-2">
-      <div class="relative shrink-0">
-        <AccountUserAvatar :user="auth.user" size="xl" eager :class="avatar.pending.value && 'opacity-60'" />
+  <div class="mx-auto grid max-w-2xl grid-cols-1 items-start gap-5">
+    <section class="flex flex-col items-center gap-1 text-center">
+      <div class="relative">
+        <AccountUserAvatar :user="auth.user" size="xl" eager :class="['ring-4 ring-surface', avatar.pending.value && 'opacity-60']" />
         <button
           type="button"
-          class="tap absolute -right-1 -bottom-1 flex size-10 items-center justify-center rounded-full bg-brand text-on-brand shadow-float ring-2 ring-surface hover:bg-brand-hover disabled:opacity-60"
+          class="tap absolute -right-1 -bottom-1 flex size-10 items-center justify-center rounded-full bg-brand text-on-brand shadow-float ring-2 ring-surface hover:bg-brand-strong disabled:opacity-60"
           :disabled="avatar.pending.value"
           aria-label="Alterar foto de perfil"
           @click="fileInput?.click()"
@@ -61,22 +62,29 @@ const links = [
         </button>
         <input ref="fileInput" type="file" class="sr-only" tabindex="-1" :accept="AVATAR_ACCEPT" aria-hidden="true" @change="onPick">
       </div>
-      <div class="min-w-0">
-        <h1 class="truncate font-display text-2xl font-extrabold">{{ auth.user?.username }}</h1>
-        <p class="truncate text-muted">{{ auth.user?.email }}</p>
-        <p class="text-xs text-muted">No {{ BRAND.name }} desde {{ formatDate(auth.user?.date_joined) }} · Plano Gratuito</p>
-        <button
-          v-if="auth.user?.avatar"
-          type="button"
-          class="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-danger hover:underline disabled:opacity-60"
-          :disabled="avatar.pending.value"
-          @click="avatar.remove.run()"
-        >
-          <Trash2 class="size-4" aria-hidden="true" /> Remover foto
-        </button>
-        <p class="sr-only" role="status" aria-live="polite">{{ avatar.pending.value ? 'Enviando foto…' : '' }}</p>
-      </div>
+      <h1 class="mt-2 max-w-full truncate font-display text-2xl font-extrabold">{{ auth.user?.username }}</h1>
+      <p class="max-w-full truncate text-muted">{{ auth.user?.email }}</p>
+      <p class="text-xs text-muted">No {{ BRAND.name }} desde {{ formatDate(auth.user?.date_joined) }}</p>
+      <button
+        v-if="auth.user?.avatar"
+        type="button"
+        class="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-danger hover:underline disabled:opacity-60"
+        :disabled="avatar.pending.value"
+        @click="avatar.remove.run()"
+      >
+        <Trash2 class="size-4" aria-hidden="true" /> Remover foto
+      </button>
+      <p class="sr-only" role="status" aria-live="polite">{{ avatar.pending.value ? 'Enviando foto…' : '' }}</p>
     </section>
+
+    <NuxtLink to="/planos" class="tap flex items-center gap-3 rounded-(--radius-card) bg-gradient-to-r from-navy to-navy-2 p-4 text-white shadow-float">
+      <Crown class="size-7 shrink-0 text-amber-300" aria-hidden="true" />
+      <span class="min-w-0 flex-1">
+        <span class="block font-display font-extrabold">Plano Gratuito</span>
+        <span class="block text-sm text-white/80">Conheça os recursos dos planos</span>
+      </span>
+      <span class="rounded-xl bg-amber-300 px-3.5 py-2 text-sm font-bold text-navy">Ver planos</span>
+    </NuxtLink>
 
     <UiCard :padded="false">
       <ul class="divide-y divide-line">
@@ -88,13 +96,18 @@ const links = [
           </NuxtLink>
         </li>
         <li>
-          <button class="tap flex min-h-14 w-full items-center gap-3 px-5 text-left hover:bg-surface-2" :disabled="leaving" @click="logout()">
-            <LogOut class="size-5 text-muted" aria-hidden="true" />
-            <span class="flex-1 font-semibold">Sair</span>
+          <button class="tap flex min-h-14 w-full items-center gap-3 px-5 text-left hover:bg-surface-2" role="switch" :aria-checked="isDark" @click="toggleTheme()">
+            <component :is="isDark ? Sun : Moon" class="size-5 text-muted" aria-hidden="true" />
+            <span class="flex-1 font-semibold">Tema escuro</span>
+            <span :class="['relative h-6 w-11 rounded-full transition-colors', isDark ? 'bg-brand' : 'bg-neutral-soft']" aria-hidden="true">
+              <span :class="['absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform', isDark && 'translate-x-5']" />
+            </span>
           </button>
         </li>
       </ul>
     </UiCard>
+
+    <UiButton variant="secondary" size="lg" block :icon="LogOut" :loading="leaving" @click="logout()">Sair</UiButton>
 
     <UiCard title="Excluir conta" :icon="ShieldAlert">
       <p class="mb-4 text-sm text-muted">

@@ -13,11 +13,11 @@ const haptics = useHaptics()
   <button
     type="button"
     :class="['tap flex items-center justify-center rounded-full transition',
-             variant === 'photo' ? 'size-9 bg-black/35 text-white backdrop-blur hover:bg-black/50' : 'size-11 text-muted hover:bg-surface-2']"
+             variant === 'photo' ? 'size-9 bg-black/35 text-white hover:bg-black/50' : 'size-11 text-muted hover:bg-surface-2']"
     :aria-label="active ? `Remover ${title} dos favoritos` : `Salvar ${title} nos favoritos`"
     :aria-pressed="active"
     @click.stop.prevent="haptics.tap(); toggle()"
   >
-    <Heart :weight="active ? 'fill' : 'bold'" :class="['size-5', active && 'text-danger']" aria-hidden="true" />
+    <Heart :fill="active ? 'currentColor' : 'none'" :class="['size-5', active && 'text-danger']" aria-hidden="true" />
   </button>
 </template>

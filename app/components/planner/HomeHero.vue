@@ -10,18 +10,24 @@ import type { PlannerDraft } from '~/composables/useTripPlanner'
 defineProps<{ initial?: Partial<PlannerDraft> }>()
 
 const slides = [
-  { name: 'Rio de Janeiro', landmark: 'Pão de Açúcar', image: '/images/destinos/rio-de-janeiro.webp' },
-  { name: 'Foz do Iguaçu', landmark: 'Cataratas do Iguaçu', image: '/images/destinos/foz-do-iguacu.webp' },
-  { name: 'Fernando de Noronha', landmark: 'Morro Dois Irmãos', image: '/images/destinos/fernando-de-noronha.webp' },
-  { name: 'Salvador', landmark: 'Pelourinho', image: '/images/destinos/salvador.webp' },
+  { name: 'Rio de Janeiro', landmark: 'Pão de Açúcar' },
+  { name: 'Foz do Iguaçu', landmark: 'Cataratas do Iguaçu' },
+  { name: 'Fernando de Noronha', landmark: 'Morro Dois Irmãos' },
+  { name: 'Salvador', landmark: 'Pelourinho' },
 ]
 const activeSlide = ref(0)
-let carouselTimer: ReturnType<typeof setInterval> | undefined
+let carouselTimer: number | undefined
+const current = computed(() => slides[activeSlide.value] ?? slides[0]!)
 
 onMounted(() => {
+  // Aquece as outras fotos depois que a primeira apareceu, para o fade nunca esperar o download.
+  window.setTimeout(() => slides.forEach(slide => void preloadDestinationPhoto(slide.name)), 1500)
   carouselTimer = window.setInterval(() => {
+    // Aba escondida: não troca (poupa bateria e processamento). Com "menos movimento" a troca continua,
+    // só que como fade suave (sem zoom nem deslocamento), então não há movimento a evitar.
+    if (document.hidden) return
     activeSlide.value = (activeSlide.value + 1) % slides.length
-  }, 6000)
+  }, 7000)
 })
 onBeforeUnmount(() => {
   if (carouselTimer) clearInterval(carouselTimer)
@@ -30,18 +36,13 @@ onBeforeUnmount(() => {
 
 <template>
   <div>
-    <MediaHeroBanner :destination="slides[activeSlide].name" :image="slides[activeSlide].image" scene="city" class="lg:min-h-[22rem]!">
-      <div class="max-w-2xl pb-16 lg:pb-28">
+    <MediaHeroBanner :destination="current.name" scene="city" transition="slide" class="lg:min-h-[27rem]!">
+      <div class="max-w-2xl pb-16 lg:pb-44">
         <!-- celular -->
-        <h1 class="font-display text-[2.6rem] leading-[1.05] font-extrabold drop-shadow-sm lg:hidden">
-          Planeje sua<br>
-          <span class="relative inline-block">viagem
-            <svg class="absolute -right-24 bottom-1 h-4 w-24" viewBox="0 0 96 16" aria-hidden="true">
-              <path d="M2 12C30 2 62 2 94 6" fill="none" stroke="var(--go-bright)" stroke-width="5" stroke-linecap="round" />
-            </svg>
-          </span>
+        <h1 class="font-display text-[2.15rem] leading-[1.1] font-extrabold drop-shadow-sm lg:hidden">
+          Planeje sua<br>próxima viagem
         </h1>
-        <p class="mt-3 max-w-xs text-lg leading-snug text-white/95 lg:hidden">{{ BRAND.tagline }}</p>
+        <p class="mt-3 max-w-xs text-lg leading-snug text-white/95 lg:hidden">Roteiros sob medida, experiências inesquecíveis.</p>
 
         <!-- computador -->
         <h1 class="hidden font-display text-5xl leading-[1.08] font-extrabold drop-shadow-sm lg:block">
@@ -55,11 +56,11 @@ onBeforeUnmount(() => {
 
       <template #overlay>
         <div class="absolute inset-x-4 bottom-20 z-20 flex items-center justify-between gap-2 lg:inset-x-10 lg:top-1/2 lg:bottom-auto lg:ml-auto lg:max-w-[22rem] lg:-translate-y-1/2 lg:justify-end">
-          <p class="flex max-w-[58%] min-w-0 items-center gap-1.5 truncate rounded-full bg-navy/75 px-3 py-2 text-xs font-bold text-white shadow-lg backdrop-blur sm:max-w-none sm:text-sm">
+          <p class="flex max-w-[58%] min-w-0 items-center gap-1.5 truncate rounded-full bg-navy/75 px-3 py-2 text-xs font-bold text-white shadow-lg sm:max-w-none sm:text-sm">
             <MapPin class="size-4 shrink-0" aria-hidden="true" />
-            <span class="truncate">{{ slides[activeSlide].name }} <span class="hidden text-white/70 sm:inline">· {{ slides[activeSlide].landmark }}</span></span>
+            <span class="truncate">{{ current.name }} <span class="hidden text-white/70 sm:inline">· {{ current.landmark }}</span></span>
           </p>
-          <div class="flex shrink-0 items-center gap-1.5 rounded-full bg-navy/75 px-3 py-2 shadow-lg backdrop-blur" role="img" :aria-label="`Foto ${activeSlide + 1} de ${slides.length}`">
+          <div class="flex shrink-0 items-center gap-1.5 rounded-full bg-navy/75 px-3 py-2 shadow-lg" role="img" :aria-label="`Foto ${activeSlide + 1} de ${slides.length}`">
             <span
               v-for="(slide, index) in slides"
               :key="slide.name"
@@ -68,7 +69,7 @@ onBeforeUnmount(() => {
             />
           </div>
         </div>
-        <div class="absolute inset-x-10 bottom-6 hidden lg:block">
+        <div class="absolute inset-x-6 bottom-6 hidden lg:block xl:inset-x-8">
           <PlannerForm :initial="initial" layout="bar" />
         </div>
       </template>

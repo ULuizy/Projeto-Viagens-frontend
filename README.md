@@ -25,6 +25,8 @@ npm install
 |---|---|---|
 | `NUXT_PUBLIC_API_BASE` | URL da API do backend, incluindo `/api/v1` | `http://localhost:8010/api/v1` |
 | `NUXT_PUBLIC_SITE_URL` | URL pública deste frontend (SEO e link canônico) | `http://localhost:3010` |
+| `NUXT_PUBLIC_GOOGLE_MAPS_KEY` | Chave de **navegador** da Maps JavaScript API (opcional). Sem ela, o mapa usa Leaflet/OpenStreetMap | vazio |
+| `NUXT_PUBLIC_GOOGLE_MAPS_MAP_ID` | Map ID do Google (necessário para os marcadores avançados). `DEMO_MAP_ID` serve para testes | `DEMO_MAP_ID` |
 
 A origem do frontend precisa estar em `CORS_ALLOWED_ORIGINS` no `.env` do backend (o padrão já inclui
 `http://localhost:3010` e as origens do app nativo). O build do app usa `.env.mobile`, que deve apontar para a
@@ -86,7 +88,7 @@ Fiel aos modelos de referência (painel desktop e as três telas do app). Tudo o
   animado da pesquisa, anel do orçamento, painéis deslizantes (bottom sheets) e retorno tátil no app.
 - **Ícones:** Phosphor (`@phosphor-icons/vue`), centralizados em `app/icons/index.ts` com o peso de cada um
   (categorias preenchidas, setas e ações em contorno). Importe sempre de `~/icons`. **Layout:** ocupa toda a
-  largura da tela; no computador, planejador, edição, perfil e login usam duas colunas. **Marca:** `components/brand/Logo.vue`, `public/favicon.svg` e `scripts/brand-assets.mjs`
+  largura da tela; no computador, planejador, edição, perfil e login usam duas colunas. **Marca:** `components/brand/Logo.vue`, `public/brand/*` (logotipos), `public/favicon.png` e `scripts/brand-assets.mjs`
   (ícone, splash e PWA gerados a partir do mesmo desenho).
 
 ### Fotos
@@ -104,11 +106,11 @@ Fiel aos modelos de referência (painel desktop e as três telas do app). Tudo o
 | Rota | Tela (modelo) |
 |---|---|
 | `/` | Página pública com hero, busca e destinos (SSR/SEO) |
-| `/inicio` | Início: "Planeje sua viagem" e painel da próxima viagem |
+| `/inicio` | Início: busca para planejar, "Continue de onde parou" (a próxima viagem em um cartão, com etapas e um botão de próximo passo), outras viagens, "Inspire-se" com filtro por interesse e diferenciais. Não repete o painel da viagem |
 | `/viagens/nova` | Planejador ("O que incluir no seu roteiro?" e "Montar roteiro") |
-| `/viagens/[id]` | Painel da viagem: transporte, hospedagens, roteiro, custos, onde comer e passeios |
+| `/viagens/[id]` | Tela completa da viagem: etapas (Pesquisar → Comparar → Roteiro) com o próximo passo e o painel de transporte, hospedagens, roteiro, custos, onde comer e passeios. Sem pesquisa, mostra o que será pesquisado em vez de blocos vazios |
 | `/viagens/[id]/pesquisa` | "Opções para…": abas, ordenação, filtros e resumo do orçamento |
-| `/roteiros/[id]` | "Seu roteiro": dias coloridos, custos, total e assistente (em breve) |
+| `/roteiros/[id]` | "Seu roteiro": dias coloridos, mapa, custos, total e assistente de IA |
 | `/explorar`, `/favoritos`, `/planos`, `/conta`, `/creditos` | Destinos, favoritos, planos, perfil e créditos |
 
 ## Estrutura
@@ -197,3 +199,83 @@ Os tipos TypeScript vêm do contrato OpenAPI: com o backend no ar, `npm run gene
 - Ainda não há testes de componentes nem E2E automatizados em navegador.
 - `npm audit` aponta avisos moderados em dependências de build do Nitro (`minimatch`/`archiver`). Eles não são
   alcançáveis por entrada do usuário em tempo de execução. Acompanhe as próximas versões do Nuxt.
+
+## Atualizações remotas do app (Capgo)
+
+O app Android/iOS recebe novas versões do frontend sem reinstalar: ao abrir, ele verifica o Capgo e mostra o modal "Nova versão disponível"
+(*Atualizar agora* / *Atualizar mais tarde*). Para publicar:
+
+```powershell
+npm version patch --no-git-tag-version   # cada upload precisa de uma versão nova
+npx nuxt generate                        # gera o pacote do app (alvo nativo + .env.mobile)
+npx @capgo/cli@latest bundle upload --channel=production
+```
+
+Configuração única, testes e solução de problemas: [PUBLICACAO.md](PUBLICACAO.md#atualizações-remotas-capgo).
+`nuxt generate` sempre gera o pacote do app; o site web usa `npm run build`.
+
+## Regra: chamadas à API sempre otimizadas
+
+Toda tela deve fazer o mínimo de requisições. Ao criar ou alterar uma tela, conferir na aba Rede do navegador (filtro `/api/v1/`):
+
+- **Sem duplicatas.** O mesmo recurso não é pedido duas vezes na mesma tela. O cliente (`services/api/client.ts`) já junta GETs idênticos
+  simultâneos em uma só requisição; mesmo assim, prefira uma única fonte de dados por tela (composable ou `useAsyncData` com chave fixa).
+- **Em paralelo, nunca em cascata**, quando as chamadas são independentes (`Promise.all`). Só encadeie quando uma depende da outra.
+- **Só o necessário.** Paginação e filtros no servidor; nada de buscar tudo para filtrar no navegador. Dados de uma tela que o usuário
+  não vê (abas fechadas, abaixo da dobra) carregam sob demanda.
+- **Sem polling desnecessário.** Só a pesquisa assíncrona faz polling, moderado, e cancelado ao sair da tela ou terminar.
+- **Sem refetch ao navegar** para dados que acabaram de ser carregados (reutilize o cache do `useAsyncData`).
+- **Fotos e mapas:** não baixar nem consultar de novo o que já está em cache; respeitar as cotas diárias dos fornecedores.
+
+**Sobre o contador do Nuxt** ("4400 requests" no terminal): é do servidor de **desenvolvimento** e conta cada módulo servido pelo Vite
+(~350 por carregamento completo da página) mais o HMR. Não são chamadas à API e não existem em produção (`npm run build`).
+Referência atual (carregamento completo, com sessão): Início 6 chamadas à API, Minhas viagens 4, Viagem 6, Explorar 3.
+
+## Fotos dos destinos (nitidez)
+
+Cada destino tem 4 tamanhos em `public/images/destinos/`: `<chave>-640.webp`, `-1024.webp`, `<chave>.webp` (1920 px) e `-2880.webp`, todos em
+16:10 e qualidade 82–84. O `srcset` (`design/media.ts`) deixa o navegador escolher: telas comuns usam 1920 px e telas de alta densidade
+(retina, celulares) usam 2880 px, o que evita a foto esticada e borrada nos banners largos. Para trocar ou incluir uma foto, use o original
+do Wikimedia Commons (3000 px ou mais), recorte em 16:10 e gere os 4 tamanhos; registre o crédito em `photo-credits.json` e `CREDITOS.md`.
+
+## Banner do Início (carrossel)
+
+`media/HeroBanner.vue` aceita `transition="slide"`: a foto nova (já baixada e decodificada) entra pela direita enquanto a atual sai pela
+esquerda, em 0,9 s. O Início troca a cada 7 s, pausa com a aba escondida e continua mesmo com "menos movimento" no sistema. As demais
+telas usam o padrão `fade`.
+
+## Etapas da viagem (Início e tela da viagem)
+
+`app/utils/tripProgress.ts` decide a etapa e o próximo passo a partir de fatos conhecidos (pesquisa feita, opções encontradas,
+roteiro criado), com testes em `tests/trip-progress.test.ts`. O Início (`trips/NextTripCard.vue`) e a tela da viagem
+(`dashboard/TripDashboard.vue`) usam a mesma regra, então sempre dizem a mesma coisa. As ações (pesquisar e montar o roteiro)
+ficam em `composables/useTripActions.ts`. Na lista de viagens só a mais próxima leva o selo "Próxima viagem".
+
+## Mapa do roteiro (Google Maps ou Leaflet)
+
+O mapa escolhe a fonte sozinho (`app/components/maps/ItineraryMap.vue`):
+
+- **Google Maps (Maps JavaScript API)** quando há `NUXT_PUBLIC_GOOGLE_MAPS_KEY` e o Google aceita a chave
+  (`GoogleMap.vue`; script carregado uma vez por `app/composables/useGoogleMaps.ts`). Marcadores numerados por dia e
+  linhas retas tracejadas entre as paradas (referência, não são rotas).
+- **Leaflet + OpenStreetMap** (`LeafletMap.vue`, com atribuição, sem chave) quando não há chave, ou se o Google recusar a
+  chave ou falhar ao carregar. Para uso intenso, troque os tiles por um provedor próprio (a política do OSM não permite).
+
+**Como ativar o Google Maps**
+
+1. No Google Cloud (mesmo projeto do backend), ative a **Maps JavaScript API** e crie um **Map ID** (*Google Maps Platform →
+   Gerenciamento de mapas*; tipo JavaScript, vetorial ou raster).
+2. Crie uma **segunda chave de API**, só para o navegador: restrinja-a por **referenciador HTTP** (ex.:
+   `http://localhost:3010/*` e o domínio de produção) e **somente à Maps JavaScript API**. Ela fica pública no site por natureza;
+   a proteção é essa restrição. **Não use** a chave do servidor (`GOOGLE_MAPS_API_KEY`, do backend) aqui.
+3. No `.env` do frontend: `NUXT_PUBLIC_GOOGLE_MAPS_KEY=<chave de navegador>` e `NUXT_PUBLIC_GOOGLE_MAPS_MAP_ID=<seu Map ID>`.
+   Reinicie o `npm run dev`. Em produção essas variáveis são lidas em tempo de execução.
+4. Confira o orçamento e os alertas de cobrança no Google Cloud (carregamento de mapa é cobrado por sessão, com franquia gratuita).
+
+## Assistente de IA no roteiro
+
+Na página do roteiro (`/roteiros/[id]`), o componente `app/components/itineraries/AiAssistant.vue` chama
+`POST /api/v1/itineraries/{id}/ai-suggestions/` (OpenAI, **no backend**; o frontend nunca tem a chave). Mostra um resumo,
+sugestões por tipo/dia e perguntas de acompanhamento. **Só sugere: nada no roteiro é alterado**; o usuário aplica o que
+quiser pelas telas de edição. Se o backend não tiver `OPENAI_API_KEY`, a tela mostra que o assistente ainda não está
+ativado. Veja os limites e a privacidade no README do backend.

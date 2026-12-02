@@ -29,14 +29,14 @@ const isPublicPage = computed(() => !signedIn.value)
 
     <main
       id="conteudo"
-      :class="['relative w-full flex-1 px-4 md:px-6',
+      :class="['page-container relative flex-1',
                'pt-4 md:pt-6',
                signedIn ? 'pb-28 md:pb-12' : 'pb-12']"
     >
       <slot />
     </main>
 
-    <footer v-if="!native && isPublicPage" class="w-full px-4 pb-8 text-xs text-muted md:px-6">
+    <footer v-if="!native && isPublicPage" class="page-container pb-8 text-xs text-muted">
       <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
         <p>© {{ new Date().getFullYear() }} {{ BRAND.name }}. Preços e disponibilidade são definidos pelos fornecedores e podem mudar.</p>
         <nav class="flex gap-4 font-semibold" aria-label="Institucional">
@@ -71,6 +71,7 @@ const isPublicPage = computed(() => !signedIn.value)
     </div>
 
     <UiConfirmDialog />
+    <LayoutUpdatePrompt />
   </div>
 </template>
 

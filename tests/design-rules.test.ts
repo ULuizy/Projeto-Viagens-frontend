@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { planFromInclude, validateDraft, emptyDraft } from '~/composables/useTripPlanner'
-import { destinationKey, destinationPhoto, offerImage } from '~/design/media'
+import { destinationKey, destinationPhoto, destinationPhotoSet, offerImage, photoKey } from '~/design/media'
+import { formatStops } from '~/utils/format'
 import type { Offer } from '~/types'
 
 const offer = (over: Partial<Offer>) => ({ category: 'attraction', kind: 'attraction', title: 'X', image_url: '', cuisine: '', ...over }) as Offer
@@ -23,7 +24,8 @@ describe('fotos (regras para não enganar o usuário)', () => {
 
   it('normaliza nomes de destino', () => {
     expect(destinationKey('Florianópolis (SC)')).toBe('florianopolis')
-    expect(destinationPhoto('Salvador')).toBeUndefined()
+    expect(destinationPhoto('Salvador (BA)')).toBe('/images/destinos/salvador.webp')
+    expect(destinationPhoto('rio de janeiro, RJ')).toBe('/images/destinos/rio-de-janeiro.webp')
     expect(destinationPhoto('Cidade Sem Foto')).toBeUndefined()
   })
 })
@@ -44,5 +46,29 @@ describe('planejador: "O que incluir no seu roteiro?"', () => {
     Object.assign(draft, { end_date: '2027-04-13', budget: '2000' })
     expect(validateDraft(draft)).toBeNull()
     expect(validateDraft({ ...draft, include: [] })).toMatch(/pelo menos um/)
+  })
+})
+
+describe('fotos de destinos e voos', () => {
+  it('resolve apelidos e sufixos de estado para a foto do destino', () => {
+    expect(photoKey('Floripa')).toBe('florianopolis')
+    expect(photoKey('São Paulo, SP')).toBe('sao-paulo')
+    expect(photoKey('Cidade Sem Foto')).toBeUndefined()
+    expect(destinationPhotoSet('Recife (PE)')?.srcset).toContain('recife-640.webp 640w')
+    expect(destinationPhotoSet('Recife')?.srcset).toContain('recife-1024.webp 1024w')
+  })
+
+  it('descreve escalas', () => {
+    expect([formatStops(0), formatStops(1), formatStops(2), formatStops(null)]).toEqual(['Direto', '1 escala', '2 escalas', ''])
+  })
+})
+
+describe('explorar destinos', () => {
+  it('cada categoria do filtro tem pelo menos um destino e todo destino tem foto', async () => {
+    const { DESTINATIONS } = await import('~/design/destinations')
+    for (const interest of ['beach', 'nature', 'history', 'gastronomy', 'adventure', 'culture'] as const) {
+      expect(DESTINATIONS.some(d => d.interests.includes(interest))).toBe(true)
+    }
+    for (const d of DESTINATIONS) expect(destinationPhoto(d.name)).toBeDefined()
   })
 })

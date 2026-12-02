@@ -55,6 +55,9 @@ export interface ApiClientOptions {
   onUnauthorized?: () => Promise<boolean>
 }
 
+/** Compartilhado entre clientes: `useApi()` cria um cliente por uso, e o mesmo GET pode partir de componentes diferentes. */
+const inFlight = new Map<string, Promise<unknown>>()
+
 export function createApiClient({ baseURL, getToken, headers = {}, onUnauthorized }: ApiClientOptions) {
   async function request<T>(method: Method, path: string, options: RequestOptions = {}, retry = true): Promise<T> {
     const token = getToken?.()
@@ -78,8 +81,21 @@ export function createApiClient({ baseURL, getToken, headers = {}, onUnauthorize
     }
   }
 
+  /**
+   * GETs idênticos feitos ao mesmo tempo (ex.: a página e o painel pedindo a mesma viagem) compartilham UMA requisição.
+   * Só vale enquanto a resposta não chega: depois disso a próxima chamada busca dado novo.
+   */
+  function get<T>(path: string, query?: RequestOptions['query']): Promise<T> {
+    const key = `${baseURL}|${getToken?.() ?? ''}|${path}|${JSON.stringify(query ?? {})}`
+    const existing = inFlight.get(key)
+    if (existing) return existing as Promise<T>
+    const promise = request<T>('GET', path, { query }).finally(() => inFlight.delete(key))
+    inFlight.set(key, promise)
+    return promise
+  }
+
   return {
-    get: <T>(path: string, query?: RequestOptions['query']) => request<T>('GET', path, { query }),
+    get,
     post: <T>(path: string, body?: object) => request<T>('POST', path, { body }),
     patch: <T>(path: string, body: object) => request<T>('PATCH', path, { body }),
     delete: <T = void>(path: string) => request<T>('DELETE', path),

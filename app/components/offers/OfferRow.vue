@@ -3,7 +3,7 @@
  * Card em linha (modelo "Opções para Salvador"): foto à esquerda, título com ícone,
  * detalhes, preço "A partir de" à direita e fita "Melhor custo-benefício".
  */
-import { BedDouble, ChevronRight, MapPin, Star, ThumbsUp } from '~/icons'
+import { BedDouble, ChevronRight, ExternalLink, MapPin, Star, ThumbsUp } from '~/icons'
 import type { Offer } from '~/types'
 
 const props = defineProps<{ offer: Offer, destination?: string | null, travelers?: number }>()
@@ -55,6 +55,10 @@ const unitLabel = computed(() => {
               <template v-if="offer.duration_minutes"> • ~{{ formatDuration(offer.duration_minutes) }}</template>
             </p>
             <p class="mt-1.5 text-[0.8rem] font-semibold">{{ offer.title }}</p>
+            <p v-if="offer.kind === 'flight' && (offer.highlights?.includes('cheapest') || offer.highlights?.includes('fastest'))" class="mt-1.5 flex flex-wrap gap-1">
+              <UiBadge v-if="offer.highlights?.includes('cheapest')" tone="success">{{ HIGHLIGHT_LABELS.cheapest }}</UiBadge>
+              <UiBadge v-if="offer.highlights?.includes('fastest')" tone="info">{{ HIGHLIGHT_LABELS.fastest }}</UiBadge>
+            </p>
           </template>
           <template v-else>
             <p class="mt-1 truncate text-[0.85rem] font-semibold">{{ offer.title }}</p>
@@ -83,5 +87,25 @@ const unitLabel = computed(() => {
         </div>
       </div>
     </button>
+    <!-- Hospedagem: sites comparados e reserva pelo parceiro (fora do botão do card, para não aninhar controles) -->
+    <div v-if="offer.category === 'accommodation' && (offer.deals?.length || offer.booking_links?.length)" class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-1">
+      <p v-if="offer.deals?.length" class="text-xs text-muted">
+        {{ offer.deals.length }} {{ offer.deals.length === 1 ? 'site' : 'sites' }} com preço<template v-if="offer.deals.length > 1"> · menor: <strong class="text-fg">{{ offer.deals[0]!.source }}</strong></template>
+      </p>
+      <UiButton
+        v-for="link in offer.booking_links"
+        :key="link.partner"
+        :to="link.url"
+        variant="soft-go"
+        size="sm"
+        target="_blank"
+        rel="sponsored noopener noreferrer nofollow"
+        :icon-right="ExternalLink"
+        class="ml-auto"
+      >{{ link.matches_property ? 'Reservar' : 'Consultar' }} na {{ link.label }}</UiButton>
+      <p v-if="offer.booking_links?.length" class="w-full text-right text-[0.68rem] leading-snug text-muted">
+        Link de parceiro: o TripRoteiro pode receber comissão se você reservar, sem custo extra.
+      </p>
+    </div>
   </article>
 </template>

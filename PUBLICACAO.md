@@ -91,6 +91,84 @@ retorno tátil, botão voltar, splash, sessão no Keychain e telas adaptadas ao 
 o ideal é publicar já com **fornecedores reais de preços** configurados no backend. Uma evolução natural seria
 **notificações** (ex.: lembrete da viagem).
 
+## Atualizações remotas (Capgo)
+
+Permite publicar uma nova versão **do frontend** (telas, textos, correções) sem gerar APK/IPA nem passar pela loja. O app instalado
+consulta o Capgo, mostra o modal **"Nova versão disponível"** (*Atualizar agora* / *Atualizar mais tarde*), baixa o pacote e recarrega.
+
+### Como funciona no app
+
+| Peça | Onde |
+|---|---|
+| Plugin `@capgo/capacitor-updater` em modo manual (`autoUpdate: 'off'`: nada é aplicado sem o usuário aceitar) | `capacitor.config.ts` |
+| `notifyAppReady()` na abertura (evita o rollback automático) e verificação 4 s depois, e ao voltar ao app (no máximo a cada 30 min) | `app/plugins/00.updater.client.ts` |
+| Consulta, download com progresso e aplicação | `app/services/updater/capgo.ts` |
+| Estado e regras ("mais tarde" não pergunta de novo da mesma versão por 4 h; versão mais nova pergunta logo) | `app/stores/updater.ts`, `app/utils/updatePolicy.ts` |
+| Modal (mesmo painel e botões dos demais diálogos, claro/escuro) | `app/components/layout/UpdatePrompt.vue` |
+
+- **Sessão e dados preservados:** o refresh token fica no Keychain/Keystore, e preferências e rascunhos no armazenamento do WebView, que
+  é o mesmo antes e depois da troca. Com `keepUrlPathAfterReload` o usuário volta à tela em que estava.
+- **Rollback automático:** se o pacote novo não chamar `notifyAppReady()` em 15 s (tela branca, erro fatal), o plugin volta ao pacote
+  anterior sozinho e marca o novo como falho.
+- **Só o frontend:** o pacote é o `.output/public`. Mudou plugin nativo, permissão, ícone, splash ou `capacitor.config.ts`? Precisa de
+  novo APK/IPA (`npm run cap:android`), e as versões antigas do app não devem receber esse pacote (veja "Quando muda o nativo").
+- **Canal `production`:** é o canal padrão do Capgo, e os apps instalados o consultam sem configuração extra.
+
+### Configuração única (manual)
+
+1. Crie a conta em [capgo.app](https://capgo.app) e copie a **API key** (Dashboard → API keys, com permissão de upload).
+2. Entre no CLI e registre o app (o `appId` precisa ser o de `capacitor.config.ts`, hoje `br.com.planejadorviagens.app`):
+   ```powershell
+   npx @capgo/cli@latest login <API_KEY>
+   npx @capgo/cli@latest app add br.com.planejadorviagens.app
+   ```
+   O `npx @capgo/cli@latest init` faz as duas coisas de forma guiada e cria o canal `production`.
+3. No painel, em **Channels → production**, confira: canal **padrão/público** ligado e *Disable auto update* em **none** (ou
+   `major`, se quiser bloquear saltos de versão maior).
+4. **Gere e instale um APK/IPA novo uma vez** (o plugin já foi sincronizado em `android/` e `ios/`, mas o app instalado antes não o tem):
+   ```powershell
+   npm run cap:android      # build + cap sync + abre o Android Studio; gere o APK/AAB de lá
+   ```
+   No iOS: `npm run cap:ios` em um Mac. Só **depois** desse app instalado é que as atualizações remotas chegam.
+
+### Publicar uma atualização
+
+```powershell
+npm version patch --no-git-tag-version   # sobe a versão do package.json (1.0.0 -> 1.0.1); cada upload exige uma versão nova
+npx nuxt generate
+npx @capgo/cli@latest bundle upload --channel=production
+```
+
+- `npx nuxt generate` gera o pacote **do app** (alvo nativo, API de `.env.mobile`) em `.output/public`. O site web continua usando `npm run build`.
+- O CLI lê o `webDir` do `capacitor.config.ts` e a versão do `package.json`. Opcional: `--auto-bump` sobe a versão sozinho;
+  `--delta` envia só os arquivos alterados (downloads menores).
+- A versão `1.0.0` é a que já vem dentro do app (`versionName` do Android). A primeira atualização deve ser `1.0.1` ou maior.
+
+### Como testar
+
+1. **Instale o app** (APK de debug/release feito com o plugin) em um aparelho ou emulador com internet.
+2. Abra o app uma vez (ele confirma o pacote embutido, `1.0.0`) e **faça uma mudança visível** no frontend (ex.: um texto da tela inicial).
+3. Publique (bloco acima). Confira em **Dashboard → Bundles** que a versão `1.0.1` aparece no canal `production`.
+4. **Feche o app** e abra de novo. Em ~4 s aparece o modal "Nova versão disponível". Toque em **Atualizar agora**: barra de
+   progresso, reinício rápido, a mudança aparece **e você continua logado**.
+5. **Mais tarde:** repita com `1.0.2` e toque em *Atualizar mais tarde*: o modal some e não volta ao reabrir o app nas próximas 4 h.
+6. **Rollback:** publique de propósito um pacote que quebre antes de montar o app (ex.: erro no topo de um plugin `.client.ts`).
+   Ele baixa, o app reinicia, não confirma e, em até 15 s, volta ao pacote anterior. (Depois remova o bug e publique outro.)
+7. **Logs:** `adb logcat | findstr /i capgo` mostra a consulta e o download; o painel do Capgo, em *Devices* e *Logs*, mostra o aparelho.
+
+### Quando muda o nativo
+
+Ao adicionar ou atualizar um plugin do Capacitor, permissão ou ícone: gere novo APK/IPA e publique nas lojas. Para impedir que apps com o
+nativo antigo recebam um pacote que depende do novo, envie com `--auto-min-update-version`
+e, no painel, em **Channels → production → Disable auto update**, escolha *metadata*.
+
+### Se o modal não aparecer
+
+- No navegador ele **nunca** aparece (só no app nativo).
+- Sem internet, ou se já estiver na versão mais nova, nada é exibido, de propósito (a verificação é silenciosa).
+- Pacotes marcados como incompatíveis (`breaking`) são ignorados no app.
+- Confira se a versão enviada é **maior e diferente** da instalada, e se o `appId` do Capgo é igual ao do app.
+
 ## Atualizar ícones e splash
 
 Edite as cores e o desenho em `scripts/brand-assets.mjs` e rode `npm run assets:brand`. O comando regenera

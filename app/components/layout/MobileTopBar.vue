@@ -22,23 +22,25 @@ const backTo = computed(() => {
   <header
     :class="[
       'safe-top inset-x-0 top-0 z-30 md:hidden',
-      overlay ? 'absolute text-white' : 'sticky bg-surface/95 text-fg backdrop-blur-lg',
+      overlay ? 'absolute text-white' : 'sticky bg-surface text-fg',
     ]"
   >
-    <div class="grid h-14 grid-cols-[6rem_1fr_6rem] items-center px-1">
-      <div class="flex items-center">
-        <NuxtLink v-if="backTo" :to="backTo" class="tap flex size-11 items-center justify-center rounded-xl" aria-label="Voltar">
-          <ArrowLeft class="size-6" aria-hidden="true" />
-        </NuxtLink>
-        <button v-else class="tap flex size-11 items-center justify-center rounded-xl" aria-label="Abrir menu" @click="emit('menu')">
-          <Menu class="size-6" aria-hidden="true" />
-        </button>
-        <LayoutThemeToggle :on-dark="overlay" />
-      </div>
-      <NuxtLink :to="signedIn ? '/inicio' : '/'" class="justify-self-center" :aria-label="`${BRAND.name} — início`">
+    <div class="flex h-14 items-center gap-1 px-2">
+      <NuxtLink v-if="backTo" :to="backTo" class="tap flex size-11 items-center justify-center rounded-xl" aria-label="Voltar">
+        <ArrowLeft class="size-6" aria-hidden="true" />
+      </NuxtLink>
+      <button v-else-if="!signedIn" class="tap flex size-11 items-center justify-center rounded-xl" aria-label="Abrir menu" @click="emit('menu')">
+        <Menu class="size-6" aria-hidden="true" />
+      </button>
+      <NuxtLink
+        :to="signedIn ? '/inicio' : '/'"
+        :class="['px-1', backTo || !signedIn ? 'mx-auto' : '']"
+        :aria-label="`${BRAND.name} — início`"
+      >
         <BrandLogo :on-dark="overlay" size="sm" />
       </NuxtLink>
-      <div id="topbar-actions" class="flex items-center justify-self-end">
+      <div id="topbar-actions" :class="['flex items-center', backTo || !signedIn ? '' : 'ml-auto']">
+        <LayoutThemeToggle :on-dark="overlay" />
         <LayoutNotificationBell v-if="signedIn && route.path === '/inicio'" :on-dark="overlay" />
       </div>
     </div>

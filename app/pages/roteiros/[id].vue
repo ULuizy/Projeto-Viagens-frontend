@@ -1,7 +1,8 @@
 <script setup lang="ts">
-/** "Seu roteiro": hero com foto, abas Roteiro/Custos, dias coloridos, total e assistente (em breve). */
-import { CalendarDays, Check, Coins, EllipsisVertical, Heart, Pencil, Share2, Trash2 } from '~/icons'
+/** "Seu roteiro": hero com foto, abas Roteiro/Custos, dias coloridos, total e assistente de IA. */
+import { CalendarDays, Check, Coins, EllipsisVertical, Heart, List, Map as MapIcon, Pencil, Share2, Trash2 } from '~/icons'
 import type { ItineraryItem, ItineraryItemPatch } from '~/types'
+import type { MapStop } from '~/types/map'
 
 definePageMeta({ middleware: 'auth', topBar: 'overlay', back: '/viagens' })
 
@@ -20,6 +21,47 @@ const { data, pending, error, refresh } = useAsyncData(`itinerary-${id}`, async 
 useHead(() => ({ title: data.value?.itinerary.name ?? 'Roteiro' }))
 
 const tab = ref<'roteiro' | 'custos'>(route.query.aba === 'custos' ? 'custos' : 'roteiro')
+// Link "Ver custos detalhados": no celular abre a aba Custos; no computador rola até o resumo e o destaca por instantes.
+const highlightCosts = ref(false)
+watch(() => data.value?.itinerary.id, async (loaded) => {
+  if (!loaded || route.query.aba !== 'custos' || !window.matchMedia('(min-width: 1024px)').matches) return
+  await nextTick()
+  document.getElementById('custos')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  highlightCosts.value = true
+  window.setTimeout(() => (highlightCosts.value = false), 2500)
+}, { immediate: true })
+// ---- mapa ----
+const view = ref<'lista' | 'mapa'>('lista')
+const mapDay = ref<number | 'all'>('all')
+const mapSelectedId = ref<number | null>(null)
+const allStops = computed<MapStop[]>(() => {
+  let label = 0
+  return (data.value?.itinerary.days ?? []).flatMap(day => day.items.flatMap((item) => {
+    if (item.offer.latitude == null || item.offer.longitude == null) return []
+    const lat = Number(item.offer.latitude)
+    const lng = Number(item.offer.longitude)
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return []
+    return [{ id: item.id, lat, lng, title: item.offer.title, label: ++label, day: day.number }]
+  }))
+})
+const mapStops = computed(() => (mapDay.value === 'all' ? allStops.value : allStops.value.filter(s => s.day === mapDay.value)))
+const itemsById = computed(() => new Map((data.value?.itinerary.days ?? []).flatMap(d => d.items).map(i => [i.id, i])))
+const mapSelected = computed(() => {
+  const stop = mapStops.value.find(s => s.id === mapSelectedId.value)
+  const item = stop && itemsById.value.get(stop.id)
+  if (!stop || !item) return null
+  const index = mapStops.value.indexOf(stop)
+  const previous = index > 0 && mapStops.value[index - 1]!.day === stop.day ? mapStops.value[index - 1]! : null
+  return { stop, item, distance: previous ? distanceKm(previous, stop) : null }
+})
+const missingCoordinates = computed(() => (data.value?.itinerary.days.reduce((n, d) => n + d.items.length, 0) ?? 0) - allStops.value.length)
+function distanceKm(a: { lat: number, lng: number }, b: { lat: number, lng: number }) {
+  const rad = (v: number) => (v * Math.PI) / 180
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2
+  return 6371 * 2 * Math.asin(Math.sqrt(h))
+}
+const formatDistance = (km: number) => (km < 1 ? `${Math.max(10, Math.round(km * 100) * 10)} m` : `${km.toFixed(1).replace('.', ',')} km`)
+
 const searchHref = computed(() => (data.value ? `/viagens/${data.value.trip.id}/pesquisa` : '#'))
 const dayRefs = computed(() => data.value?.itinerary.days.map(({ id, number, date }) => ({ id, number, date })) ?? [])
 
@@ -115,8 +157,8 @@ function shareItinerary() {
         </div>
       </MediaHeroBanner>
 
-      <!-- Abas -->
-      <div class="relative z-10 -mt-8 grid grid-cols-2 gap-2 rounded-2xl bg-surface p-1.5 shadow-card md:mx-auto md:mt-0 md:max-w-md" role="tablist">
+      <!-- Abas (celular e tablet). No computador roteiro e custos aparecem lado a lado, então não há o que alternar. -->
+      <div class="relative z-10 -mt-8 grid grid-cols-2 gap-2 rounded-2xl bg-surface p-1.5 shadow-card md:mx-auto md:mt-0 md:max-w-md lg:hidden" role="tablist" aria-label="Roteiro ou custos">
         <button
           v-for="t in ([['roteiro', 'Roteiro', CalendarDays], ['custos', 'Custos', Coins]] as const)"
           :key="t[0]"
@@ -129,9 +171,25 @@ function shareItinerary() {
         </button>
       </div>
 
-      <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_23rem]">
+      <!-- Mapa / Lista (celular e tablet; no computador os dois aparecem lado a lado) -->
+      <div v-show="tab === 'roteiro'" class="flex justify-center lg:hidden">
+        <div class="grid w-full max-w-xs grid-cols-2 gap-1 rounded-full bg-surface-2 p-1" role="tablist" aria-label="Visualização do roteiro">
+          <button
+            v-for="v in ([['mapa', 'Mapa', MapIcon], ['lista', 'Lista', List]] as const)"
+            :key="v[0]"
+            role="tab"
+            :aria-selected="view === v[0]"
+            :class="['tap flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-bold', view === v[0] ? 'bg-brand text-on-brand shadow' : 'text-fg']"
+            @click="view = v[0]"
+          >
+            <component :is="v[2]" class="size-4" aria-hidden="true" /> {{ v[1] }}
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,40rem)]">
         <!-- Roteiro -->
-        <div v-show="tab === 'roteiro'" class="space-y-3 lg:block!">
+        <div v-show="tab === 'roteiro' && view === 'lista'" class="space-y-3 lg:block!">
           <ItinerariesDayAccordion
             v-for="day in data.itinerary.days"
             :key="day.id"
@@ -142,21 +200,33 @@ function shareItinerary() {
         </div>
 
         <!-- Custos e resumo (no computador fica sempre visível ao lado) -->
-        <aside :class="['space-y-4 lg:sticky lg:top-24 lg:block!', tab === 'custos' ? 'block' : 'hidden']">
-          <DashboardCostSummary :trip="data.trip" :summary="data.itinerary.summary" :results-link="`${searchHref}?aba=accommodation&ordem=price`" />
+        <aside :class="['space-y-4 lg:sticky lg:top-24 lg:block!', tab === 'custos' || (tab === 'roteiro' && view === 'mapa') ? 'block' : 'hidden']">
+          <ItinerariesMapPanel
+            :class="[tab === 'roteiro' && view === 'mapa' ? 'block' : 'hidden', 'lg:block!']"
+            :stops="mapStops"
+            :selected="mapSelected"
+            :days="data.itinerary.days.map(d => d.number)"
+            :day="mapDay"
+            :missing="missingCoordinates"
+            :distance-label="formatDistance"
+            @select="mapSelectedId = $event"
+            @day="mapDay = $event"
+            @details="item => (selected = item)"
+          />
+          <DashboardCostSummary id="custos" :class="[tab === 'custos' ? 'block' : 'hidden lg:block', 'scroll-mt-24 transition-shadow duration-500', highlightCosts && 'ring-4 ring-go/40']" :trip="data.trip" :summary="data.itinerary.summary" :results-link="`${searchHref}?aba=accommodation&ordem=price`" />
           <ItinerariesAlertsList :alerts="data.itinerary.alerts" />
         </aside>
       </div>
 
-      <!-- Total + assistente (modelo) -->
-      <div class="grid grid-cols-2 gap-3 lg:max-w-[calc(100%-24.25rem)]">
+      <!-- Total + assistente de IA -->
+      <div class="space-y-3 lg:max-w-[calc(100%-24.25rem)]">
         <div class="rounded-(--radius-card) border border-brand/15 bg-brand-soft p-4">
           <Coins class="size-7 text-brand" aria-hidden="true" />
           <p class="mt-1 font-display font-extrabold text-brand-soft-fg">Custo estimado total</p>
           <p class="font-display text-3xl leading-tight font-extrabold text-navy-2 dark:text-brand">{{ formatMoneyShort(data.itinerary.summary.total, data.itinerary.summary.currency) }}</p>
           <p class="text-xs text-muted">Por pessoa: {{ formatMoneyShort(data.itinerary.summary.per_person) }} • {{ pluralize(data.itinerary.days.length, 'dia') }} / {{ pluralize(data.trip.nights, 'noite') }}</p>
         </div>
-        <ItinerariesAssistantTeaser />
+        <ItinerariesAiAssistant :itinerary-id="id" />
       </div>
 
       <ItinerariesItemActionsSheet

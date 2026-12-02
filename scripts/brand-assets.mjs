@@ -1,78 +1,127 @@
 /**
- * Gera os arquivos de marca a partir de SVG (fonte única), para web (PWA) e apps nativos.
+ * Gera os arquivos de marca a partir do logotipo oficial (fonte única), para web (PWA) e apps nativos.
  *
- *   node scripts/brand-assets.mjs        → resources/*.png e public/*.png
+ *   resources/brand/logo-master.png   ← logotipo oficial (PNG com fundo transparente)
+ *   node scripts/brand-assets.mjs     → public/brand/*, public/*.png, resources/*.png
  *   npx capacitor-assets generate --assetPath resources
- *                                         → ícones e splash em todos os tamanhos de Android e iOS
+ *                                     → ícones e splash em todos os tamanhos de Android e iOS
  *
- * (`npm run assets:brand` executa os dois.)
+ * (`npm run assets:brand` executa os dois.) Para trocar a marca, substitua o logo-master.png e rode de novo.
+ *
+ * Variantes geradas:
+ * - logo / logo-on-dark: logotipo completo para fundo claro e para fundo escuro (o "Trip" azul-marinho e o avião
+ *   viram brancos; o pin, o sol, as montanhas e o rastro verde-água mantêm as cores);
+ * - mark / mark-on-dark: só o símbolo (pin + avião + rastro), para ícones, favicon e espaços pequenos.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
-const BRAND = { from: '#0b2b5c', via: '#12408a', to: '#1a5fd0', planeFrom: '#3ee0a1', planeTo: '#1aa7d9', dark: '#07172f', name: 'TripRoteiro' }
+const NAVY = '#0b2b5c'
+const NAVY_DARK = '#07172f'
+const MASTER = 'resources/brand/logo-master.png'
 
-const gradient = `
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="${BRAND.from}"/>
-    <stop offset="0.55" stop-color="${BRAND.via}"/>
-    <stop offset="1" stop-color="${BRAND.to}"/>
-  </linearGradient>
-  <linearGradient id="plane" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="${BRAND.planeFrom}"/>
-    <stop offset="1" stop-color="${BRAND.planeTo}"/>
-  </linearGradient>`
+const { data, info } = await sharp(MASTER).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+const { width: W, height: H } = info
 
-// Logotipo TripRoteiro: avião de papel verde-azulado com rastro curvo (mesmo desenho de components/brand/Logo.vue).
-const mark = `
-  <g transform="translate(64 64) scale(8)">
-    <path d="M7 34c6-9 16-12 25-9" fill="none" stroke="url(#plane)" stroke-width="4.5" stroke-linecap="round"/>
-    <path d="M8 21 44 6 31 41l-7-13z" fill="url(#plane)"/>
-    <path d="M24 28 44 6 20 24z" fill="#0f7c8f" opacity=".55"/>
-  </g>`
+/** Caixa que contém todos os pixels visíveis. */
+function bounds(buffer) {
+  let x0 = W, y0 = H, x1 = 0, y1 = 0
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (buffer[(y * W + x) * 4 + 3] > 8) {
+        x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y)
+      }
+    }
+  }
+  return { left: x0, top: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 }
+}
 
-const svg = (size, body, defs = gradient) =>
-  Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512"><defs>${defs}</defs>${body}</svg>`)
+// O texto começa depois do pin (≈ 29% da largura) e abaixo do avião (≈ 38% da altura).
+const TEXT_X = Math.round(W * 0.29)
+const TEXT_Y = Math.round(H * 0.38)
+const MARK_X = Math.round(W * 0.302) // o rastro do avião avança até aqui; o "T" começa logo depois
 
-/** Ícone quadrado, sem transparência e sem cantos (as lojas aplicam a máscara). */
-const iconOnly = svg(1024, `<rect width="512" height="512" fill="url(#bg)"/>${mark}`)
-/** Android adaptativo: desenho reduzido para caber na área segura de 66%. */
-const iconForeground = svg(1024, `<g transform="translate(76.8 76.8) scale(0.7)">${mark}</g>`)
-const iconBackground = svg(1024, `<rect width="512" height="512" fill="url(#bg)"/>`)
-/** Splash: fundo da marca e logo central pequeno (a splash é recortada em várias proporções). */
-const splash = (background) => svg(2732, `
-  <rect width="512" height="512" fill="${background}"/>
-  <g transform="translate(196 196) scale(0.234)">
-    <rect width="512" height="512" rx="116" fill="url(#bg)"/>${mark}
-  </g>`)
+/** Variante para fundo escuro: no texto e no avião (à direita do pin), tons azul-marinho viram branco. */
+function onDark(buffer) {
+  const out = Buffer.from(buffer)
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4
+      if (x < TEXT_X || out[i + 3] === 0) continue
+      const dark = out[i] + out[i + 1] + out[i + 2] < 330 && out[i + 2] > out[i] // azul-marinho; o verde-água fica
+      if (dark) { out[i] = out[i + 1] = out[i + 2] = 255 }
+    }
+  }
+  return out
+}
 
-async function png(buffer, path, size) {
-  await sharp(buffer).resize(size, size).png({ compressionLevel: 9 }).toFile(path)
+/** Símbolo: pin, avião e rastro, sem o texto. */
+function markOnly(buffer) {
+  const out = Buffer.from(buffer)
+  for (let y = TEXT_Y; y < H; y++) {
+    for (let x = MARK_X; x < W; x++) out[(y * W + x) * 4 + 3] = 0
+  }
+  return out
+}
+
+const raw = (buffer) => sharp(buffer, { raw: { width: W, height: H, channels: 4 } })
+const markBuffer = markOnly(data)
+const variants = {
+  logo: { buffer: data, box: bounds(data) },
+  'logo-on-dark': { buffer: onDark(data), box: bounds(data) },
+  mark: { buffer: markBuffer, box: bounds(markBuffer) },
+  'mark-on-dark': { buffer: onDark(markBuffer), box: bounds(markBuffer) },
+}
+
+/** Variante recortada ao conteúdo e, opcionalmente, redimensionada. */
+function render(name, resize) {
+  const { buffer, box } = variants[name]
+  const image = raw(buffer).extract(box)
+  return resize ? image.resize(resize) : image
+}
+
+async function save(image, path) {
+  await image.png({ compressionLevel: 9 }).toFile(path)
   console.log('✓', path)
 }
 
+/** Símbolo centralizado em um quadrado; `scale` = fração do lado ocupada pelo símbolo. */
+async function square(name, size, scale, background) {
+  const inner = Math.round(size * scale)
+  const mark = await render(name, { width: inner, height: inner, fit: 'inside' }).png().toBuffer()
+  return sharp({ create: { width: size, height: size, channels: 4, background } }).composite([{ input: mark, gravity: 'center' }])
+}
+
+const WHITE = { r: 255, g: 255, b: 255, alpha: 1 }
+const NONE = { r: 0, g: 0, b: 0, alpha: 0 }
+const hex = (h) => ({ r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5, 7), 16), alpha: 1 })
+
 await mkdir('resources', { recursive: true })
-await png(iconOnly, 'resources/icon-only.png', 1024)
-await png(iconForeground, 'resources/icon-foreground.png', 1024)
-await png(iconBackground, 'resources/icon-background.png', 1024)
-await png(splash(BRAND.from), 'resources/splash.png', 2732)
-await png(splash(BRAND.dark), 'resources/splash-dark.png', 2732)
+await mkdir('public/brand', { recursive: true })
+
+// Logotipos da interface (WebP leve; resolução para 3x a maior altura usada, de 56 px)
+for (const name of Object.keys(variants)) {
+  await render(name, { width: name.startsWith('logo') ? 720 : 256, fit: 'inside' })
+    .webp({ quality: 92, alphaQuality: 100, effort: 6 }).toFile(`public/brand/${name}.webp`)
+  console.log('✓', `public/brand/${name}.webp`)
+}
 
 // Web / PWA
-await png(iconOnly, 'public/apple-touch-icon.png', 180)
-await png(svg(512, `<rect width="512" height="512" rx="116" fill="url(#bg)"/>${mark}`), 'public/icon-192.png', 192)
-await png(svg(512, `<rect width="512" height="512" rx="116" fill="url(#bg)"/>${mark}`), 'public/icon-512.png', 512)
-await png(svg(512, `<rect width="512" height="512" fill="url(#bg)"/><g transform="translate(51 51) scale(0.8)">${mark}</g>`), 'public/icon-maskable-512.png', 512)
+await save(await square('mark', 64, 1, NONE), 'public/favicon.png')
+await save(await square('mark', 180, 0.72, WHITE), 'public/apple-touch-icon.png')
+await save(await square('mark', 192, 0.74, WHITE), 'public/icon-192.png')
+await save(await square('mark', 512, 0.74, WHITE), 'public/icon-512.png')
+await save(await square('mark', 512, 0.56, WHITE), 'public/icon-maskable-512.png') // área segura de 80%
 
 await writeFile('public/manifest.webmanifest', `${JSON.stringify({
-  name: BRAND.name,
-  short_name: BRAND.name,
+  name: 'TripRoteiro',
+  short_name: 'TripRoteiro',
   description: 'Compare opções e monte um roteiro dentro do seu orçamento.',
   lang: 'pt-BR',
   start_url: '/inicio',
   display: 'standalone',
-  background_color: '#f3f6fb',
-  theme_color: BRAND.from,
+  background_color: '#ffffff',
+  theme_color: NAVY,
   icons: [
     { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -80,3 +129,18 @@ await writeFile('public/manifest.webmanifest', `${JSON.stringify({
   ],
 }, null, 2)}\n`)
 console.log('✓ public/manifest.webmanifest')
+
+// Apps nativos (Capacitor): ícone sem transparência, adaptativo do Android e splash
+await save(await square('mark', 1024, 0.74, WHITE), 'resources/icon-only.png')
+await save(await square('mark', 1024, 0.5, NONE), 'resources/icon-foreground.png') // área segura de 66%
+await save(sharp({ create: { width: 1024, height: 1024, channels: 4, background: WHITE } }), 'resources/icon-background.png')
+
+/** Splash com o logotipo para fundo escuro, em ~52% da largura (a splash é recortada em várias proporções). */
+async function splash(background) {
+  const size = 2732
+  const logo = await render('logo-on-dark', { width: Math.round(size * 0.52), fit: 'inside' }).png().toBuffer()
+  return sharp({ create: { width: size, height: size, channels: 4, background: hex(background) } })
+    .composite([{ input: logo, gravity: 'center' }])
+}
+await save(await splash(NAVY), 'resources/splash.png')
+await save(await splash(NAVY_DARK), 'resources/splash-dark.png')

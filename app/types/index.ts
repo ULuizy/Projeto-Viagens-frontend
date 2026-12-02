@@ -23,6 +23,7 @@ export type SearchStatus = Schemas['SearchStatusEnum']
 export type ProviderResult = Schemas['ProviderResult']
 export type Offer = Schemas['Offer']
 export type OfferList = Schemas['OfferList']
+export type BookingLink = Schemas['BookingLink']
 export type OfferCategory = Schemas['OfferCategoryEnum']
 export type OfferKind = Schemas['OfferKindEnum']
 export type DataKind = Schemas['DataKindEnum']
@@ -32,6 +33,8 @@ export type Highlight = Schemas['HighlightsEnum']
 
 export type Itinerary = Schemas['Itinerary']
 export type ItineraryDetail = Schemas['ItineraryDetail']
+export type AiResponse = Schemas['AiResponse']
+export type AiSuggestion = Schemas['AiSuggestion']
 export type ItineraryDay = Schemas['ItineraryDay']
 export type ItineraryItem = Schemas['ItineraryItem']
 export type ItineraryItemCreate = Schemas['ItineraryItemCreateRequest']
@@ -41,7 +44,7 @@ export type ItineraryAlert = Schemas['Alert']
 export type Favorite = Schemas['Favorite']
 export type AppNotice = Schemas['Notification']
 
-export type OfferSort = 'best_value' | 'price' | '-rating' | 'duration' | 'departure'
+export type OfferSort = 'best_value' | 'price' | '-rating' | 'duration' | 'stops' | 'departure'
 
 export interface OfferFilters {
   category: OfferCategory
@@ -50,6 +53,12 @@ export interface OfferFilters {
   direction?: Direction
   max_price?: string
   min_rating?: string
+  /** Voos: máximo de escalas (0 = só diretos). */
+  max_stops?: number
+  /** Voos: parte do nome da companhia. */
+  airline?: string
+  /** Transporte: duração máxima, em minutos. */
+  max_duration?: number
 }
 
 export interface Paginated<T> {

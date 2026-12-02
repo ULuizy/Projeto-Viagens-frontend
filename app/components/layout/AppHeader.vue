@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Topo do computador/tablet: barra azul-marinho, navegação em pílulas, sino e "Minha Conta". */
+/** Topo do computador/tablet: barra clara, navegação em pílulas, sino e "Minha Conta". */
 import { ChevronDown, FileText, Heart, Lock, LogOut, UserRound } from '~/icons'
 
 const auth = useAuthStore()
@@ -12,10 +12,10 @@ watch(() => route.fullPath, () => menu.value?.removeAttribute('open'))
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 hidden bg-navy text-white shadow-lg shadow-navy/20 md:block">
-    <nav class="flex h-[4.5rem] w-full items-center gap-4 px-6" aria-label="Principal">
+  <header class="sticky top-0 z-30 hidden border-b border-line bg-surface text-fg md:block">
+    <nav class="page-container flex h-[4.5rem] items-center gap-4" aria-label="Principal">
       <NuxtLink :to="signedIn ? '/inicio' : '/'" class="mr-auto shrink-0" :aria-label="`${BRAND.name} — início`">
-        <BrandLogo on-dark />
+        <BrandLogo />
       </NuxtLink>
 
       <ul class="flex items-center gap-0.5 lg:gap-1">
@@ -24,17 +24,17 @@ watch(() => route.fullPath, () => menu.value?.removeAttribute('open'))
             :to="item.to"
             :aria-current="item.match(route.path) ? 'page' : undefined"
             :class="['flex min-h-10 items-center rounded-xl px-3 text-[0.95rem] font-semibold whitespace-nowrap transition-colors lg:px-4',
-                     item.match(route.path) ? 'bg-white/15 text-white' : 'text-white/90 hover:bg-white/10 hover:text-white']"
+                     item.match(route.path) ? 'bg-brand-soft text-brand-soft-fg' : 'text-muted hover:bg-surface-2 hover:text-fg']"
           >{{ item.label }}</NuxtLink>
         </li>
       </ul>
 
-      <LayoutThemeToggle on-dark class="ml-1" />
+      <LayoutThemeToggle class="ml-1" />
       <template v-if="signedIn">
-        <LayoutNotificationBell on-dark />
+        <LayoutNotificationBell />
         <details ref="menu" class="group relative">
-          <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-xl px-2 hover:bg-white/10">
-            <AccountUserAvatar :user="auth.user" size="sm" eager class="ring-2 ring-white/80" />
+          <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2.5 rounded-xl px-2 hover:bg-surface-2">
+            <AccountUserAvatar :user="auth.user" size="sm" eager class="ring-2 ring-line" />
             <span class="hidden font-semibold lg:inline">Minha Conta</span>
             <ChevronDown class="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
@@ -53,7 +53,7 @@ watch(() => route.fullPath, () => menu.value?.removeAttribute('open'))
       </template>
 
       <div v-else class="flex items-center gap-2">
-        <NuxtLink to="/entrar" class="flex min-h-10 items-center rounded-xl px-4 font-semibold text-white/90 hover:bg-white/10">Entrar</NuxtLink>
+        <NuxtLink to="/entrar" class="flex min-h-10 items-center rounded-xl px-4 font-semibold text-muted hover:bg-surface-2 hover:text-fg">Entrar</NuxtLink>
         <UiButton to="/cadastro" variant="go">Criar conta</UiButton>
       </div>
     </nav>

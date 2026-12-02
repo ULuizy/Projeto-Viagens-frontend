@@ -23,6 +23,15 @@ export const DESTINATIONS: Destination[] = [
   { key: 'florianopolis', name: 'Florianópolis', state: 'SC', region: 'Sul', text: 'Ilha com dezenas de praias, lagoas e trilhas.', interests: ['beach', 'nature', 'adventure', 'gastronomy'] },
   { key: 'ouro-preto', name: 'Ouro Preto', state: 'MG', region: 'Sudeste', text: 'Cidade histórica com igrejas barrocas e ladeiras de pedra.', interests: ['history', 'culture'] },
   { key: 'lencois-maranhenses', name: 'Lençóis Maranhenses', state: 'MA', region: 'Nordeste', text: 'Dunas brancas e lagoas de água doce.', interests: ['nature', 'adventure'] },
+  { key: 'sao-paulo', name: 'São Paulo', state: 'SP', region: 'Sudeste', text: 'Metrópole de museus, gastronomia e vida cultural o ano todo.', interests: ['culture', 'gastronomy', 'shopping', 'nightlife'] },
+  { key: 'recife', name: 'Recife', state: 'PE', region: 'Nordeste', text: 'Centro histórico, frevo, arrecifes e a praia de Boa Viagem.', interests: ['history', 'culture', 'beach', 'gastronomy'] },
+  { key: 'fortaleza', name: 'Fortaleza', state: 'CE', region: 'Nordeste', text: 'Praias urbanas, barracas, passeios de buggy e forró.', interests: ['beach', 'gastronomy', 'nightlife'] },
+  { key: 'jericoacoara', name: 'Jericoacoara', state: 'CE', region: 'Nordeste', text: 'Dunas, lagoas e o pôr do sol mais famoso do Ceará.', interests: ['beach', 'nature', 'adventure'] },
+  { key: 'maceio', name: 'Maceió', state: 'AL', region: 'Nordeste', text: 'Piscinas naturais, jangadas e águas mornas.', interests: ['beach', 'nature', 'gastronomy'] },
+  { key: 'curitiba', name: 'Curitiba', state: 'PR', region: 'Sul', text: 'Parques, boa mobilidade e um centro cultural bem cuidado.', interests: ['culture', 'nature', 'gastronomy'] },
+  { key: 'paraty', name: 'Paraty', state: 'RJ', region: 'Sudeste', text: 'Casarões coloniais, cachoeiras e passeios de barco.', interests: ['history', 'beach', 'nature'] },
+  { key: 'brasilia', name: 'Brasília', state: 'DF', region: 'Centro-Oeste', text: 'Arquitetura modernista de Niemeyer e céu aberto.', interests: ['culture', 'history'] },
+  { key: 'bonito', name: 'Bonito', state: 'MS', region: 'Centro-Oeste', text: 'Rios cristalinos, flutuação, grutas e ecoturismo.', interests: ['nature', 'adventure'] },
 ]
 
 export function findDestination(name?: string | null): Destination | undefined {

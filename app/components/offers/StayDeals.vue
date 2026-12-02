@@ -1,0 +1,96 @@
+<script setup lang="ts">
+/**
+ * Hospedagem: preço de cada site de reservas e botões de reserva dos parceiros.
+ *
+ * Regras de transparência:
+ * - os preços vêm do Google Hotels (fonte e data informadas) e cada um aparece com o nome do SEU site;
+ * - o preço ao lado do botão de um parceiro é sempre o desse parceiro, nunca o de outro site;
+ * - botão de parceiro é link de afiliado e vem acompanhado do aviso de comissão;
+ * - o TripRoteiro não vende nem reserva: a compra termina no site do parceiro.
+ */
+import { BadgeCheck, ExternalLink } from '~/icons'
+import type { BookingLink, Offer } from '~/types'
+
+const props = defineProps<{ offer: Offer }>()
+
+interface Row {
+  source: string
+  price: string | null
+  freeCancellation: boolean
+  cheapest: boolean
+  link?: BookingLink
+}
+
+const deals = computed(() => (props.offer.deals ?? []) as { source: string, rate_per_night: string, free_cancellation: boolean }[])
+const links = computed(() => props.offer.booking_links ?? [])
+
+// O site da oferta casa com o parceiro pelo nome que a fonte usou (`listed_source`), nunca por semelhança de texto.
+const linkFor = (source: string) => links.value.find(l => l.listed_source === source)
+
+const rows = computed<Row[]>(() => {
+  // Ao lado do botão do parceiro vai o preço que a API liberou para ele (nulo = não exibir); os demais sites seguem informativos.
+  const list: Row[] = deals.value.map((d) => {
+    const link = linkFor(d.source)
+    return {
+      source: d.source,
+      price: link ? link.price_per_night : d.rate_per_night,
+      freeCancellation: link ? link.free_cancellation : d.free_cancellation,
+      cheapest: false,
+      link,
+    }
+  })
+  const prices = list.filter(r => r.price !== null).map(r => Number(r.price))
+  const lowest = prices.length > 1 ? Math.min(...prices) : null
+  for (const row of list) row.cheapest = lowest !== null && row.price !== null && Number(row.price) === lowest
+  // Parceiro sem preço na fonte: aparece só com o botão, sem inventar valor.
+  for (const link of links.value) {
+    if (!list.some(r => r.link === link)) list.push({ source: link.label, price: null, freeCancellation: false, cheapest: false, link })
+  }
+  return list
+})
+const bookingLabel = (link: BookingLink) => `${link.matches_property ? 'Reservar' : 'Consultar'} na ${link.label}`
+const disclosure = computed(() => links.value[0]?.disclosure ?? '')
+</script>
+
+<template>
+  <section v-if="rows.length" class="space-y-3" aria-label="Preços por site de reservas">
+    <div>
+      <h3 class="font-display text-lg font-extrabold">Compare os sites de reserva</h3>
+      <p class="text-xs text-muted">
+        Diária por quarto, consultada no Google Hotels em {{ formatDateTime(offer.retrieved_at) }}. O valor final e as condições são os do site escolhido.
+      </p>
+    </div>
+    <ul class="divide-y divide-line overflow-hidden rounded-2xl border border-line">
+      <li v-for="row in rows" :key="row.source" class="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
+        <div class="min-w-0 flex-1">
+          <p class="flex flex-wrap items-center gap-1.5 font-semibold">
+            {{ row.source }}
+            <UiBadge v-if="row.cheapest" tone="success" :icon="BadgeCheck">Mais barata</UiBadge>
+            <UiBadge v-if="row.link" tone="brand">Parceiro</UiBadge>
+          </p>
+          <p v-if="row.freeCancellation" class="text-xs text-go-soft-fg">Cancelamento grátis informado</p>
+        </div>
+        <p class="text-right">
+          <UiMoney :value="row.price" :currency="offer.currency" unknown-label="Preço no site" class="font-display text-lg font-extrabold" />
+          <span v-if="row.price" class="block text-[0.7rem] leading-tight text-muted">por diária</span>
+        </p>
+        <UiButton
+          v-if="row.link"
+          :to="row.link.url"
+          variant="go"
+          size="sm"
+          target="_blank"
+          rel="sponsored noopener noreferrer nofollow"
+          :icon-right="ExternalLink"
+        >{{ bookingLabel(row.link) }}</UiButton>
+      </li>
+    </ul>
+    <p v-if="offer.stay_total" class="text-sm">
+      Menor total da estadia encontrado: <strong><UiMoney :value="offer.stay_total" :currency="offer.currency" /></strong>
+      <span class="text-xs text-muted"> (pode variar por site e taxas)</span>
+    </p>
+    <p v-if="disclosure" class="rounded-xl bg-surface-2 px-3 py-2 text-xs text-muted">
+      {{ disclosure }} Os preços dos demais sites são apenas informativos; a reserva é concluída no site do parceiro. "Consultar" abre a busca do parceiro para o seu destino e datas, sem garantia de que a hospedagem esteja listada ou com o mesmo preço.
+    </p>
+  </section>
+</template>

@@ -123,7 +123,7 @@ function submit() {
     </UiCard>
 
     <!-- Barra de ação fixa no celular (acima da barra de abas) -->
-    <div class="sticky bottom-24 z-20 flex gap-2 lg:col-span-2 rounded-2xl border border-line/70 bg-surface/90 p-2 shadow-card backdrop-blur md:static md:border-0 md:bg-transparent md:p-0 md:shadow-none">
+    <div class="sticky bottom-24 z-20 flex gap-2 lg:col-span-2 rounded-2xl border border-line/70 bg-surface p-2 shadow-card md:static md:border-0 md:bg-transparent md:p-0 md:shadow-none">
       <slot name="actions" />
       <UiButton type="submit" size="lg" class="flex-1 md:flex-none" :loading="pending">{{ submitLabel ?? 'Salvar' }}</UiButton>
     </div>

@@ -33,6 +33,20 @@ const config: CapacitorConfig = {
     Keyboard: {
       resizeOnFullScreen: true,
     },
+    /**
+     * Atualizações remotas do frontend (Capgo), sem nova instalação. Veja PUBLICACAO.md.
+     * Modo manual: o app consulta, mostra o modal "Atualizar agora / mais tarde" e só então baixa e aplica
+     * (app/stores/updater.ts). O canal é o `production`, o padrão do Capgo: `bundle upload --channel=production`.
+     */
+    CapacitorUpdater: {
+      autoUpdate: 'off', // quem decide é o usuário, pelo modal (nada é aplicado sozinho)
+      appReadyTimeout: 15000, // o app chama notifyAppReady() ao abrir; sem isso o plugin volta ao pacote anterior
+      responseTimeout: 30,
+      keepUrlPathAfterReload: true, // depois de atualizar, volta para a tela em que o usuário estava
+      resetWhenUpdate: true, // ao instalar um APK/IPA novo da loja, descarta pacotes remotos mais antigos
+      autoDeleteFailed: true,
+      autoDeletePrevious: true,
+    },
   },
 }
 

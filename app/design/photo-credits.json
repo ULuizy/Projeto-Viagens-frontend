@@ -137,11 +137,11 @@
   },
   "gramado": {
     "file": "/images/destinos/gramado.webp",
-    "title": "Gramado (6051549336).jpg",
-    "author": "Cesar Cardoso from Brasilia, Brazil",
-    "license": "CC BY 2.0",
-    "license_url": "https://creativecommons.org/licenses/by/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Gramado_(6051549336).jpg"
+    "title": "Lago Negro Gramado.jpg",
+    "author": "Yeuxpapilon",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Lago_Negro_Gramado.jpg"
   },
   "fernando-de-noronha": {
     "file": "/images/destinos/fernando-de-noronha.webp",
@@ -161,26 +161,98 @@
   },
   "florianopolis": {
     "file": "/images/destinos/florianopolis.webp",
-    "title": "Panorama Praia Brava 12 2014 Florianopolis 1019.JPG",
-    "author": "Mariordo (Mario Roberto Durán Ortiz)",
+    "title": "Ponte Hercílio Luz Florianópolis.jpg",
+    "author": "Chamuscajr",
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Panorama_Praia_Brava_12_2014_Florianopolis_1019.JPG"
+    "source": "https://commons.wikimedia.org/wiki/File:Ponte_Herc%C3%ADlio_Luz_Florian%C3%B3polis.jpg"
   },
   "ouro-preto": {
     "file": "/images/destinos/ouro-preto.webp",
-    "title": "Ouro Preto November 2009-11a.jpg",
-    "author": "Alvesgaspar",
-    "license": "CC BY-SA 3.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Ouro_Preto_November_2009-11a.jpg"
+    "title": "PedroVilela Praça Tiradentes Ouro Preto MG (40865968581).jpg",
+    "author": "MTur Destinos",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:PedroVilela_Pra%C3%A7a_Tiradentes_Ouro_Preto_MG_(40865968581).jpg"
   },
   "lencois-maranhenses": {
     "file": "/images/destinos/lencois-maranhenses.webp",
-    "title": "Dunas e lagoas dos Lençois Maranhenses (cropped).jpg",
-    "author": "Heris Luiz Cordeiro Rocha",
-    "license": "CC BY-SA 3.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Dunas_e_lagoas_dos_Len%C3%A7ois_Maranhenses_(cropped).jpg"
+    "title": "BIAMAN PRADO LAGOA AZUL BARREIRINHAS (39802638550).jpg",
+    "author": "MTur Destinos",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:BIAMAN_PRADO_LAGOA_AZUL_BARREIRINHAS_(39802638550).jpg"
+  },
+  "sao-paulo": {
+    "file": "/images/destinos/sao-paulo.webp",
+    "title": "Skyline Sampa.jpg",
+    "author": "Mauricio Maranhão",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Skyline_Sampa.jpg"
+  },
+  "recife": {
+    "file": "/images/destinos/recife.webp",
+    "title": "BRUNO LIMA RECIFE ANTIGO RECIFE PE (40923794761).jpg",
+    "author": "MTur Destinos",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:BRUNO_LIMA_RECIFE_ANTIGO_RECIFE_PE_(40923794761).jpg"
+  },
+  "fortaleza": {
+    "file": "/images/destinos/fortaleza.webp",
+    "title": "JADEQUEIROZ PRAIA DE IRACEMA FORTALEZA CE (41060805792).jpg",
+    "author": "MTur Destinos",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:JADEQUEIROZ_PRAIA_DE_IRACEMA_FORTALEZA_CE_(41060805792).jpg"
+  },
+  "jericoacoara": {
+    "file": "/images/destinos/jericoacoara.webp",
+    "title": "JadeQueiroz Duna do Pôr do Sol Jericoacoara CE (40929119852).jpg",
+    "author": "MTur Destinos",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:JadeQueiroz_Duna_do_P%C3%B4r_do_Sol_Jericoacoara_CE_(40929119852).jpg"
+  },
+  "curitiba": {
+    "file": "/images/destinos/curitiba.webp",
+    "title": "Renato Soares Teatro Ópera de Arame Curitiba PR (41561163161).jpg",
+    "author": "MTur Destinos",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Renato_Soares_Teatro_%C3%93pera_de_Arame_Curitiba_PR_(41561163161).jpg"
+  },
+  "paraty": {
+    "file": "/images/destinos/paraty.webp",
+    "title": "Centro Histórico Paraty 7397.jpg",
+    "author": "Paul R. Burley",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Centro_Hist%C3%B3rico_Paraty_7397.jpg"
+  },
+  "bonito": {
+    "file": "/images/destinos/bonito.webp",
+    "title": "Gruta do Lago Azul - Bonito, MS.JPG",
+    "author": "Sidney Michaluate",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Gruta_do_Lago_Azul_-_Bonito,_MS.JPG"
+  },
+  "maceio": {
+    "file": "/images/destinos/maceio.webp",
+    "title": "Jangadas na Praia de Pajuçara.jpg",
+    "author": "Claudiorpmsousa",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Jangadas_na_Praia_de_Paju%C3%A7ara.jpg"
+  },
+  "brasilia": {
+    "file": "/images/destinos/brasilia.webp",
+    "title": "Catedral Metropolitana de Brasília - Brasília - 20150603150521.jpg",
+    "author": "Donatas Dabravolskas",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Catedral_Metropolitana_de_Bras%C3%ADlia_-_Bras%C3%ADlia_-_20150603150521.jpg"
   }
 }

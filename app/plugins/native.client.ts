@@ -18,6 +18,26 @@ export default defineNuxtPlugin(() => {
 
   void SystemBars.setStyle({ style: SystemBarsStyle.Dark }).catch(() => {})
 
+  // Em alguns aparelhos/WebViews (ex.: Android 13-14 com WebView antigo) o Android já posiciona o app
+  // entre as barras do sistema. Aplicar também a margem de segurança do CSS duplicaria o espaço em cima e embaixo.
+  // Se a janela da página é menor que a tela, as barras já foram descontadas: zeramos --sat/--sab.
+  const root = document.documentElement
+  function syncSafeArea() {
+    if (document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement) return
+    const alreadyInset = window.innerHeight < window.screen.height - 2
+    if (alreadyInset) {
+      root.style.setProperty('--sat', '0px')
+      root.style.setProperty('--sab', '0px')
+    } else {
+      root.style.removeProperty('--sat')
+      root.style.removeProperty('--sab')
+    }
+  }
+  syncSafeArea()
+  window.addEventListener('load', syncSafeArea)
+  window.addEventListener('orientationchange', () => setTimeout(syncSafeArea, 300))
+  setTimeout(syncSafeArea, 600)
+
   void App.addListener('backButton', ({ canGoBack }) => {
     const openDialog = document.querySelector<HTMLDialogElement>('dialog[open]')
     if (openDialog) return openDialog.close()

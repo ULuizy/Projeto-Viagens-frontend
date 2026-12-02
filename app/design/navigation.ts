@@ -20,11 +20,11 @@ export const BOTTOM_NAV: NavItem[] = [
   { to: '/conta', label: 'Perfil', icon: UserRound, match: p => p.startsWith('/conta') },
 ]
 
-/** Menu superior do computador: Início, Planejar Viagem, Meus Roteiros, Descobrir Destinos, Planos. */
+/** Menu superior do computador: Início, Planejar Viagem, Minhas Viagens, Descobrir Destinos, Planos. */
 export const TOP_NAV: Omit<NavItem, 'icon'>[] = [
   { to: '/inicio', label: 'Início', match: p => p === '/inicio' },
   { to: '/viagens/nova', label: 'Planejar Viagem', match: p => p === '/viagens/nova' },
-  { to: '/viagens', label: 'Meus Roteiros', match: isTripArea },
+  { to: '/viagens', label: 'Minhas Viagens', match: isTripArea },
   { to: '/explorar', label: 'Descobrir Destinos', match: p => p.startsWith('/explorar') },
   { to: '/planos', label: 'Planos', match: p => p.startsWith('/planos') },
 ]
