@@ -214,6 +214,20 @@ npx @capgo/cli@latest bundle upload --channel=production
 Configuração única, testes e solução de problemas: [PUBLICACAO.md](PUBLICACAO.md#atualizações-remotas-capgo).
 `nuxt generate` sempre gera o pacote do app; o site web usa `npm run build`.
 
+## Acessar pelo celular ou pelo túnel do VS Code
+
+O modo de desenvolvimento (`npm run dev`) serve ~330 arquivos por página (5 MB) e **não funciona bem por túnel** (Dev Tunnels): a página
+fica em branco porque o túnel limita requisições simultâneas e por minuto. Para abrir no celular ou compartilhar o endereço do túnel,
+sirva a versão de produção, que faz ~60 requisições (0,3 MB):
+
+```powershell
+# pare o `npm run dev` (a porta 3010 é a mesma) e rode:
+npm run start:tunnel      # nuxt build + nuxt preview na porta 3010
+```
+
+Depois de cada alteração no código, rode o comando de novo. Para desenvolver (com recarga automática), use `npm run dev` em `localhost:3010`.
+O túnel exibe um aviso de segurança do Microsoft na primeira visita: clique em "Continuar".
+
 ## Regra: chamadas à API sempre otimizadas
 
 Toda tela deve fazer o mínimo de requisições. Ao criar ou alterar uma tela, conferir na aba Rede do navegador (filtro `/api/v1/`):
