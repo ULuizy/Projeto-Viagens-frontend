@@ -25,6 +25,9 @@ if (isGenerate) {
 
 const isNative = process.env.NUXT_APP_TARGET === 'native'
 
+// Versão do código que está sendo gerado (a mesma que o Capgo usa em cada pacote); exibida na tela Perfil.
+const { version: appVersion } = JSON.parse(readFileSync(resolve(process.cwd(), 'package.json'), 'utf8')) as { version: string }
+
 // Páginas privadas: renderizadas só no navegador (o token fica em memória) e fora dos buscadores.
 const privatePage = { ssr: false, headers: { 'X-Robots-Tag': 'noindex, nofollow' } }
 
@@ -49,6 +52,7 @@ export default defineNuxtConfig({
       // No app nativo o valor é fixado no build (.env.mobile) e deve ser uma URL HTTPS pública.
       apiBase: 'http://localhost:8010/api/v1',
       siteUrl: 'http://localhost:3010',
+      appVersion,
       // Maps JavaScript API: chave de NAVEGADOR (pública por natureza), restrita por referenciador HTTP no Google Cloud.
       // Sem chave, o mapa usa Leaflet + OpenStreetMap. NUXT_PUBLIC_GOOGLE_MAPS_KEY / NUXT_PUBLIC_GOOGLE_MAPS_MAP_ID.
       googleMapsKey: '',

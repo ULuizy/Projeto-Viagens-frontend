@@ -18,7 +18,7 @@ const loadError = ref<unknown>(null)
 const polling = useSearchPolling(() => api.search.status(jobId.value!))
 const job = polling.job
 
-const { run: restartSearch } = useAction(async () => {
+const { run: restartSearch, error: restartError } = useAction(async () => {
   const newJob = await api.search.start(tripId)
   jobId.value = newJob.id
   await navigateTo({ query: { ...route.query, pesquisa: newJob.id } }, { replace: true })
@@ -31,8 +31,12 @@ onMounted(async () => {
     await polling.start()
   }
   catch (e) {
-    if (toApiError(e).status === 404) await restartSearch()
-    else loadError.value = e
+    if (toApiError(e).status !== 404) {
+      loadError.value = e
+      return
+    }
+    await restartSearch()
+    if (restartError.value) loadError.value = restartError.value // ex.: cota diária: mostra o motivo, sem carregar para sempre
   }
 })
 

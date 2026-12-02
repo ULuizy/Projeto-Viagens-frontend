@@ -19,15 +19,19 @@ const props = withDefaults(defineProps<{
 }>(), { sizes: '(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw' })
 
 const failed = ref(false)
+const root = ref<HTMLElement | null>(null)
+const inView = useInView(root)
+// Foto de fornecedor (`src`) pode custar uma consulta: só é pedida quando chega à tela.
+const ready = computed(() => !props.src || props.eager || inView.value)
 const set = computed(() => (props.src ? undefined : destinationPhotoSet(props.destination)))
 const source = computed(() => props.src || set.value?.src)
 watch(source, () => (failed.value = false))
 </script>
 
 <template>
-  <div :class="['overflow-hidden bg-surface-2', contain && 'flex items-center justify-center bg-white']">
+  <div ref="root" :class="['overflow-hidden bg-surface-2', contain && 'flex items-center justify-center bg-white']">
     <img
-      v-if="source && !failed"
+      v-if="source && !failed && ready"
       :src="source"
       :srcset="set?.srcset"
       :sizes="set ? sizes : undefined"

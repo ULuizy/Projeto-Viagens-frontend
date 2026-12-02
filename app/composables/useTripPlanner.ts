@@ -1,3 +1,4 @@
+import { toApiError } from '~/services/api/client'
 /**
  * Planejamento rápido (tela inicial): cria a viagem, inicia a pesquisa só nas
  * categorias escolhidas e abre os resultados. Visitantes têm o rascunho guardado
@@ -99,7 +100,14 @@ export function useTripPlanner() {
       accommodation_type: draft.accommodation_type,
       interests: draft.interests,
     })
-    const job = await api.search.start(trip.id, categories)
-    await navigateTo({ path: `/viagens/${trip.id}/pesquisa`, query: { pesquisa: job.id } })
+    // A viagem já foi criada: se a pesquisa for recusada (ex.: cota diária), abre a viagem em vez de deixar criar outra.
+    try {
+      const job = await api.search.start(trip.id, categories)
+      await navigateTo({ path: `/viagens/${trip.id}/pesquisa`, query: { pesquisa: job.id } })
+    }
+    catch (e) {
+      useNotificationsStore().notify(toApiError(e).message, 'error')
+      await navigateTo(`/viagens/${trip.id}`)
+    }
   }, { notifyError: true })
 }

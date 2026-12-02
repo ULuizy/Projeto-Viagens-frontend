@@ -187,6 +187,9 @@ cada oferta:
 - **Fontes da pesquisa:** cada fonte aparece como concluída, em cache, indisponível ou não aplicável; se uma falhar,
   os demais resultados continuam (resultados parciais). Sem credenciais, as ofertas são de demonstração.
 
+**Fotos sob demanda:** `MediaPicture` só pede a foto de um fornecedor quando ela chega à tela (`useInView`), e a galeria
+só carrega as fotos que o usuário passa. **Cota:** quando a API responde 429 `plan_limit`, a interface mostra a mensagem.
+
 Os tipos TypeScript vêm do contrato OpenAPI: com o backend no ar, `npm run generate:types`.
 
 ## Limitações

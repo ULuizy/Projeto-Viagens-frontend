@@ -115,5 +115,7 @@ const links = [
       </p>
       <UiButton variant="danger" :loading="deleting" @click="deleteAccount()">Excluir minha conta e meus dados</UiButton>
     </UiCard>
+
+    <AccountAppVersion />
   </div>
 </template>

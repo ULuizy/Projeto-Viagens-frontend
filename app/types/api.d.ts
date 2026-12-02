@@ -456,7 +456,7 @@ export interface paths {
         put?: never;
         /**
          * Iniciar pesquisa da viagem
-         * @description Cria uma pesquisa assíncrona. Acompanhe em GET /api/v1/search/{id}/.
+         * @description Cria uma pesquisa assíncrona (ou devolve a que já está em andamento). Acompanhe em GET /api/v1/search/{id}/. 429 `plan_limit` quando a cota diária do usuário acaba.
          */
         post: operations["trips_search_create"];
         delete?: never;

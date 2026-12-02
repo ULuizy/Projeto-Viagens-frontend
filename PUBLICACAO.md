@@ -134,6 +134,8 @@ consulta o Capgo, mostra o modal **"Nova versão disponível"** (*Atualizar agor
 ### Publicar uma atualização
 
 ```powershell
+# Recomendado: `npm run release:app` consulta o Capgo, sobe a versão, gera e envia (use `-- --dry-run` para só ver o número).
+# Manualmente:
 npm version patch --no-git-tag-version   # sobe a versão do package.json (1.0.0 -> 1.0.1); cada upload exige uma versão nova
 npx nuxt generate
 npx @capgo/cli@latest bundle upload --channel=production
