@@ -31,6 +31,7 @@ const { run: login, pending, error } = useAction(async () => {
       <div>
         <label for="password" class="field-label">Senha</label>
         <UiPasswordInput id="password" v-model="form.password" autocomplete="current-password" placeholder="Digite sua senha" />
+        <p class="mt-2 text-right text-sm"><NuxtLink to="/esqueci-senha" class="font-semibold text-brand hover:underline">Esqueci minha senha</NuxtLink></p>
       </div>
       <UiButton type="submit" size="lg" block :loading="pending" :icon="LogIn">Entrar</UiButton>
     </form>

@@ -93,6 +93,11 @@ export default defineNuxtConfig({
         // Login e cadastro: sem SSR (quem já está logado é redirecionado sem divergência de hidratação).
         '/entrar': privatePage,
         '/cadastro': { ssr: false },
+        // Links recebidos por e-mail e roteiros compartilhados: só no navegador e fora dos buscadores.
+        '/esqueci-senha': privatePage,
+        '/redefinir-senha': privatePage,
+        '/confirmar-email': privatePage,
+        '/compartilhado/**': privatePage,
       },
   typescript: {
     strict: true,

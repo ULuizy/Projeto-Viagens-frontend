@@ -4,6 +4,38 @@
  */
 
 export interface paths {
+    "/api/v1/auth/email/resend/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_email_resend_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/email/verify/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_email_verify_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/google/": {
         parameters: {
             query?: never;
@@ -147,6 +179,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/password/forgot/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_password_forgot_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password/reset/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_password_reset_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/refresh/": {
         parameters: {
             query?: never;
@@ -285,6 +349,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/itineraries/{id}/share/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Criar link público do roteiro */
+        post: operations["itineraries_share_create"];
+        /** Desativar o link público */
+        delete: operations["itineraries_share_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/itinerary-items/{id}/": {
         parameters: {
             query?: never;
@@ -414,6 +496,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plans/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Limites de cada plano
+         * @description Público: limites de cada plano. Não há cobrança no app; o plano é definido no admin.
+         */
+        get: operations["plans_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plans/me/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Meu plano e o que já usei */
+        get: operations["plans_me_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/routes/": {
         parameters: {
             query?: never;
@@ -451,6 +570,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/search/{id}/categories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pesquisar categorias deixadas para depois
+         * @description Mesma pesquisa: não consome cota. 409 se estiver em andamento ou se a viagem mudou.
+         */
+        post: operations["search_categories_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/search/{id}/more/": {
         parameters: {
             query?: never;
@@ -480,6 +619,26 @@ export interface paths {
         };
         /** Comparar ofertas da pesquisa (inclusive parciais) */
         get: operations["search_offers_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared/{token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver roteiro compartilhado
+         * @description Roteiro compartilhado: público, só leitura e sem dados pessoais.
+         */
+        get: operations["shared_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -576,7 +735,7 @@ export interface paths {
         put?: never;
         /**
          * Iniciar pesquisa da viagem
-         * @description Cria uma pesquisa assíncrona (ou devolve a que já está em andamento). Acompanhe em GET /api/v1/search/{id}/. 429 `plan_limit` quando a cota diária do usuário acaba.
+         * @description Cria uma pesquisa assíncrona (ou devolve a que já está em andamento). Acompanhe em GET /api/v1/search/{id}/. 429 `plan_limit` quando a cota do plano acaba. Categorias sob demanda vêm em `pending_categories`.
          */
         post: operations["trips_search_create"];
         delete?: never;
@@ -782,6 +941,10 @@ export interface components {
             passengers: number;
             options: components["schemas"]["FlightOption"][];
         };
+        ForgotPasswordRequest: {
+            /** Format: email */
+            email: string;
+        };
         GoogleConnectRequest: {
             /** @description ID token emitido pelo Google. */
             credential: string;
@@ -827,6 +990,8 @@ export interface components {
             /** Nome */
             name: string;
             readonly days: components["schemas"]["ItineraryDayRef"][];
+            /** @description Link público do roteiro, ou null se não compartilhado. */
+            readonly share_url: string | null;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -885,6 +1050,8 @@ export interface components {
             /** Nome */
             name: string;
             readonly days: components["schemas"]["ItineraryDay"][];
+            /** @description Link público do roteiro, ou null se não compartilhado. */
+            readonly share_url: string | null;
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -954,6 +1121,19 @@ export interface components {
             /** Format: date-time */
             arrival_at?: string | null;
             booking_url?: string;
+        };
+        Message: {
+            message: string;
+        };
+        MyPlan: {
+            plan: string;
+            label: string;
+            unlimited: boolean;
+            /** Format: date-time */
+            expires_at: string | null;
+            /** Format: date */
+            renews_on: string | null;
+            items: components["schemas"]["PlanUsage"][];
         };
         Nonce: {
             /** @description Uso único, válido por 10 minutos; vai dentro do ID token pedido ao Google. */
@@ -1030,6 +1210,11 @@ export interface components {
             readonly has_booking_options: boolean;
             /** @description Informada pelo próprio usuário (pode ser excluída). */
             readonly is_manual: boolean;
+            /**
+             * @description Em listas: não carregar a foto (custa uma consulta) antes de abrir os detalhes.
+             * @default false
+             */
+            readonly defer_image: boolean;
             category: components["schemas"]["OfferCategoryEnum"];
             kind: components["schemas"]["OfferKindEnum"];
             direction?: components["schemas"]["DirectionEnum"] | components["schemas"]["BlankEnum"];
@@ -1272,6 +1457,29 @@ export interface components {
             accommodation_type?: components["schemas"]["AccommodationTypeEnum"];
             interests?: components["schemas"]["InterestsEnum"][];
         };
+        PendingCategoriesRequest: {
+            categories: components["schemas"]["OfferCategoryEnum"][];
+        };
+        /** @enum {string} */
+        PlanEnum: "free" | "pass" | "agency";
+        PlanLimits: {
+            searches: number | null;
+            comparisons: number | null;
+            ai: number | null;
+        };
+        PlanUsage: {
+            action: string;
+            label: string;
+            used: number;
+            limit: number | null;
+        };
+        Plans: {
+            free: components["schemas"]["PlanLimits"];
+            pass_plan: components["schemas"]["PlanLimits"];
+            agency: components["schemas"]["PlanLimits"];
+            pass_days: number;
+            email_verification_required: boolean;
+        };
         PriceComparison: {
             /** Format: date-time */
             retrieved_at: string;
@@ -1316,6 +1524,11 @@ export interface components {
             email: string;
             password: string;
         };
+        ResetPasswordRequest: {
+            uid: string;
+            token: string;
+            password: string;
+        };
         Route: {
             distance_m: number;
             duration_s: number;
@@ -1329,6 +1542,8 @@ export interface components {
             readonly trip: number;
             readonly status: components["schemas"]["SearchStatusEnum"];
             readonly categories: unknown;
+            /** @description Pedidas e ainda não buscadas: POST /search/{id}/categories/ (não consome cota). */
+            readonly pending_categories: components["schemas"]["OfferCategoryEnum"][];
             readonly provider_results: components["schemas"]["ProviderResult"][];
             readonly offers_count: number;
             readonly category_counts: {
@@ -1358,6 +1573,48 @@ export interface components {
          * @enum {string}
          */
         SearchStatusEnum: "pending" | "running" | "completed" | "partial" | "failed";
+        Share: {
+            share_url: string;
+        };
+        SharedDay: {
+            number: number;
+            /** Format: date */
+            date: string;
+            items: components["schemas"]["SharedItem"][];
+        };
+        SharedItem: {
+            title: string;
+            category: components["schemas"]["OfferCategoryEnum"];
+            /** Format: time */
+            start_time: string | null;
+            /** Format: time */
+            end_time: string | null;
+            address: string;
+            /** Format: decimal */
+            cost: string | null;
+            data_kind: components["schemas"]["DataKindEnum"];
+            source: string;
+            /** Format: date-time */
+            retrieved_at: string;
+        };
+        SharedItinerary: {
+            name: string;
+            destination: string;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            nights: number;
+            travelers: number;
+            currency: string;
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            per_person: string;
+            unknown_items: number;
+            demo_items: number;
+            days: components["schemas"]["SharedDay"][];
+        };
         /**
          * @description * `any` - Sem preferência
          *     * `plane` - Avião
@@ -1474,6 +1731,12 @@ export interface components {
              * @description E-mail da conta Google conectada, ou null.
              */
             readonly google_email: string | null;
+            readonly email_verified: boolean;
+            /** @description Plano em vigor. */
+            readonly plan: components["schemas"]["PlanEnum"];
+        };
+        VerifyEmailRequest: {
+            token: string;
         };
     };
     responses: never;
@@ -1484,6 +1747,62 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    auth_email_resend_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No response body */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auth_email_verify_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyEmailRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["VerifyEmailRequest"];
+                "multipart/form-data": components["schemas"]["VerifyEmailRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No response body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     auth_google_create: {
         parameters: {
             query?: never;
@@ -1773,6 +2092,69 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["User"];
                 };
+            };
+        };
+    };
+    auth_password_forgot_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgotPasswordRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ForgotPasswordRequest"];
+                "multipart/form-data": components["schemas"]["ForgotPasswordRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description No response body */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auth_password_reset_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ResetPasswordRequest"];
+                "multipart/form-data": components["schemas"]["ResetPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No response body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2076,6 +2458,49 @@ export interface operations {
             };
         };
     };
+    itineraries_share_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este roteiro. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Share"];
+                };
+            };
+        };
+    };
+    itineraries_share_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Um valor inteiro único que identifica este roteiro. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     itinerary_items_destroy: {
         parameters: {
             query?: never;
@@ -2259,6 +2684,44 @@ export interface operations {
             };
         };
     };
+    plans_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Plans"];
+                };
+            };
+        };
+    };
+    plans_me_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPlan"];
+                };
+            };
+        };
+    };
     routes_retrieve: {
         parameters: {
             query: {
@@ -2306,6 +2769,40 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SearchJob"];
                 };
+            };
+        };
+    };
+    search_categories_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PendingCategoriesRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PendingCategoriesRequest"];
+                "multipart/form-data": components["schemas"]["PendingCategoriesRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchJob"];
+                };
+            };
+            /** @description No response body */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2389,6 +2886,34 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OfferList"];
                 };
+            };
+        };
+    };
+    shared_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SharedItinerary"];
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

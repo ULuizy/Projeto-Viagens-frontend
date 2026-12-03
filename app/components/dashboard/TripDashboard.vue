@@ -81,8 +81,8 @@ const PLAN_TILES = [
         @generate="generate()"
       />
       <DashboardCostSummary :trip="data.trip" :summary="data.itinerary?.summary ?? null" :itinerary-id="data.itinerary?.id" :results-link="`${results('accommodation')}&ordem=price`" class="lg:col-span-3" />
-      <DashboardFoodSection :offers="data.offers.restaurant" :destination="data.trip.destination" :results-link="results('restaurant')" class="lg:col-span-3" @open="o => (selected = o)" />
-      <DashboardAttractionsSection :offers="data.offers.attraction" :destination="data.trip.destination" :results-link="results('attraction')" class="lg:col-span-3" @open="o => (selected = o)" />
+      <DashboardFoodSection :pending="data.job.pending_categories.includes('restaurant')" :offers="data.offers.restaurant" :destination="data.trip.destination" :results-link="results('restaurant')" class="lg:col-span-3" @open="o => (selected = o)" />
+      <DashboardAttractionsSection :pending="data.job.pending_categories.includes('attraction')" :offers="data.offers.attraction" :destination="data.trip.destination" :results-link="results('attraction')" class="lg:col-span-3" @open="o => (selected = o)" />
       </div>
     </div>
 

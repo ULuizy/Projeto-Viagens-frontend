@@ -3,6 +3,7 @@ import { createApiClient } from '~/services/api/client'
 import { favoritesApi } from '~/services/api/favorites'
 import { itinerariesApi } from '~/services/api/itineraries'
 import { notificationsApi } from '~/services/api/notifications'
+import { plansApi } from '~/services/api/plans'
 import { platformHeaders } from '~/services/api/platformHeaders'
 import { searchApi } from '~/services/api/search'
 import { tripsApi } from '~/services/api/trips'
@@ -36,5 +37,6 @@ export function useApi() {
     itineraries: itinerariesApi(client),
     favorites: favoritesApi(client),
     notifications: notificationsApi(client),
+    plans: plansApi(client),
   }
 }

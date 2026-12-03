@@ -75,6 +75,25 @@ const STAY_KINDS: { value: OfferKind | undefined, label: string }[] = [
   ...(['hotel', 'pousada', 'hostel', 'apartment'] as const).map(value => ({ value, label: KIND_LABELS[value] })),
 ]
 
+// ---- categorias deixadas para depois: buscadas ao abrir a aba (mesma pesquisa, sem gastar outra) ----
+const isPending = (category: string) => Boolean((job.value?.pending_categories as string[] | undefined)?.includes(category))
+const pendingCategories = computed(() => (job.value?.pending_categories ?? []) as OfferCategory[])
+const { run: fetchCategories, pending: fetchingCategories } = useAction(async (categories: OfferCategory[]) => {
+  if (!jobId.value) return
+  polling.job.value = await api.search.fetchCategories(jobId.value, categories)
+  await polling.start()
+  await loadCurrent()
+}, { notifyError: true })
+// Uma tentativa automática por pesquisa e aba; depois disso, só pelo botão.
+const requested = new Set<string>()
+watch([tab, () => job.value?.is_finished], () => {
+  const category = tab.value
+  const key = `${jobId.value}-${category}`
+  if (category === 'summary' || !job.value?.is_finished || !isPending(category) || requested.has(key)) return
+  requested.add(key)
+  void fetchCategories([category])
+}, { immediate: true })
+
 // ---- ofertas (por categoria; a aba Resumo usa as quatro) ----
 const offers = reactive<Record<OfferCategory, Offer[]>>({ transport: [], accommodation: [], restaurant: [], attraction: [] })
 const loading = ref(false)
@@ -83,6 +102,7 @@ const visible = computed<Offer[]>(() => (tab.value === 'summary' ? [] : offers[t
 
 async function load(category: OfferCategory, params: Partial<OfferFilters> = {}) {
   if (!jobId.value) return
+  if (isPending(category)) return
   const response = await api.search.offers(jobId.value, { category, sort: sort.value, ...params })
   offers[category] = response.results
 }
@@ -143,6 +163,7 @@ const selected = ref<Offer | null>(null)
 const { run: addToItinerary, pending: adding } = useAddToItinerary(() => (selected.value = null))
 
 const { run: generate, pending: generating } = useAction(async () => {
+  await completeSearch(api, tripId)
   const itinerary = await api.itineraries.create(tripId, { generate: true })
   useNotificationsStore().notify('Roteiro pronto! Revise os horários e o orçamento. ✨')
   await refreshItineraries()
@@ -197,7 +218,7 @@ function shareResults() {
                  tab === t.value ? 'bg-brand text-on-brand shadow-md shadow-brand/25' : 'bg-surface-2 text-fg hover:bg-line']"
         @click="selectTab(t.value)"
       >
-        {{ t.label }}<span v-if="t.value !== 'summary' && job" class="ml-1.5 text-xs opacity-75">{{ job.category_counts[t.value] }}</span>
+        {{ t.label }}<span v-if="t.value !== 'summary' && job && !isPending(t.value)" class="ml-1.5 text-xs opacity-75">{{ job.category_counts[t.value] }}</span>
       </button>
     </div>
 
@@ -239,6 +260,9 @@ function shareResults() {
           <li v-for="offer in summaryPicks" :key="offer.id">
             <OffersOfferRow :offer="offer" :destination="trip?.destination" @open="selected = offer" />
           </li>
+          <li v-if="job?.is_finished && pendingCategories.length">
+            <UiButton variant="outline" block :loading="fetchingCategories" @click="fetchCategories(pendingCategories)">Buscar restaurantes e passeios (não gasta outra pesquisa)</UiButton>
+          </li>
           <li v-if="!summaryPicks.length && job?.is_finished">
             <UiEmptyState :icon="SearchX" title="Nenhuma opção encontrada" text="Tente pesquisar novamente ou ajuste a viagem." />
           </li>
@@ -272,6 +296,9 @@ function shareResults() {
             <OffersOfferRow :offer="offer" :destination="trip?.destination" @open="selected = offer" />
           </li>
         </ul>
+        <div v-else-if="job?.is_finished && isPending(tab)" class="pt-2">
+          <UiButton variant="outline" block :loading="fetchingCategories" @click="fetchCategories([tab as OfferCategory])">Buscar nesta categoria (não gasta outra pesquisa)</UiButton>
+        </div>
         <UiEmptyState
           v-else
           :icon="SearchX"

@@ -6,6 +6,7 @@ import type {
   ItineraryItemCreate,
   ItineraryItemPatch,
   Paginated,
+  SharedItinerary,
 } from '~/types'
 import type { ApiClient } from './client'
 
@@ -16,6 +17,10 @@ export const itinerariesApi = (client: ApiClient) => ({
   get: (id: number) => client.get<ItineraryDetail>(`/itineraries/${id}/`),
   rename: (id: number, name: string) => client.patch<Itinerary>(`/itineraries/${id}/`, { name }),
   remove: (id: number) => client.delete(`/itineraries/${id}/`),
+  /** Link público (sem dados pessoais) e revogação dele. */
+  share: (id: number) => client.post<{ share_url: string }>(`/itineraries/${id}/share/`),
+  unshare: (id: number) => client.delete(`/itineraries/${id}/share/`),
+  shared: (token: string) => client.get<SharedItinerary>(`/shared/${encodeURIComponent(token)}/`),
   /** Sugestões da IA: não alteram o roteiro (o usuário decide o que aplicar). */
   aiSuggestions: (id: number, message = '') =>
     client.post<AiResponse>(`/itineraries/${id}/ai-suggestions/`, { message }),

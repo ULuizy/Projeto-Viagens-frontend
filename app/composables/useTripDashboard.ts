@@ -32,8 +32,9 @@ export function useTripDashboard(tripId: Ref<number | null | undefined>) {
       const offers: Record<OfferCategory, Offer[]> = { transport: [], accommodation: [], restaurant: [], attraction: [] }
       if (job) {
         const categories = Object.keys(offers) as OfferCategory[]
-        const lists = await Promise.all(categories.map(category => api.search.offers(job.id, { category, sort: SECTION_SORT[category] })))
-        categories.forEach((category, index) => (offers[category] = lists[index]!.results))
+        const searched = categories.filter(category => !job.pending_categories.includes(category))
+        const lists = await Promise.all(searched.map(category => api.search.offers(job.id, { category, sort: SECTION_SORT[category] })))
+        searched.forEach((category, index) => (offers[category] = lists[index]!.results))
       }
       const first = itineraries.results[0]
       const itinerary: ItineraryDetail | null = first ? await api.itineraries.get(first.id) : null

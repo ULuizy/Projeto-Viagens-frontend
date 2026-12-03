@@ -27,6 +27,13 @@ const { run: deleteAccount, pending: deleting } = useAction(async () => {
   await navigateTo(isNativeApp() ? '/entrar' : '/')
 }, { notifyError: true })
 
+const api = useApi()
+const PLAN_NAMES = { free: 'Gratuito', pass: 'Passe Viagem', agency: 'Agência' } as const
+const { run: resend, pending: resending } = useAction(async () => {
+  await api.auth.resendVerification()
+  notifications.notify('Enviamos o link de confirmação para o seu e-mail.')
+}, { notifyError: true })
+
 const { isDark, toggle: toggleTheme } = useTheme()
 const avatar = useAvatarUpload()
 const fileInput = ref<HTMLInputElement | null>(null)
@@ -77,11 +84,16 @@ const links = [
       <p class="sr-only" role="status" aria-live="polite">{{ avatar.pending.value ? 'Enviando foto…' : '' }}</p>
     </section>
 
+    <UiAlert v-if="auth.user && !auth.user.email_verified" level="warning">
+      Seu e-mail ainda não foi confirmado.
+      <button type="button" class="ml-1 inline-flex min-h-8 items-center font-bold underline disabled:opacity-60" :disabled="resending" @click="resend()">Reenviar link</button>
+    </UiAlert>
+
     <NuxtLink to="/planos" class="tap flex items-center gap-3 rounded-(--radius-card) bg-gradient-to-r from-navy to-navy-2 p-4 text-white shadow-float">
       <Crown class="size-7 shrink-0 text-amber-300" aria-hidden="true" />
       <span class="min-w-0 flex-1">
-        <span class="block font-display font-extrabold">Plano Gratuito</span>
-        <span class="block text-sm text-white/80">Conheça os recursos dos planos</span>
+        <span class="block font-display font-extrabold">Plano {{ PLAN_NAMES[auth.user?.plan ?? 'free'] }}</span>
+        <span class="block text-sm text-white/80">Veja seu uso e o que cada plano inclui</span>
       </span>
       <span class="rounded-xl bg-amber-300 px-3.5 py-2 text-sm font-bold text-navy">Ver planos</span>
     </NuxtLink>

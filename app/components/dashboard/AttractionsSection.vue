@@ -3,7 +3,7 @@
 import { Camera, ChevronRight } from '~/icons'
 import type { Offer } from '~/types'
 
-defineProps<{ offers: Offer[], destination: string, resultsLink: string }>()
+defineProps<{ offers: Offer[], destination: string, resultsLink: string, pending?: boolean }>()
 defineEmits<{ open: [Offer] }>()
 
 function subtitle(offer: Offer) {
@@ -34,6 +34,6 @@ function subtitle(offer: Offer) {
         </button>
       </li>
     </ul>
-    <p v-else class="text-sm text-muted">Nenhum passeio pesquisado ainda.</p>
+    <p v-else class="text-sm text-muted">{{ pending ? 'Toque em “Ver mais” para buscar os passeios, sem gastar outra pesquisa.' : 'Nenhum passeio pesquisado ainda.' }}</p>
   </DashboardSection>
 </template>

@@ -80,12 +80,30 @@ Telas iniciais: página inicial, cadastro/login, painel de viagens, formulário 
   depender do arquivo existir.
 - Chaves de fornecedores nunca existem no frontend; tudo passa pela API do backend.
 
+### Fotos sob demanda, e-mail e compartilhamento
+- Oferta com `defer_image`: a lista mostra a ilustração com "Abra para ver a foto"; a foto só carrega nos detalhes.
+- `/esqueci-senha`, `/redefinir-senha` e `/confirmar-email` leem o código depois de `#`; a confirmação exige um toque.
+- `/compartilhado/[token]` é pública, só leitura, `noindex` e sem dados pessoais; criar o link exige confirmação.
+
 ## 8. Monetização e evolução
 
 Preparar a arquitetura para evolução sem implementar módulos vazios ou integrações prematuras:
 - Afiliados: links de reserva e indicação comercial transparente.
 - Stripe: planos premium e assinaturas; processamento e webhooks seguros no backend futuramente.
 - OpenAI API: a personalização do roteiro por sugestões já existe (a IA só sugere; a interface aplica uma sugestão após confirmação). Um chat contextual ou um assistente que altere roteiros deve consultar os serviços já existentes, usar dados reais e solicitar confirmação antes de alterar. Chaves e chamadas de IA apenas no backend.
+
+**Planos:** `User.plan` (`free`, `pass`, `agency`) é definido **no admin** (lista de usuários ou ficha, com validade e uso);
+não há cobrança no app. Cotas em `PLAN_LIMITS` (`services/usage.py`): `search`, `deals` (comparações e páginas extras) e
+`ai`. Padrão: gratuito 3/3/2 por mês; Passe 10/15/20 em `PASS_DAYS` (90); Agência 80/80/80 por mês. Plano vencido volta ao
+gratuito; equipe não tem limite; falha total devolve a cota. Limites por conta, somando todas as viagens. Publicados em
+`GET /api/v1/plans/` (e `/plans/me/`). A venda dos planos pagos e o PDF ainda não existem. A tela `/planos`, os termos,
+`MODELO_DE_NEGOCIOS.md` e o backend precisam dizer a mesma coisa; o que não existe aparece como "em desenvolvimento".
+A tela `/planos` deixa **sempre claro o que o gratuito e cada plano pago acessam** (tabela `planComparison`) e que os
+limites são **por conta**. Toda mudança de recurso, limite ou plano atualiza essa tabela.
+
+**Categorias sob demanda:** restaurantes e passeios (`SEARCH_ON_DEMAND_CATEGORIES`) só são buscados quando o usuário abre
+ou gera o roteiro (`POST /search/{id}/categories/`), dentro da mesma pesquisa e sem gastar cota; viagem editada exige
+pesquisa nova (409 `trip_changed`).
 
 ## 9. Regras de desenvolvimento
 

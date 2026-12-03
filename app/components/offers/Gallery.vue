@@ -30,7 +30,7 @@ function go(index: number) {
 </script>
 
 <template>
-  <OffersPhoto v-if="images.length < 2" :offer="offer" :destination="destination" favorite class="aspect-[16/9]" />
+  <OffersPhoto v-if="images.length < 2" :offer="offer" :destination="destination" favorite full class="aspect-[16/9]" />
   <div v-else class="relative aspect-[16/9] overflow-hidden bg-surface-2" role="group" :aria-label="`Fotos de ${offer.title}`">
     <div ref="track" class="no-scrollbar flex size-full snap-x snap-mandatory overflow-x-auto scroll-smooth" @scroll.passive="onScroll">
       <figure v-for="(image, i) in images" :key="image.url" :class="['relative size-full shrink-0 snap-center', offer.kind === 'flight' && 'flex items-center justify-center bg-white']">

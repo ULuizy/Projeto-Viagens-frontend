@@ -127,12 +127,28 @@ const { run: removeItinerary } = useAction(async () => {
 }, { notifyError: true })
 
 const { run: share } = useShare()
-function shareItinerary() {
+const { run: shareItinerary } = useAction(async () => {
   if (!data.value) return
   const { itinerary, trip } = data.value
-  const lines = itinerary.days.map(d => `Dia ${d.number} (${formatShortDay(d.date)}): ${d.items.map(i => i.offer.title).join(', ') || 'livre'}`)
-  void share(`${itinerary.name} — ${trip.destination}`, [...lines, '', `Custo estimado: ${formatMoneyShort(itinerary.summary.total)}`, `Planejado com ${BRAND.name}`].join('\n'))
-}
+  let url = itinerary.share_url
+  if (!url) {
+    const ok = await dialogs.confirm({
+      title: 'Criar link público?',
+      message: 'Quem tiver o link vê o destino, as datas, os itens e o custo estimado. Seu nome, origem, orçamento e observações não aparecem.',
+      confirmLabel: 'Criar link',
+    })
+    if (!ok) return
+    url = (await api.itineraries.share(id)).share_url
+    await refresh()
+  }
+  await share(`${itinerary.name} — ${trip.destination}`, `Meu roteiro para ${trip.destination}, planejado com ${BRAND.name}.`, url)
+}, { notifyError: true })
+const { run: unshare } = useAction(async () => {
+  menuOpen.value = false
+  await api.itineraries.unshare(id)
+  await refresh()
+  notifications.notify('Link público desativado.', 'info')
+}, { notifyError: true })
 </script>
 
 <template>
@@ -152,7 +168,7 @@ function shareItinerary() {
             <p class="text-sm text-white/80">{{ data.itinerary.name }}</p>
           </div>
           <div class="hidden gap-2 md:flex">
-            <UiButton variant="light" size="sm" :icon="Share2" @click="shareItinerary">Compartilhar</UiButton>
+            <UiButton variant="light" size="sm" :icon="Share2" @click="shareItinerary()">Compartilhar</UiButton>
             <UiButton variant="light" size="sm" :icon="Pencil" @click="startRename">Renomear</UiButton>
             <UiButton variant="light" size="sm" :icon="Trash2" @click="removeItinerary()">Excluir</UiButton>
           </div>
@@ -246,6 +262,7 @@ function shareItinerary() {
       <UiSheet v-model="menuOpen" title="Roteiro">
         <div class="grid gap-2">
           <UiButton variant="secondary" :icon="Share2" block @click="menuOpen = false; shareItinerary()">Compartilhar roteiro</UiButton>
+          <UiButton v-if="data.itinerary.share_url" variant="secondary" block @click="unshare()">Desativar link público</UiButton>
           <UiButton variant="secondary" :icon="Pencil" block @click="startRename">Renomear</UiButton>
           <UiButton variant="danger" :icon="Trash2" block @click="removeItinerary()">Excluir roteiro</UiButton>
         </div>

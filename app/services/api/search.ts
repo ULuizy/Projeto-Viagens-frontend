@@ -10,6 +10,9 @@ export const searchApi = (client: ApiClient) => ({
   status: (jobId: number) => client.get<SearchJob>(`/search/${jobId}/`),
   offers: (jobId: number, filters: OfferFilters) =>
     client.get<OfferList>(`/search/${jobId}/offers/`, { ...filters }),
+  /** Pesquisa categorias deixadas para depois (mesma pesquisa: não consome cota). */
+  fetchCategories: (jobId: number, categories: OfferCategory[]) =>
+    client.post<SearchJob>(`/search/${jobId}/categories/`, { categories }),
   /** Carrega a próxima página de hospedagens (uma consulta à fonte). */
   more: (jobId: number) => client.post<SearchJob>(`/search/${jobId}/more/`, {}),
   /** Preço e link de cada site para uma hospedagem (uma consulta à fonte). */

@@ -11,7 +11,7 @@ useSeoMeta({
     MODELO: revise com assessoria jurídica e preencha os trechos marcados antes de publicar nas lojas.
     A URL desta página (ex.: https://seudominio.com.br/privacidade) é exigida pela Google Play e pela App Store.
   -->
-  <AccountLegalPage title="Política de privacidade" updated-at="02/12/2026">
+  <AccountLegalPage title="Política de privacidade" updated-at="03/12/2026">
     <p>
       Esta política explica como <mark>[NOME DA EMPRESA / CNPJ]</mark> (“nós”) trata os dados pessoais de quem usa o
       TripRoteiro, em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018 — LGPD).
@@ -30,6 +30,7 @@ useSeoMeta({
     <h2>Para que usamos</h2>
     <ul>
       <li>Criar e manter sua conta e autenticar seu acesso;</li>
+      <li>Enviar e-mails de confirmação e de recuperação de senha;</li>
       <li>Pesquisar opções de viagem e montar seus roteiros e orçamentos;</li>
       <li>Garantir a segurança, prevenir fraudes e cumprir obrigações legais.</li>
     </ul>
@@ -39,7 +40,13 @@ useSeoMeta({
     <p>
       As pesquisas são feitas em fornecedores de viagem usando apenas os dados da viagem (cidades, datas e número de
       viajantes) — nunca seu nome ou e-mail. Ao clicar em “Reservar”, você é levado ao site do fornecedor, que tem sua
-      própria política de privacidade. Podemos usar provedores de infraestrutura (hospedagem) sob contrato de confidencialidade.
+      própria política de privacidade. Podemos usar provedores de infraestrutura (hospedagem e envio de e-mails) sob contrato de confidencialidade.
+    </p>
+
+    <p>
+      Se você criar um link para compartilhar um roteiro, qualquer pessoa com o link verá destino, datas, número de
+      viajantes, itens e custo estimado — sem seu nome, e-mail, origem, orçamento ou observações. Você pode desativar o
+      link a qualquer momento.
     </p>
 
     <h2>Armazenamento e segurança</h2>

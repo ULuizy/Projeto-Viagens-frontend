@@ -183,6 +183,24 @@ Botão em **Entrar** e **Criar conta**; em **Perfil** dá para conectar/desconec
 - **Tokens:** o do Google só existe em memória até ser enviado à API; o access token fica em memória; o refresh, em cookie
   HttpOnly (web) ou Keychain/Keystore (app). Nada em `localStorage`, URL ou log (`loggingBehavior: 'none'` no Capacitor).
 
+## Senha, e-mail e roteiro compartilhado
+
+- **Entrar → Esqueci minha senha** (`/esqueci-senha`), `/redefinir-senha` e `/confirmar-email` (links recebidos por e-mail,
+  com o código depois de `#`). Perfil avisa quando o e-mail não foi confirmado e permite reenviar.
+- **Roteiro → Compartilhar:** cria o link público (com confirmação), abre o menu de compartilhamento ou copia o link; o menu
+  do roteiro desativa. `/compartilhado/[token]` mostra o roteiro sem dados pessoais e convida a montar o próprio.
+- Os links apontam para o site (`FRONTEND_URL` do backend), mesmo quando criados no app.
+
+## Planos
+
+`/planos` compara, recurso a recurso, o que cada plano acessa (limites de `GET /plans/`), mostra o plano e o uso de quem
+está logado (`/plans/me/`) e avisa que os limites são por conta. Textos e preços ficam em `app/design/plans.ts`; ao mudar,
+atualize junto `/termos`, `../travel-backend/MODELO_DE_NEGOCIOS.md` e os `CLAUDE.md`. Não há cobrança: o plano é definido no
+admin do backend.
+
+**Restaurantes e passeios sob demanda:** vêm em `pending_categories` e são buscados ao abrir a aba (uma tentativa automática;
+depois, botão) ou antes de montar o roteiro automático (`completeSearch`). Não gasta outra pesquisa.
+
 ## Foto de perfil
 
 Em **Perfil**, o botão da câmera troca a foto e "Remover foto" a apaga. A imagem é reduzida no aparelho (lado maior de
@@ -207,7 +225,8 @@ cada oferta:
   os demais resultados continuam (resultados parciais). Sem credenciais, as ofertas são de demonstração.
 
 **Fotos sob demanda:** `MediaPicture` só pede a foto de um fornecedor quando ela chega à tela (`useInView`), e a galeria
-só carrega as fotos que o usuário passa. **Cota:** quando a API responde 429 `plan_limit`, a interface mostra a mensagem.
+só carrega as fotos que o usuário passa. Nas listas, ofertas com `defer_image` mostram a ilustração e "Abra para ver a
+foto"; a foto paga só é pedida nos detalhes. **Cota:** quando a API responde 429 `plan_limit`, a interface mostra a mensagem.
 
 Os tipos TypeScript vêm do contrato OpenAPI: com o backend no ar, `npm run generate:types`.
 

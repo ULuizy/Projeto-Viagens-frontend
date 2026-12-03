@@ -8,7 +8,7 @@ useSeoMeta({
 
 <template>
   <!-- MODELO: revise com assessoria jurídica e preencha os trechos marcados antes de publicar. -->
-  <AccountLegalPage title="Termos de uso" updated-at="30/11/2026">
+  <AccountLegalPage title="Termos de uso" updated-at="03/12/2026">
     <p>
       Ao usar o TripRoteiro, oferecido por <mark>[NOME DA EMPRESA / CNPJ]</mark>, você concorda com estes termos.
     </p>
@@ -27,6 +27,19 @@ useSeoMeta({
       <li>Indicamos a fonte, a data da consulta e quando um valor é estimado ou de demonstração.</li>
       <li>Destacamos opções econômicas por critérios explícitos, mas <strong>não garantimos o menor preço do mercado</strong>.</li>
     </ul>
+
+    <h2>Planos e limites</h2>
+    <p>
+      Hoje o serviço é gratuito, com limites de uso para pesquisas, comparações de preço e pedidos à IA, informados em
+      <NuxtLink to="/planos">Planos</NuxtLink>. Os limites podem ser ajustados. Planos pagos ainda não estão à venda; preços
+      e condições exibidos como previstos não são oferta de contratação, e nenhuma cobrança será feita sem sua adesão.
+    </p>
+
+    <h2>Links de parceiros</h2>
+    <p>Alguns links de reserva são de parceiros e podem gerar comissão para nós. Eles são identificados junto ao botão.</p>
+
+    <h2>Roteiros compartilhados</h2>
+    <p>Ao criar um link público, qualquer pessoa com ele vê o roteiro. Você pode desativá-lo a qualquer momento.</p>
 
     <h2>Sua conta</h2>
     <p>Você é responsável por manter sua senha em sigilo e pelas informações que cadastra. Pode excluir a conta a qualquer momento.</p>
