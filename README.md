@@ -162,7 +162,9 @@ recurso.
 
 ## Comparar passagens
 
-A pesquisa reúne as companhias retornadas pela SerpApi (Google Flights) para a rota e as datas escolhidas, para comparação de preços e horários. Ida e volta são pesquisadas separadamente, com preço por trecho para um adulto; o total para mais viajantes é uma estimativa. Quando disponível, o link abre a pesquisa geral no Google Flights, não necessariamente a oferta escolhida; confirme o preço e a disponibilidade para todo o grupo antes da compra. Veja a configuração e as limitações no [README do backend](../travel-backend/README.md#passagens-aéreas-serpapi).
+A pesquisa reúne as companhias retornadas pela SerpApi (Google Flights) para a rota e as datas escolhidas, para comparação de preços e horários. Ida e volta são pesquisadas separadamente, para o número de viajantes (total do grupo; acima de 9, estimado). Nos detalhes do voo, **Ver onde comprar** (`offers/FlightOptions.vue`) lista vendedores com link direto, consultados sob demanda. Comparações de transporte usam `estimated_total`.
+
+**Ônibus:** sem fonte real. Em Transporte, `search/ManualBus.vue` registra a passagem que o usuário encontrou, com atalhos para sites de passagens. Veja a configuração e as limitações no [README do backend](../travel-backend/README.md#passagens-aéreas-serpapi).
 
 ## Login com Google
 
@@ -310,6 +312,6 @@ O mapa escolhe a fonte sozinho (`app/components/maps/ItineraryMap.vue`):
 
 Na página do roteiro (`/roteiros/[id]`), o componente `app/components/itineraries/AiAssistant.vue` chama
 `POST /api/v1/itineraries/{id}/ai-suggestions/` (OpenAI, **no backend**; o frontend nunca tem a chave). Mostra um resumo,
-sugestões por tipo/dia e perguntas de acompanhamento. **Só sugere: nada no roteiro é alterado**; o usuário aplica o que
-quiser pelas telas de edição. Se o backend não tiver `OPENAI_API_KEY`, a tela mostra que o assistente ainda não está
+sugestões por tipo/dia e perguntas de acompanhamento. Sugestões com ação têm o botão **Aplicar**, que **pede
+confirmação** e usa os endpoints de edição; nada muda sozinho. Se o backend não tiver `OPENAI_API_KEY`, a tela mostra que o assistente ainda não está
 ativado. Veja os limites e a privacidade no README do backend.

@@ -97,6 +97,8 @@ const { run: remove } = useAction(async () => {
   if (ok) await mutate(() => api.itineraries.removeItem(item.id), 'Item removido.')
 }, { notifyError: true })
 
+const { run: reloadItinerary } = useAction(() => mutate(async () => {}, undefined, false), { notifyError: true })
+
 // ---- roteiro ----
 const menuOpen = ref(false)
 const renaming = ref(false)
@@ -226,7 +228,7 @@ function shareItinerary() {
           <p class="font-display text-3xl leading-tight font-extrabold text-navy-2 dark:text-brand">{{ formatMoneyShort(data.itinerary.summary.total, data.itinerary.summary.currency) }}</p>
           <p class="text-xs text-muted">Por pessoa: {{ formatMoneyShort(data.itinerary.summary.per_person) }} • {{ pluralize(data.itinerary.days.length, 'dia') }} / {{ pluralize(data.trip.nights, 'noite') }}</p>
         </div>
-        <ItinerariesAiAssistant :itinerary-id="id" />
+        <ItinerariesAiAssistant :itinerary-id="id" @applied="reloadItinerary()" />
       </div>
 
       <ItinerariesItemActionsSheet

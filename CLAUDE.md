@@ -72,6 +72,10 @@ Telas iniciais: página inicial, cadastro/login, painel de viagens, formulário 
   ilustração se a foto falhar. Link de parceiro (`is_affiliate`) deve ser identificado ao usuário.
 - Mostrar fontes indisponíveis e resultados parciais (`provider_results`) sem esconder o que deu certo.
 - Passagens aéreas: comparar todas as companhias retornadas pela SerpApi e indicar quando não houver link de compra; a compra é externa.
+  Comparar e somar transporte por `estimated_total` (voos podem vir como total do grupo). Vendedores de um voo só sob
+  demanda (`has_booking_options`).
+- Ônibus: sem fonte real; o usuário registra a passagem encontrada (`is_manual`).
+- Sugestões da IA só são aplicadas após confirmação do usuário.
 - Foto de perfil: reduzir no aparelho antes de enviar, usar `srcset` (96/256/512 px), ter alternativa com iniciais e nunca
   depender do arquivo existir.
 - Chaves de fornecedores nunca existem no frontend; tudo passa pela API do backend.
@@ -81,7 +85,7 @@ Telas iniciais: página inicial, cadastro/login, painel de viagens, formulário 
 Preparar a arquitetura para evolução sem implementar módulos vazios ou integrações prematuras:
 - Afiliados: links de reserva e indicação comercial transparente.
 - Stripe: planos premium e assinaturas; processamento e webhooks seguros no backend futuramente.
-- OpenAI API: a personalização do roteiro por sugestões já existe (somente sugere). Um chat contextual ou um assistente que altere roteiros deve consultar os serviços já existentes, usar dados reais e solicitar confirmação antes de alterar. Chaves e chamadas de IA apenas no backend.
+- OpenAI API: a personalização do roteiro por sugestões já existe (a IA só sugere; a interface aplica uma sugestão após confirmação). Um chat contextual ou um assistente que altere roteiros deve consultar os serviços já existentes, usar dados reais e solicitar confirmação antes de alterar. Chaves e chamadas de IA apenas no backend.
 
 ## 9. Regras de desenvolvimento
 
@@ -93,6 +97,7 @@ Preparar a arquitetura para evolução sem implementar módulos vazios ou integr
 - Preservar código e alterações existentes. Não executar comandos destrutivos nem realizar push sem autorização.
 - Usar versões estáveis e compatíveis das dependências, registrando-as nos arquivos de configuração.
 - Criar testes de permissões, cálculos financeiros, geração de roteiros, adaptadores, tarefas e fluxo principal. Mockar APIs externas nos testes.
+- **Documentação em dia:** toda alteração no projeto atualiza, no mesmo trabalho, o `CLAUDE.md` e o `README.md`.
 - Manter README em cada projeto com comandos de instalação, migrations, Docker, testes, configuração das APIs, limitações e URL de integração entre frontend e backend.
 - Analisar o repositório, apresentar um plano breve e implementar em etapas, verificando cada etapa. Informar o que foi executado, o que passou nos testes e o que depende de credenciais ou configuração externa.
 

@@ -4,7 +4,18 @@ import { Clock, ExternalLink, MapPin, Timer } from '~/icons'
 import type { Itinerary, Offer } from '~/types'
 
 const props = defineProps<{ offer: Offer | null, destination?: string | null, itineraries?: Itinerary[], adding?: boolean }>()
-const emit = defineEmits<{ close: [], add: [itineraryId: number, dayId: number] }>()
+const emit = defineEmits<{ close: [], add: [itineraryId: number, dayId: number], removed: [] }>()
+
+const api = useApi()
+const dialogs = useDialogsStore()
+const { run: removeManual, pending: removing } = useAction(async () => {
+  const id = props.offer!.id
+  const ok = await dialogs.confirm({ title: 'Excluir esta passagem?', message: 'Ela sai da comparação.', confirmLabel: 'Excluir', danger: true })
+  if (!ok) return
+  await api.search.removeManualOffer(id)
+  emit('removed')
+  emit('close')
+}, { notifyError: true })
 
 const open = computed({ get: () => props.offer !== null, set: v => !v && emit('close') })
 </script>
@@ -49,6 +60,7 @@ const open = computed({ get: () => props.offer !== null, set: v => !v && emit('c
       </ul>
 
       <OffersStayDeals v-if="offer.category === 'accommodation'" :offer="offer" />
+      <OffersFlightOptions v-if="offer.has_booking_options" :offer="offer" />
 
       <div v-if="itineraries?.length" class="border-t border-line pt-4">
         <SearchAddToItinerary :itineraries="itineraries" :pending="adding" @add="(i, d) => emit('add', i, d)" />
@@ -59,12 +71,13 @@ const open = computed({ get: () => props.offer !== null, set: v => !v && emit('c
         target="_blank"
         rel="noopener noreferrer nofollow"
         class="tap flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-brand font-bold text-brand hover:bg-brand-soft"
-      >{{ offer.provider === 'serpapi_flights' ? 'Ver pesquisa no Google Flights' : offer.provider === 'serpapi_hotels' ? 'Site do estabelecimento' : 'Reservar no site do fornecedor' }} <ExternalLink class="size-4" aria-hidden="true" /></a>
-      <p v-if="offer.booking_url && offer.provider === 'serpapi_flights'" class="text-center text-xs text-muted">O link abre a pesquisa de voos; confirme a tarifa e a disponibilidade no fornecedor.</p>
+      >{{ offer.provider === 'serpapi_flights' ? 'Ver pesquisa no Google Flights' : offer.provider === 'serpapi_hotels' ? 'Site do estabelecimento' : offer.is_manual ? 'Abrir o link que você informou' : 'Reservar no site do fornecedor' }} <ExternalLink class="size-4" aria-hidden="true" /></a>
+      <p v-if="offer.booking_url && offer.provider === 'serpapi_flights'" class="text-center text-xs text-muted">Este link abre a pesquisa geral de voos.</p>
       <p v-if="offer.booking_url && offer.is_affiliate" class="text-center text-xs text-muted">
         Link de parceiro: o TripRoteiro pode receber uma comissão se você reservar, sem custo extra para você.
       </p>
-      <p v-else-if="!offer.booking_url" class="text-center text-xs text-muted">Sem link de reserva{{ offer.data_kind === 'demo' ? ' (dados de demonstração)' : ' disponível nesta fonte' }}.</p>
+      <p v-else-if="!offer.booking_url && !offer.has_booking_options && !offer.is_manual" class="text-center text-xs text-muted">Sem link de reserva{{ offer.data_kind === 'demo' ? ' (dados de demonstração)' : ' disponível nesta fonte' }}.</p>
+      <UiButton v-if="offer.is_manual" variant="secondary" size="sm" block :loading="removing" @click="removeManual()">Excluir passagem informada</UiButton>
     </div>
   </UiSheet>
 </template>

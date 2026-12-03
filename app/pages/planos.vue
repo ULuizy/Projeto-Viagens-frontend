@@ -6,16 +6,17 @@ useSeoMeta({ title: 'Planos', description: `Conheça os planos do ${BRAND.name}.
 
 const signedIn = useSignedIn()
 const free = [
-  'Planejamento de viagens ilimitado',
-  'Comparação de avião, ônibus, hospedagem, restaurantes e passeios',
+  'Crie e edite quantas viagens quiser (pesquisas com limite diário)',
+  'Comparação de voos, hospedagem, restaurantes e passeios',
+  'Passagens de ônibus que você encontrar entram no orçamento',
   'Roteiro automático dia a dia',
   'Resumo de custos e saldo do orçamento',
   'Favoritos e notificações',
   'App para Android e iPhone',
 ]
 const premium = [
-  'Assistente de viagem com IA',
-  'Roteiros avançados e sugestões para economizar',
+  'Mais pesquisas e comparações de preço',
+  'Mais sugestões da IA para ajustar o roteiro',
   'Alertas de variação de preço',
 ]
 </script>

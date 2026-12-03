@@ -35,6 +35,7 @@ const groups = computed(() =>
               <component :is="ICONS[pick.highlight]" class="size-4 text-go" aria-hidden="true" /> {{ HIGHLIGHT_LABELS[pick.highlight] }}
             </span>
             <span class="font-display text-xl leading-tight font-extrabold text-navy-2 dark:text-brand">{{ formatMoneyShort(pick.offer.price, pick.offer.currency) }}</span>
+            <span class="text-xs text-muted">{{ PRICE_UNIT_LABELS[pick.offer.price_unit ?? 'per_person'] }}</span>
             <span class="truncate text-sm font-semibold">{{ pick.offer.airlines.join(', ') || pick.offer.title }}</span>
             <span class="text-xs text-muted">
               {{ formatStops(pick.offer.stops) }}<template v-if="pick.offer.duration_minutes"> · {{ formatDuration(pick.offer.duration_minutes) }}</template>

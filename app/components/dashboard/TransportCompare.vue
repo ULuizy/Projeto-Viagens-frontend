@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * "Compare o transporte": avião x ônibus com preço a partir de (ida + volta por pessoa),
+ * "Compare o transporte": avião x ônibus com preço a partir de (ida + volta, total do grupo),
  * duração aproximada e selos "Mais rápido" / "Mais econômico" calculados dos dados reais.
  */
 import { Bus, Clock, Plane, Route } from '~/icons'
@@ -12,8 +12,8 @@ interface Mode { kind: 'flight' | 'bus', label: string, icon: typeof Plane, cta:
 
 function cheapest(kind: string, direction: string) {
   return props.offers
-    .filter(o => o.kind === kind && o.direction === direction && o.price !== null)
-    .sort((a, b) => Number(a.price) - Number(b.price))[0]
+    .filter(o => o.kind === kind && o.direction === direction && o.estimated_total != null)
+    .sort((a, b) => Number(a.estimated_total) - Number(b.estimated_total))[0]
 }
 
 const modes = computed<Mode[]>(() => {
@@ -25,7 +25,7 @@ const modes = computed<Mode[]>(() => {
     const durations = props.offers.filter(o => o.kind === kind && o.duration_minutes).map(o => o.duration_minutes!)
     list.push({
       kind, label, icon, cta,
-      price: (out ? Number(out.price) : 0) + (back ? Number(back.price) : 0) || null,
+      price: (out ? Number(out.estimated_total) : 0) + (back ? Number(back.estimated_total) : 0) || null,
       duration: durations.length ? Math.min(...durations) : null,
       legs: (out ? 1 : 0) + (back ? 1 : 0),
     })
@@ -51,7 +51,7 @@ const resultsLink = (kind: string) => ({ path: `/viagens/${props.tripId}/pesquis
         </div>
         <p class="mt-3 text-sm text-muted">A partir de</p>
         <p class="font-display text-2xl leading-tight font-extrabold text-go">{{ formatMoneyShort(mode.price) }}</p>
-        <p class="text-xs text-muted">{{ mode.legs === 2 ? 'ida e volta, por pessoa' : 'por trecho, por pessoa' }}</p>
+        <p class="text-xs text-muted">{{ mode.legs === 2 ? 'ida e volta' : 'um trecho' }}, total do grupo</p>
         <p v-if="mode.duration" class="mt-1 flex items-center gap-1.5 text-sm"><Clock class="size-4 text-muted" aria-hidden="true" /> ≈ {{ formatDuration(mode.duration) }}</p>
         <UiButton :to="resultsLink(mode.kind)" variant="outline" size="sm" block class="mt-3">{{ mode.cta }}</UiButton>
       </div>

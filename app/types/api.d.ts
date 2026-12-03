@@ -260,7 +260,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Sugestões de personalização com IA (não altera o roteiro) */
+        /** Sugestões de personalização com IA (não altera o roteiro; `action` é aplicada pelo usuário) */
         post: operations["itineraries_ai_suggestions_create"];
         delete?: never;
         options?: never;
@@ -357,6 +357,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/offers/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Excluir passagem informada */
+        delete: operations["offers_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/offers/{id}/deals/": {
         parameters: {
             query?: never;
@@ -371,6 +388,26 @@ export interface paths {
          * @description Consulta os detalhes da propriedade na fonte (uma consulta, com cache). Não altera a oferta.
          */
         post: operations["offers_deals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/offers/{id}/flight-options/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Onde comprar um voo
+         * @description Consulta os vendedores do voo escolhido (uma consulta, cache de 30 min). Entra na cota `deals`.
+         */
+        post: operations["offers_flight_options_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -489,6 +526,23 @@ export interface paths {
         patch: operations["trips_partial_update"];
         trace?: never;
     };
+    "/api/v1/trips/{trip_pk}/bus-offers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registrar passagem de ônibus encontrada */
+        post: operations["trips_bus_offers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trips/{trip_pk}/itineraries/": {
         parameters: {
             query?: never;
@@ -544,6 +598,24 @@ export interface components {
          * @enum {string}
          */
         AccommodationTypeEnum: "any" | "hotel" | "pousada" | "hostel" | "apartment";
+        /** @description Mudança que a interface pode aplicar, após confirmação, pelos endpoints de edição do roteiro. */
+        AiAction: {
+            kind: components["schemas"]["AiActionKindEnum"];
+            item_id: number | null;
+            offer_id: number | null;
+            day_id: number | null;
+            start_time: string | null;
+            end_time: string | null;
+            /** @description Texto da confirmação, montado pelo servidor. */
+            description: string;
+        };
+        /**
+         * @description * `reschedule` - reschedule
+         *     * `remove` - remove
+         *     * `add` - add
+         * @enum {string}
+         */
+        AiActionKindEnum: "reschedule" | "remove" | "add";
         AiRequestRequest: {
             /**
              * @description Pedido opcional do viajante (ex.: "quero um roteiro mais tranquilo").
@@ -565,6 +637,7 @@ export interface components {
             item_id: number | null;
             title: string;
             reason: string;
+            action: components["schemas"]["AiAction"] | null;
         };
         Alert: {
             level: components["schemas"]["LevelEnum"];
@@ -688,6 +761,26 @@ export interface components {
              * Format: date
              */
             end_date: string;
+        };
+        FlightOption: {
+            /** @description Quem vende: companhia ou agência. */
+            seller: string;
+            is_airline: boolean;
+            /** @description Nome da tarifa, quando informado. */
+            title: string;
+            /**
+             * Format: decimal
+             * @description Total para os passageiros consultados.
+             */
+            total_price: string | null;
+            /** @description Link temporário (30 min) que abre o vendedor com o voo escolhido. */
+            url: string;
+        };
+        FlightOptions: {
+            /** Format: date-time */
+            retrieved_at: string;
+            passengers: number;
+            options: components["schemas"]["FlightOption"][];
         };
         GoogleConnectRequest: {
             /** @description ID token emitido pelo Google. */
@@ -848,6 +941,20 @@ export interface components {
             username: string;
             password: string;
         };
+        ManualBusOfferRequest: {
+            direction: components["schemas"]["DirectionEnum"];
+            company: string;
+            /**
+             * Format: decimal
+             * @description Preço por pessoa, em reais.
+             */
+            price: string;
+            /** Format: date-time */
+            departure_at?: string | null;
+            /** Format: date-time */
+            arrival_at?: string | null;
+            booking_url?: string;
+        };
         Nonce: {
             /** @description Uso único, válido por 10 minutos; vai dentro do ID token pedido ao Google. */
             nonce: string;
@@ -919,6 +1026,10 @@ export interface components {
             readonly booking_links: components["schemas"]["BookingLink"][];
             /** @description Voos: avaliação do preço pelo Google Flights (low, typical, high), se informada. */
             readonly price_level: string;
+            /** @description Voos: dá para consultar vendedores e link direto. */
+            readonly has_booking_options: boolean;
+            /** @description Informada pelo próprio usuário (pode ser excluída). */
+            readonly is_manual: boolean;
             category: components["schemas"]["OfferCategoryEnum"];
             kind: components["schemas"]["OfferKindEnum"];
             direction?: components["schemas"]["DirectionEnum"] | components["schemas"]["BlankEnum"];
@@ -2079,6 +2190,33 @@ export interface operations {
             };
         };
     };
+    offers_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No response body */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     offers_deals_create: {
         parameters: {
             query?: never;
@@ -2096,6 +2234,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PriceComparison"];
+                };
+            };
+        };
+    };
+    offers_flight_options_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlightOptions"];
                 };
             };
         };
@@ -2377,6 +2536,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Trip"];
+                };
+            };
+        };
+    };
+    trips_bus_offers_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_pk: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualBusOfferRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ManualBusOfferRequest"];
+                "multipart/form-data": components["schemas"]["ManualBusOfferRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Offer"];
                 };
             };
         };

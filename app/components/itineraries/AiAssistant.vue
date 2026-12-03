@@ -1,13 +1,14 @@
 <script setup lang="ts">
 /**
  * Assistente de viagem com IA (OpenAI, chamada pelo backend).
- * Só SUGERE: nada no roteiro é alterado aqui. O usuário aplica o que quiser pelas telas de edição.
+ * A IA nunca altera sozinha: uma sugestão com ação só é aplicada quando o usuário toca em "Aplicar" e confirma.
  * Sem OPENAI_API_KEY no backend, a API responde 503 e mostramos "indisponível".
  */
 import { Bot, Sparkles } from '~/icons'
-import type { AiResponse, AiSuggestion } from '~/types'
+import type { AiAction, AiResponse, AiSuggestion } from '~/types'
 
 const props = defineProps<{ itineraryId: number }>()
+const emit = defineEmits<{ applied: [] }>()
 
 const api = useApi()
 const message = ref('')
@@ -25,8 +26,28 @@ const TYPE_LABELS: Record<AiSuggestion['type'], string> = {
 
 async function ask() {
   const response = await run()
-  if (response) result.value = response
+  if (response) {
+    result.value = response
+    applied.value = new Set()
+  }
 }
+
+const dialogs = useDialogsStore()
+const applied = ref(new Set<number>())
+function execute(action: AiAction) {
+  const times = action.start_time ? { start_time: action.start_time, end_time: action.end_time } : {}
+  if (action.kind === 'remove') return api.itineraries.removeItem(action.item_id!)
+  if (action.kind === 'add') return api.itineraries.addItem(props.itineraryId, { day: action.day_id!, offer: action.offer_id!, ...times })
+  return api.itineraries.updateItem(action.item_id!, { ...(action.day_id ? { day: action.day_id } : {}), ...times })
+}
+const { run: apply, pending: applying } = useAction(async (index: number, action: AiAction) => {
+  const ok = await dialogs.confirm({ title: 'Aplicar esta sugestão?', message: action.description, confirmLabel: 'Aplicar', danger: action.kind === 'remove' })
+  if (!ok) return
+  await execute(action)
+  applied.value.add(index)
+  useNotificationsStore().notify('Roteiro atualizado.')
+  emit('applied')
+}, { notifyError: true })
 </script>
 
 <template>
@@ -35,7 +56,7 @@ async function ask() {
       <span class="flex items-center gap-1 text-purple" aria-hidden="true"><Bot class="size-8" /><Sparkles class="size-5" /></span>
       <div>
         <h2 id="assistente-ia" class="font-display text-lg font-extrabold text-purple-soft-fg">Assistente de viagem</h2>
-        <p class="text-sm text-purple-soft-fg/90">Receba sugestões com IA para personalizar este roteiro. Nada é alterado sem você.</p>
+        <p class="text-sm text-purple-soft-fg/90">Receba sugestões com IA e aplique as que quiser. Nada muda sem a sua confirmação.</p>
       </div>
     </div>
 
@@ -67,6 +88,11 @@ async function ask() {
           </div>
           <p class="mt-1.5 font-semibold">{{ s.title }}</p>
           <p v-if="s.reason" class="text-sm text-muted">{{ s.reason }}</p>
+          <div v-if="s.action" class="mt-2 flex flex-wrap items-center gap-2">
+            <p class="min-w-0 flex-1 text-sm font-semibold">{{ s.action.description }}</p>
+            <UiBadge v-if="applied.has(i)" tone="success">Aplicada</UiBadge>
+            <UiButton v-else size="sm" variant="outline" :disabled="applying" @click="apply(i, s.action!)">Aplicar</UiButton>
+          </div>
         </li>
       </ul>
       <p v-else class="text-sm text-muted">A IA não encontrou ajustes a sugerir agora.</p>

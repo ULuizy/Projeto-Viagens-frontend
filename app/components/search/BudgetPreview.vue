@@ -12,12 +12,12 @@ const travelers = computed(() => props.trip.travelers ?? 1)
 
 const rows = computed(() => {
   const list: { icon: typeof Plane, label: string, value: number }[] = []
-  const legs = [props.outbound, props.back].filter(Boolean) as Offer[]
+  const legs = [props.outbound, props.back].filter(o => o?.estimated_total != null) as Offer[]
   if (legs.length) {
     list.push({
       icon: Plane,
       label: `Transporte (${legs[0]!.kind === 'bus' ? 'ônibus' : 'avião'}, ${legs.length === 2 ? 'ida e volta' : 'um trecho'})`,
-      value: legs.reduce((sum, o) => sum + Number(o.price), 0),
+      value: legs.reduce((sum, o) => sum + Number(o.estimated_total), 0) / travelers.value,
     })
   }
   if (props.stay?.estimated_total != null) {

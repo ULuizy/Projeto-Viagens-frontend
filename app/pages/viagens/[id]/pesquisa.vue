@@ -115,12 +115,12 @@ watch([tab, sort, filters], loadCurrent, { deep: true })
 function cheapest(kind: string, direction: string) {
   return offers.transport
     .filter(o => o.kind === kind && o.direction === direction && o.price !== null)
-    .sort((a, b) => Number(a.price) - Number(b.price))[0]
+    .sort((a, b) => Number(a.estimated_total) - Number(b.estimated_total))[0]
 }
 const transportKind = computed(() => {
   const flight = cheapest('flight', 'outbound')
   const bus = cheapest('bus', 'outbound')
-  if (flight && bus) return Number(flight.price) <= Number(bus.price) ? 'flight' : 'bus'
+  if (flight && bus) return Number(flight.estimated_total) <= Number(bus.estimated_total) ? 'flight' : 'bus'
   return flight ? 'flight' : 'bus'
 })
 const summaryPicks = computed(() => [
@@ -130,6 +130,12 @@ const summaryPicks = computed(() => [
   offers.attraction[0],
   offers.restaurant[0],
 ].filter(Boolean) as Offer[])
+
+// Passagem informada ou excluída: atualiza as contagens e a aba aberta (sem pesquisar de novo).
+const { run: reloadOffers } = useAction(async () => {
+  if (jobId.value) polling.job.value = await api.search.status(jobId.value)
+  await loadCurrent()
+}, { notifyError: true })
 
 // ---- detalhes, roteiro, compartilhar ----
 const { data: itineraries, refresh: refreshItineraries } = useAsyncData(`trip-itineraries-${tripId}`, () => api.itineraries.listByTrip(tripId), { server: false })
@@ -178,7 +184,7 @@ function shareResults() {
     <SearchJobStatus v-if="job && !job.is_finished" :job="job" class="card p-4" />
     <SearchDemoNotice v-if="job?.contains_demo" />
 
-    <p v-if="tab === 'transport' && filters.kind === 'flight'" class="text-sm text-muted">Compare os voos por preço, horário e duração. Os preços consultados são por adulto; o total para o grupo é estimado e não garante a mesma tarifa ou disponibilidade para todos. Confirme no fornecedor.</p>
+    <p v-if="tab === 'transport' && filters.kind === 'flight'" class="text-sm text-muted">Compare os voos por preço, horário e duração. Os preços consideram os viajantes da pesquisa (grupos acima de 9 são estimados). Abra um voo para ver onde comprar.</p>
 
     <!-- Abas (pílulas) -->
     <div class="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0 no-scrollbar" role="tablist" aria-label="Categorias">
@@ -223,6 +229,8 @@ function shareResults() {
         {{ k.label }}
       </button>
     </div>
+
+    <SearchManualBus v-if="tab === 'transport' && job?.is_finished" :trip-id="tripId" @added="reloadOffers()" />
 
     <UiAsyncState :pending="(!job && !loadError) || loading" :error="loadError || offersError" skeleton="list" @retry="loadCurrent">
       <!-- Resumo -->
@@ -283,6 +291,7 @@ function shareResults() {
       :itineraries="itineraries?.results"
       :adding="adding"
       @close="selected = null"
+      @removed="reloadOffers()"
       @add="(i, d) => selected && addToItinerary(selected, i, d)"
     />
   </div>

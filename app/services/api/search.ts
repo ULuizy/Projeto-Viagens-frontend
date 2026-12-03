@@ -1,4 +1,4 @@
-import type { OfferCategory, OfferFilters, OfferList, PriceComparison, SearchJob } from '~/types'
+import type { FlightOptions, ManualBusOffer, Offer, OfferCategory, OfferFilters, OfferList, PriceComparison, SearchJob } from '~/types'
 import type { ApiClient } from './client'
 
 export const searchApi = (client: ApiClient) => ({
@@ -14,4 +14,9 @@ export const searchApi = (client: ApiClient) => ({
   more: (jobId: number) => client.post<SearchJob>(`/search/${jobId}/more/`, {}),
   /** Preço e link de cada site para uma hospedagem (uma consulta à fonte). */
   compare: (offerId: number) => client.post<PriceComparison>(`/offers/${offerId}/deals/`, {}),
+  /** Vendedores e link direto de um voo (uma consulta à fonte). */
+  flightOptions: (offerId: number) => client.post<FlightOptions>(`/offers/${offerId}/flight-options/`, {}),
+  /** Passagem de ônibus que o próprio usuário encontrou. */
+  addBusOffer: (tripId: number, body: ManualBusOffer) => client.post<Offer>(`/trips/${tripId}/bus-offers/`, body),
+  removeManualOffer: (offerId: number) => client.delete(`/offers/${offerId}/`),
 })
