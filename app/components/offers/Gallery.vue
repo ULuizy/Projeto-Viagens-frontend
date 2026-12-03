@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /**
  * Galeria de fotos do lugar (1 a 3 ou mais, vindas das APIs), com rolagem por toque, indicadores e o crédito de cada foto.
  * Com 0 ou 1 foto, mostra a foto única (ou a ilustração) como antes. Foto que falha ao carregar vira a ilustração.
@@ -31,13 +32,13 @@ function go(index: number) {
 
 <template>
   <OffersPhoto v-if="images.length < 2" :offer="offer" :destination="destination" favorite full class="aspect-[16/9]" />
-  <div v-else class="relative aspect-[16/9] overflow-hidden bg-surface-2" role="group" :aria-label="`Fotos de ${offer.title}`">
+  <div v-else class="relative aspect-[16/9] overflow-hidden bg-surface-2" role="group" :aria-label="t('Fotos de {a}', { a: offer.title })">
     <div ref="track" class="no-scrollbar flex size-full snap-x snap-mandatory overflow-x-auto scroll-smooth" @scroll.passive="onScroll">
       <figure v-for="(image, i) in images" :key="image.url" :class="['relative size-full shrink-0 snap-center', offer.kind === 'flight' && 'flex items-center justify-center bg-white']">
         <img
           v-if="!failed.has(i) && seen.has(i)"
           :src="image.url"
-          :alt="offer.kind === 'flight' ? `Companhia ${i + 1}: ${offer.title}` : `Foto ${i + 1} de ${images.length}: ${offer.title}`"
+          :alt="offer.kind === 'flight' ? t('Companhia {a}: {b}', { a: i + 1, b: offer.title }) : t('Foto {a} de {b}: {c}', { a: i + 1, b: images.length, c: offer.title })"
           :loading="i === 0 ? 'eager' : 'lazy'"
           decoding="async"
           :class="['size-full', offer.kind === 'flight' ? 'max-h-[70px] max-w-[70px] object-contain' : 'object-cover']"
@@ -45,19 +46,19 @@ function go(index: number) {
         >
         <MediaScene v-else-if="failed.has(i)" :variant="offerScene(offer)" />
         <figcaption v-if="offer.kind !== 'flight' && image.credit && !failed.has(i)" class="absolute right-1.5 bottom-1.5 left-1.5 max-w-[80%] truncate rounded-md bg-black/60 px-1.5 py-0.5 text-[0.62rem] font-semibold text-white">
-          <a v-if="image.credit_url" :href="image.credit_url" target="_blank" rel="noopener noreferrer nofollow" class="hover:underline">Foto: {{ image.credit }}</a>
-          <template v-else>Foto: {{ image.credit }}</template>
+          <a v-if="image.credit_url" :href="image.credit_url" target="_blank" rel="noopener noreferrer nofollow" class="hover:underline">{{ t('Foto: {a}', { a: image.credit }) }}</a>
+          <template v-else>{{ t('Foto: {a}', { a: image.credit }) }}</template>
         </figcaption>
       </figure>
     </div>
-    <div class="absolute inset-x-0 bottom-7 flex justify-center gap-1.5" role="tablist" aria-label="Escolher foto">
+    <div class="absolute inset-x-0 bottom-7 flex justify-center gap-1.5" role="tablist" :aria-label="t('Escolher foto')">
       <button
         v-for="(image, i) in images"
         :key="image.url"
         type="button"
         role="tab"
         :aria-selected="current === i"
-        :aria-label="`Foto ${i + 1}`"
+        :aria-label="t('Foto {a}', { a: i + 1 })"
         :class="['size-2 rounded-full ring-1 ring-black/30 transition', current === i ? 'w-5 bg-white' : 'bg-white/60']"
         @click="go(i)"
       />

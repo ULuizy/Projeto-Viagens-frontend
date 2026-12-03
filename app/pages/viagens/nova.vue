@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /** Planejar Viagem: o planejador do modelo (tela 1 do app), com preferências opcionais. */
 import type { PlannerDraft } from '~/composables/useTripPlanner'
 
 definePageMeta({ middleware: 'auth', topBar: 'overlay', back: '/inicio' })
-useHead({ title: 'Planejar viagem' })
+useHead({ title: t('Planejar viagem') })
 
 const route = useRoute()
 const initial = ref<Partial<PlannerDraft>>({})
@@ -24,7 +25,7 @@ onMounted(() => {
   <div>
     <MediaHeroBanner :destination="bannerDestination" scene="city" size="compact" class="md:min-h-64!">
       <div class="pb-10 md:pb-16">
-        <h1 class="font-display text-4xl leading-[1.05] font-extrabold md:text-5xl">Planeje sua viagem</h1>
+        <h1 class="font-display text-4xl leading-[1.05] font-extrabold md:text-5xl">{{ t('Planeje sua viagem') }}</h1>
         <p class="mt-2 max-w-md text-white/95 md:text-lg">{{ BRAND.tagline }}</p>
       </div>
     </MediaHeroBanner>

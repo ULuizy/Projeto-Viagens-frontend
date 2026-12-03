@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t as tr } from '~/i18n'
 /** "Seu roteiro": hero com foto, abas Roteiro/Custos, dias coloridos, total e assistente de IA. */
 import { CalendarDays, Check, Coins, EllipsisVertical, Heart, List, Map as MapIcon, Pencil, Share2, Trash2 } from '~/icons'
 import type { ItineraryItem, ItineraryItemPatch } from '~/types'
@@ -18,7 +19,7 @@ const { data, pending, error, refresh } = useAsyncData(`itinerary-${id}`, async 
   return { itinerary, trip }
 }, { server: false })
 
-useHead(() => ({ title: data.value?.itinerary.name ?? 'Roteiro' }))
+useHead(() => ({ title: data.value?.itinerary.name ?? tr('Roteiro') }))
 
 const tab = ref<'roteiro' | 'custos'>(route.query.aba === 'custos' ? 'custos' : 'roteiro')
 // Link "Ver custos detalhados": no celular abre a aba Custos; no computador rola até o resumo e o destaca por instantes.
@@ -90,11 +91,11 @@ async function mutate(action: () => Promise<unknown>, message?: string, close = 
   }
 }
 const { run: move } = useAction((direction: 'up' | 'down') => mutate(() => api.itineraries.moveItem(selected.value!.id, direction), undefined, false), { notifyError: true })
-const { run: save } = useAction((patch: ItineraryItemPatch) => mutate(() => api.itineraries.updateItem(selected.value!.id, patch), 'Item atualizado.'), { notifyError: true })
+const { run: save } = useAction((patch: ItineraryItemPatch) => mutate(() => api.itineraries.updateItem(selected.value!.id, patch), tr('Item atualizado.')), { notifyError: true })
 const { run: remove } = useAction(async () => {
   const item = selected.value!
-  const ok = await dialogs.confirm({ title: 'Remover este item?', message: `“${item.offer.title}” sai do roteiro e do orçamento.`, confirmLabel: 'Remover', danger: true })
-  if (ok) await mutate(() => api.itineraries.removeItem(item.id), 'Item removido.')
+  const ok = await dialogs.confirm({ title: tr('Remover este item?'), message: tr('“{a}” sai do roteiro e do orçamento.', { a: item.offer.title }), confirmLabel: tr('Remover'), danger: true })
+  if (ok) await mutate(() => api.itineraries.removeItem(item.id), tr('Item removido.'))
 }, { notifyError: true })
 
 const { run: reloadItinerary } = useAction(() => mutate(async () => {}, undefined, false), { notifyError: true })
@@ -113,16 +114,16 @@ const { run: rename, pending: savingName } = useAction(async () => {
   clearNuxtData(`trip-dashboard-${data.value!.itinerary.trip}`)
   await refresh()
   renaming.value = false
-  notifications.notify('Roteiro salvo.')
+  notifications.notify(tr('Roteiro salvo.'))
 }, { notifyError: true })
 const { run: removeItinerary } = useAction(async () => {
   menuOpen.value = false
-  const ok = await dialogs.confirm({ title: 'Excluir este roteiro?', message: 'Não é possível desfazer.', confirmLabel: 'Excluir roteiro', danger: true })
+  const ok = await dialogs.confirm({ title: tr('Excluir este roteiro?'), message: tr('Não é possível desfazer.'), confirmLabel: tr('Excluir roteiro'), danger: true })
   if (!ok) return
   const tripId = data.value!.itinerary.trip
   await api.itineraries.remove(id)
   clearNuxtData(`trip-dashboard-${tripId}`)
-  notifications.notify('Roteiro excluído.', 'info')
+  notifications.notify(tr('Roteiro excluído.'), 'info')
   await navigateTo(`/viagens/${tripId}`)
 }, { notifyError: true })
 
@@ -133,21 +134,21 @@ const { run: shareItinerary } = useAction(async () => {
   let url = itinerary.share_url
   if (!url) {
     const ok = await dialogs.confirm({
-      title: 'Criar link público?',
-      message: 'Quem tiver o link vê o destino, as datas, os itens e o custo estimado. Seu nome, origem, orçamento e observações não aparecem.',
-      confirmLabel: 'Criar link',
+      title: tr('Criar link público?'),
+      message: tr('Quem tiver o link vê o destino, as datas, os itens e o custo estimado. Seu nome, origem, orçamento e observações não aparecem.'),
+      confirmLabel: tr('Criar link'),
     })
     if (!ok) return
     url = (await api.itineraries.share(id)).share_url
     await refresh()
   }
-  await share(`${itinerary.name} — ${trip.destination}`, `Meu roteiro para ${trip.destination}, planejado com ${BRAND.name}.`, url)
+  await share(`${itinerary.name} — ${trip.destination}`, tr('Meu roteiro para {a}, planejado com {b}.', { a: trip.destination, b: BRAND.name }), url)
 }, { notifyError: true })
 const { run: unshare } = useAction(async () => {
   menuOpen.value = false
   await api.itineraries.unshare(id)
   await refresh()
-  notifications.notify('Link público desativado.', 'info')
+  notifications.notify(tr('Link público desativado.'), 'info')
 }, { notifyError: true })
 </script>
 
@@ -155,28 +156,28 @@ const { run: unshare } = useAction(async () => {
   <UiAsyncState :pending="pending && !data" :error="error" skeleton="detail" @retry="refresh">
     <div v-if="data" class="space-y-4">
       <Teleport to="#topbar-actions" defer>
-        <NuxtLink to="/favoritos" class="tap flex size-11 items-center justify-center rounded-xl" aria-label="Favoritos"><Heart class="size-6" aria-hidden="true" /></NuxtLink>
-        <button class="tap flex size-11 items-center justify-center rounded-xl" aria-label="Mais opções" @click="menuOpen = true"><EllipsisVertical class="size-6" aria-hidden="true" /></button>
+        <NuxtLink to="/favoritos" class="tap flex size-11 items-center justify-center rounded-xl" :aria-label="tr('Favoritos')"><Heart class="size-6" aria-hidden="true" /></NuxtLink>
+        <button class="tap flex size-11 items-center justify-center rounded-xl" :aria-label="tr('Mais opções')" @click="menuOpen = true"><EllipsisVertical class="size-6" aria-hidden="true" /></button>
       </Teleport>
 
       <!-- Hero -->
       <MediaHeroBanner :destination="data.trip.destination" scene="lighthouse" size="compact" class="md:min-h-56!">
         <div class="flex flex-wrap items-end justify-between gap-3 pt-6 pb-8 md:pt-0 md:pb-0">
           <div>
-            <h1 class="font-display text-[2.1rem] leading-tight font-extrabold md:text-4xl">Seu roteiro</h1>
-            <p class="font-semibold text-white/95">{{ data.trip.destination }} • {{ pluralize(data.itinerary.days.length, 'dia') }} / {{ pluralize(data.trip.nights, 'noite') }}</p>
+            <h1 class="font-display text-[2.1rem] leading-tight font-extrabold md:text-4xl">{{ tr('Seu roteiro') }}</h1>
+            <p class="font-semibold text-white/95">{{ data.trip.destination }} • {{ pluralize(data.itinerary.days.length, tr('dia')) }} / {{ pluralize(data.trip.nights, tr('noite')) }}</p>
             <p class="text-sm text-white/80">{{ data.itinerary.name }}</p>
           </div>
           <div class="hidden gap-2 md:flex">
-            <UiButton variant="light" size="sm" :icon="Share2" @click="shareItinerary()">Compartilhar</UiButton>
-            <UiButton variant="light" size="sm" :icon="Pencil" @click="startRename">Renomear</UiButton>
-            <UiButton variant="light" size="sm" :icon="Trash2" @click="removeItinerary()">Excluir</UiButton>
+            <UiButton variant="light" size="sm" :icon="Share2" @click="shareItinerary()">{{ tr('Compartilhar') }}</UiButton>
+            <UiButton variant="light" size="sm" :icon="Pencil" @click="startRename">{{ tr('Renomear') }}</UiButton>
+            <UiButton variant="light" size="sm" :icon="Trash2" @click="removeItinerary()">{{ tr('Excluir') }}</UiButton>
           </div>
         </div>
       </MediaHeroBanner>
 
       <!-- Abas (celular e tablet). No computador roteiro e custos aparecem lado a lado, então não há o que alternar. -->
-      <div class="relative z-10 -mt-8 grid grid-cols-2 gap-2 rounded-2xl bg-surface p-1.5 shadow-card md:mx-auto md:mt-0 md:max-w-md lg:hidden" role="tablist" aria-label="Roteiro ou custos">
+      <div class="relative z-10 -mt-8 grid grid-cols-2 gap-2 rounded-2xl bg-surface p-1.5 shadow-card md:mx-auto md:mt-0 md:max-w-md lg:hidden" role="tablist" :aria-label="tr('Roteiro ou custos')">
         <button
           v-for="t in ([['roteiro', 'Roteiro', CalendarDays], ['custos', 'Custos', Coins]] as const)"
           :key="t[0]"
@@ -191,7 +192,7 @@ const { run: unshare } = useAction(async () => {
 
       <!-- Mapa / Lista (celular e tablet; no computador os dois aparecem lado a lado) -->
       <div v-show="tab === 'roteiro'" class="flex justify-center lg:hidden">
-        <div class="grid w-full max-w-xs grid-cols-2 gap-1 rounded-full bg-surface-2 p-1" role="tablist" aria-label="Visualização do roteiro">
+        <div class="grid w-full max-w-xs grid-cols-2 gap-1 rounded-full bg-surface-2 p-1" role="tablist" :aria-label="tr('Visualização do roteiro')">
           <button
             v-for="v in ([['mapa', 'Mapa', MapIcon], ['lista', 'Lista', List]] as const)"
             :key="v[0]"
@@ -240,9 +241,9 @@ const { run: unshare } = useAction(async () => {
       <div class="space-y-3 lg:max-w-[calc(100%-24.25rem)]">
         <div class="rounded-(--radius-card) border border-brand/15 bg-brand-soft p-4">
           <Coins class="size-7 text-brand" aria-hidden="true" />
-          <p class="mt-1 font-display font-extrabold text-brand-soft-fg">Custo estimado total</p>
+          <p class="mt-1 font-display font-extrabold text-brand-soft-fg">{{ tr('Custo estimado total') }}</p>
           <p class="font-display text-3xl leading-tight font-extrabold text-navy-2 dark:text-brand">{{ formatMoneyShort(data.itinerary.summary.total, data.itinerary.summary.currency) }}</p>
-          <p class="text-xs text-muted">Por pessoa: {{ formatMoneyShort(data.itinerary.summary.per_person) }} • {{ pluralize(data.itinerary.days.length, 'dia') }} / {{ pluralize(data.trip.nights, 'noite') }}</p>
+          <p class="text-xs text-muted">{{ tr('Por pessoa: {a} • {b} / {c}', { a: formatMoneyShort(data.itinerary.summary.per_person), b: pluralize(data.itinerary.days.length, tr('dia')), c: pluralize(data.trip.nights, tr('noite')) }) }}</p>
         </div>
         <ItinerariesAiAssistant :itinerary-id="id" @applied="reloadItinerary()" />
       </div>
@@ -259,20 +260,20 @@ const { run: unshare } = useAction(async () => {
         @save="save"
       />
 
-      <UiSheet v-model="menuOpen" title="Roteiro">
+      <UiSheet v-model="menuOpen" :title="tr('Roteiro')">
         <div class="grid gap-2">
-          <UiButton variant="secondary" :icon="Share2" block @click="menuOpen = false; shareItinerary()">Compartilhar roteiro</UiButton>
-          <UiButton v-if="data.itinerary.share_url" variant="secondary" block @click="unshare()">Desativar link público</UiButton>
-          <UiButton variant="secondary" :icon="Pencil" block @click="startRename">Renomear</UiButton>
-          <UiButton variant="danger" :icon="Trash2" block @click="removeItinerary()">Excluir roteiro</UiButton>
+          <UiButton variant="secondary" :icon="Share2" block @click="menuOpen = false; shareItinerary()">{{ tr('Compartilhar roteiro') }}</UiButton>
+          <UiButton v-if="data.itinerary.share_url" variant="secondary" block @click="unshare()">{{ tr('Desativar link público') }}</UiButton>
+          <UiButton variant="secondary" :icon="Pencil" block @click="startRename">{{ tr('Renomear') }}</UiButton>
+          <UiButton variant="danger" :icon="Trash2" block @click="removeItinerary()">{{ tr('Excluir roteiro') }}</UiButton>
         </div>
       </UiSheet>
 
-      <UiSheet v-model="renaming" title="Renomear roteiro">
+      <UiSheet v-model="renaming" :title="tr('Renomear roteiro')">
         <form class="space-y-4" @submit.prevent="rename()">
-          <label for="itinerary-name" class="field-label">Nome</label>
+          <label for="itinerary-name" class="field-label">{{ tr('Nome') }}</label>
           <input id="itinerary-name" v-model.trim="name" maxlength="120" required class="field-control">
-          <UiButton type="submit" block :loading="savingName" :icon="Check">Salvar</UiButton>
+          <UiButton type="submit" block :loading="savingName" :icon="Check">{{ tr('Salvar') }}</UiButton>
         </form>
       </UiSheet>
     </div>

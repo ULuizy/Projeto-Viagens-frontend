@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { toApiError } from '~/services/api/client'
 import type { OfferCategory } from '~/types'
 
@@ -21,7 +22,7 @@ export async function completeSearch(api: ReturnType<typeof useApi>, tripId: num
   }
   catch (error) {
     const { status } = toApiError(error)
-    if (status !== 404 && status !== 409) useNotificationsStore().notify('Não foi possível buscar restaurantes e passeios agora.', 'warning')
+    if (status !== 404 && status !== 409) useNotificationsStore().notify(t('Não foi possível buscar restaurantes e passeios agora.'), 'warning')
   }
 }
 
@@ -37,7 +38,7 @@ export function useTripActions(tripId: MaybeRefOrGetter<number>) {
   const generate = useAction(async () => {
     await completeSearch(api, toValue(tripId))
     const itinerary = await api.itineraries.create(toValue(tripId), { generate: true })
-    useNotificationsStore().notify('Roteiro pronto! Revise os horários e o orçamento. ✨')
+    useNotificationsStore().notify(t('Roteiro pronto! Revise os horários e o orçamento. ✨'))
     await navigateTo(`/roteiros/${itinerary.id}`)
   }, { notifyError: true })
 

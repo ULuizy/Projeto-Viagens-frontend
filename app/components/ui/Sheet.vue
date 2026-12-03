@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /**
  * Painel modal: desliza de baixo no celular (bottom sheet) e aparece centralizado no computador.
  * Usa <dialog> nativo: foco preso no painel, Esc para fechar e fundo inerte para leitores de tela.
@@ -39,7 +40,7 @@ function onBackdrop(event: MouseEvent) {
           <h2 class="text-lg font-bold">{{ title }}</h2>
           <p v-if="description" class="mt-0.5 text-sm text-muted">{{ description }}</p>
         </div>
-        <UiIconButton :icon="X" label="Fechar" @click="open = false" />
+        <UiIconButton :icon="X" :label="t('Fechar')" @click="open = false" />
       </header>
       <slot v-if="open" />
     </div>

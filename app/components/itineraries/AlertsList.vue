@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 import { BellRing, ChevronDown } from '~/icons'
 import type { ItineraryAlert } from '~/types'
 
@@ -15,7 +16,7 @@ const important = computed(() => props.alerts.filter(a => a.level !== 'info').le
         <span class="flex size-8 items-center justify-center rounded-lg bg-warning-soft text-warning">
           <BellRing class="size-4" aria-hidden="true" />
         </span>
-        <span class="flex-1 font-bold">Alertas <span class="font-semibold text-muted">({{ alerts.length }})</span></span>
+        <span class="flex-1 font-bold">{{ t('Alertas') }} <span class="font-semibold text-muted">({{ alerts.length }})</span></span>
         <ChevronDown class="size-5 text-muted transition-transform group-open:rotate-180" aria-hidden="true" />
       </summary>
       <ul class="space-y-2 px-5 pb-5">

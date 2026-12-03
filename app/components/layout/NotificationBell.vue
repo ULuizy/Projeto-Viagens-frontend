@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /** Sino com bolinha verde quando há novidades; abre a lista e marca como lidas. */
 import { Bell, BellOff, CircleAlert, CircleCheck } from '~/icons'
 
@@ -19,14 +20,14 @@ watch(open, (value) => {
   <div class="inline-flex">
   <button
     :class="['tap relative flex size-11 items-center justify-center rounded-xl', onDark ? 'text-white hover:bg-white/10' : 'text-fg hover:bg-surface-2']"
-    :aria-label="inbox.unread ? `Notificações (${inbox.unread} novas)` : 'Notificações'"
+    :aria-label="inbox.unread ? t('Notificações ({a} novas)', { a: inbox.unread }) : t('Notificações')"
     @click="show"
   >
     <Bell class="size-6" aria-hidden="true" />
     <span v-if="inbox.unread" class="absolute top-2 right-2 size-3 rounded-full bg-go-bright ring-2 ring-navy" aria-hidden="true" />
   </button>
 
-  <UiSheet v-model="open" title="Notificações">
+  <UiSheet v-model="open" :title="t('Notificações')">
     <ul v-if="inbox.items.length" class="-mx-1 space-y-1">
       <li v-for="item in inbox.items" :key="item.id">
         <NuxtLink
@@ -49,7 +50,7 @@ watch(open, (value) => {
     </ul>
     <div v-else class="flex flex-col items-center gap-2 py-8 text-center text-muted">
       <BellOff class="size-8" aria-hidden="true" />
-      <p>Nenhuma notificação por enquanto. Avisamos aqui quando suas pesquisas terminarem.</p>
+      <p>{{ t('Nenhuma notificação por enquanto. Avisamos aqui quando suas pesquisas terminarem.') }}</p>
     </div>
   </UiSheet>
   </div>

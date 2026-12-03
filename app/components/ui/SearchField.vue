@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /** Campo de busca com ícone e botão de limpar. */
 import { Search, X } from '~/icons'
 
-withDefaults(defineProps<{ label: string, placeholder?: string, id?: string }>(), { placeholder: 'Buscar' })
+withDefaults(defineProps<{ label: string, placeholder?: string, id?: string }>(), { placeholder: t('Buscar') })
 const model = defineModel<string>({ required: true })
 </script>
 
@@ -22,7 +23,7 @@ const model = defineModel<string>({ required: true })
       v-if="model"
       type="button"
       class="tap absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-surface-2"
-      aria-label="Limpar busca"
+      :aria-label="t('Limpar busca')"
       @click="model = ''"
     >
       <X class="size-4" aria-hidden="true" />

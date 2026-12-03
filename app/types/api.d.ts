@@ -244,6 +244,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/billing/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Minha assinatura, pagamentos e preços */
+        get: operations["billing_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/checkout/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Abrir a página de pagamento do Stripe */
+        post: operations["billing_checkout_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/confirm/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirmar o retorno do pagamento */
+        post: operations["billing_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/portal/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Abrir o portal do cliente (cartão, recibos, cancelamento) */
+        post: operations["billing_portal_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/favorites/": {
         parameters: {
             query?: never;
@@ -505,7 +573,7 @@ export interface paths {
         };
         /**
          * Limites de cada plano
-         * @description Público: limites de cada plano. Não há cobrança no app; o plano é definido no admin.
+         * @description Público: limites e preços de cada plano.
          */
         get: operations["plans_retrieve"];
         put?: never;
@@ -821,6 +889,27 @@ export interface components {
              */
             file: string;
         };
+        BillingInfo: {
+            /** @description Há pagamento configurado. */
+            enabled: boolean;
+            /** @description Área restrita (sandbox): nenhum valor real é cobrado. */
+            test_mode: boolean;
+            currencies: string[];
+            prices: components["schemas"]["Price"][];
+        };
+        BillingOverview: {
+            /** @description Há pagamento configurado. */
+            enabled: boolean;
+            /** @description Área restrita (sandbox): nenhum valor real é cobrado. */
+            test_mode: boolean;
+            currencies: string[];
+            prices: components["schemas"]["Price"][];
+            can_buy_pass: boolean;
+            /** @description Tem cadastro no Stripe: pode abrir o portal. */
+            can_manage: boolean;
+            subscription: components["schemas"]["Subscription"] | null;
+            payments: components["schemas"]["Payment"][];
+        };
         /** @enum {unknown} */
         BlankEnum: "";
         /** @description Botão de reserva de um parceiro de afiliados. Só a compra no parceiro; o TripRoteiro não vende. */
@@ -849,6 +938,13 @@ export interface components {
          * @enum {string}
          */
         BudgetTypeEnum: "total" | "per_person";
+        CheckoutRequest: {
+            /** @default pt-BR */
+            language: components["schemas"]["LanguageEnum"];
+            plan: components["schemas"]["PaidPlanEnum"];
+            /** @default brl */
+            currency: components["schemas"]["CurrencyEnum"];
+        };
         ComparedDeal: {
             /** @description Site de reservas. */
             source: string;
@@ -857,6 +953,9 @@ export interface components {
             free_cancellation: boolean;
             /** @description Link do Google para o site (sem comissão); vazio se não veio. */
             url: string;
+        };
+        ConfirmRequest: {
+            session_id: string;
         };
         CostSummary: {
             currency: string;
@@ -878,6 +977,13 @@ export interface components {
             estimate_items: number;
             demo_items: number;
         };
+        /**
+         * @description * `brl` - brl
+         *     * `usd` - usd
+         *     * `eur` - eur
+         * @enum {string}
+         */
+        CurrencyEnum: "brl" | "usd" | "eur";
         /**
          * @description * `real` - Preço real do fornecedor
          *     * `estimate` - Estimativa
@@ -1098,6 +1204,13 @@ export interface components {
             notes?: string;
         };
         /**
+         * @description * `pt-BR` - pt-BR
+         *     * `en` - en
+         *     * `es` - es
+         * @enum {string}
+         */
+        LanguageEnum: "pt-BR" | "en" | "es";
+        /**
          * @description * `info` - info
          *     * `warning` - warning
          *     * `danger` - danger
@@ -1156,9 +1269,10 @@ export interface components {
          *     * `search_failed` - Pesquisa falhou
          *     * `booking_confirmed` - Passagem confirmada
          *     * `booking_attention` - Passagem requer atenção
+         *     * `billing` - Pagamento
          * @enum {string}
          */
-        NotificationKindEnum: "search_completed" | "search_partial" | "search_failed" | "booking_confirmed" | "booking_attention";
+        NotificationKindEnum: "search_completed" | "search_partial" | "search_failed" | "booking_confirmed" | "booking_attention" | "billing";
         NotificationList: {
             unread_count: number;
             results: components["schemas"]["Notification"][];
@@ -1402,6 +1516,12 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Trip"][];
         };
+        /**
+         * @description * `pass` - Passe Viagem
+         *     * `agency` - Agência
+         * @enum {string}
+         */
+        PaidPlanEnum: "pass" | "agency";
         PasswordConfirmRequest: {
             password: string;
         };
@@ -1457,6 +1577,38 @@ export interface components {
             accommodation_type?: components["schemas"]["AccommodationTypeEnum"];
             interests?: components["schemas"]["InterestsEnum"][];
         };
+        Payment: {
+            readonly id: number;
+            /** Plano */
+            plan: string;
+            status?: components["schemas"]["PaymentStatusEnum"];
+            /** Moeda */
+            currency: string;
+            /** Format: decimal */
+            readonly amount: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /**
+             * Pago em
+             * Format: date-time
+             */
+            paid_at?: string | null;
+            /**
+             * Acesso até
+             * Format: date-time
+             */
+            access_ends_at?: string | null;
+        };
+        /**
+         * @description * `pending` - Aguardando pagamento
+         *     * `paid` - Pago
+         *     * `failed` - Falhou
+         *     * `expired` - Expirado
+         *     * `refunded` - Reembolsado
+         *     * `disputed` - Contestado
+         * @enum {string}
+         */
+        PaymentStatusEnum: "pending" | "paid" | "failed" | "expired" | "refunded" | "disputed";
         PendingCategoriesRequest: {
             categories: components["schemas"]["OfferCategoryEnum"][];
         };
@@ -1479,6 +1631,17 @@ export interface components {
             agency: components["schemas"]["PlanLimits"];
             pass_days: number;
             email_verification_required: boolean;
+            billing: components["schemas"]["BillingInfo"];
+        };
+        PortalRequest: {
+            /** @default pt-BR */
+            language: components["schemas"]["LanguageEnum"];
+        };
+        Price: {
+            plan: components["schemas"]["PaidPlanEnum"];
+            currency: string;
+            /** Format: decimal */
+            amount: string;
         };
         PriceComparison: {
             /** Format: date-time */
@@ -1510,6 +1673,10 @@ export interface components {
          * @enum {string}
          */
         ProviderResultStatusEnum: "ok" | "error" | "skipped";
+        Redirect: {
+            /** Format: uri */
+            url: string;
+        };
         RefreshRequestRequest: {
             /** @description Somente no app nativo; no navegador usa o cookie. */
             refresh?: string;
@@ -1614,6 +1781,21 @@ export interface components {
             unknown_items: number;
             demo_items: number;
             days: components["schemas"]["SharedDay"][];
+        };
+        Subscription: {
+            /** Plano */
+            plan: string;
+            /** Situação no Stripe */
+            status: string;
+            /** Moeda */
+            currency?: string;
+            /**
+             * Fim do período
+             * Format: date-time
+             */
+            current_period_end?: string | null;
+            /** Cancela no fim do período */
+            cancel_at_period_end?: boolean;
         };
         /**
          * @description * `any` - Sem preferência
@@ -2217,6 +2399,128 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuthResponse"];
+                };
+            };
+        };
+    };
+    billing_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingOverview"];
+                };
+            };
+        };
+    };
+    billing_checkout_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CheckoutRequest"];
+                "multipart/form-data": components["schemas"]["CheckoutRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Redirect"];
+                };
+            };
+            /** @description No response body */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No response body */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No response body */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No response body */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    billing_confirm_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ConfirmRequest"];
+                "multipart/form-data": components["schemas"]["ConfirmRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+        };
+    };
+    billing_portal_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PortalRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PortalRequest"];
+                "multipart/form-data": components["schemas"]["PortalRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Redirect"];
                 };
             };
         };

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t as tr } from '~/i18n'
 /** "Passeios imperdíveis": lista com miniatura, nome, tipo e seta (como no modelo). */
 import { Camera, ChevronRight } from '~/icons'
 import type { Offer } from '~/types'
@@ -8,7 +9,7 @@ defineEmits<{ open: [Offer] }>()
 
 function subtitle(offer: Offer) {
   const tags = (offer.tags as string[] | undefined ?? []).map(t => INTEREST_LABELS[t as keyof typeof INTEREST_LABELS]).filter(Boolean)
-  const price = offer.price !== null && Number(offer.price) === 0 ? 'Gratuito' : null
+  const price = offer.price !== null && Number(offer.price) === 0 ? tr('Gratuito') : null
   return [tags.slice(0, 2).join(' e '), price].filter(Boolean).join(' · ')
 }
 </script>
@@ -17,10 +18,10 @@ function subtitle(offer: Offer) {
   <DashboardSection
     :icon="Camera"
     icon-class="text-brand"
-    title="Passeios imperdíveis"
-    subtitle="Experiências que não podem ficar de fora do seu roteiro."
+    :title="tr('Passeios imperdíveis')"
+    :subtitle="tr('Experiências que não podem ficar de fora do seu roteiro.')"
     :link-to="resultsLink"
-    link-label="Ver mais"
+    :link-label="tr('Ver mais')"
   >
     <ul v-if="offers.length" class="-mx-1 divide-y divide-line/70">
       <li v-for="offer in offers.slice(0, 3)" :key="offer.id">
@@ -34,6 +35,6 @@ function subtitle(offer: Offer) {
         </button>
       </li>
     </ul>
-    <p v-else class="text-sm text-muted">{{ pending ? 'Toque em “Ver mais” para buscar os passeios, sem gastar outra pesquisa.' : 'Nenhum passeio pesquisado ainda.' }}</p>
+    <p v-else class="text-sm text-muted">{{ pending ? tr('Toque em “Ver mais” para buscar os passeios, sem gastar outra pesquisa.') : tr('Nenhum passeio pesquisado ainda.') }}</p>
   </DashboardSection>
 </template>

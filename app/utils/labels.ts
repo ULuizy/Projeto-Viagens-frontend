@@ -1,4 +1,5 @@
 /** Rótulos em pt-BR para os valores do contrato da API. */
+import { t } from '../i18n'
 import type {
   AccommodationType,
   BudgetType,
@@ -15,89 +16,89 @@ import type {
 } from '~/types'
 
 export const CATEGORY_LABELS: Record<OfferCategory, string> = {
-  transport: 'Transporte',
-  accommodation: 'Hospedagem',
-  restaurant: 'Restaurantes',
-  attraction: 'Passeios',
+  get transport() { return t('Transporte') },
+  get accommodation() { return t('Hospedagem') },
+  get restaurant() { return t('Restaurantes') },
+  get attraction() { return t('Passeios') },
 }
 
 export const KIND_LABELS: Record<OfferKind, string> = {
-  flight: 'Avião',
-  bus: 'Ônibus',
-  hotel: 'Hotel',
-  pousada: 'Pousada',
-  hostel: 'Hostel',
-  apartment: 'Apartamento / casa',
-  restaurant: 'Restaurante',
-  attraction: 'Atração',
+  get flight() { return t('Avião') },
+  get bus() { return t('Ônibus') },
+  get hotel() { return t('Hotel') },
+  get pousada() { return t('Pousada') },
+  get hostel() { return t('Hostel') },
+  get apartment() { return t('Apartamento / casa') },
+  get restaurant() { return t('Restaurante') },
+  get attraction() { return t('Atração') },
 }
 
-export const DIRECTION_LABELS: Record<Direction, string> = { outbound: 'Ida', return: 'Volta' }
+export const DIRECTION_LABELS: Record<Direction, string> = { get outbound() { return t('Ida') }, get return() { return t('Volta') } }
 
 export const DATA_KIND_LABELS: Record<DataKind, string> = {
-  real: 'Preço consultado',
-  estimate: 'Estimativa',
-  demo: 'Demonstração',
+  get real() { return t('Preço consultado') },
+  get estimate() { return t('Estimativa') },
+  get demo() { return t('Demonstração') },
 }
 
 export const PRICE_UNIT_LABELS: Record<PriceUnit, string> = {
-  per_person: 'por pessoa',
-  per_night: 'por diária',
+  get per_person() { return t('por pessoa') },
+  get per_night() { return t('por diária') },
   per_stay: 'pela estadia',
-  per_group: 'para o grupo',
+  get per_group() { return t('para o grupo') },
 }
 
 export const HIGHLIGHT_LABELS: Record<Highlight, string> = {
-  cheapest: 'Mais econômica',
-  best_value: 'Melhor custo-benefício',
-  fastest: 'Mais rápida',
+  get cheapest() { return t('Mais econômica') },
+  get best_value() { return t('Melhor custo-benefício') },
+  get fastest() { return t('Mais rápida') },
 }
 
 export const SORT_LABELS: Record<OfferSort, string> = {
-  best_value: 'Melhor custo-benefício',
-  price: 'Menor custo',
-  '-rating': 'Melhor avaliação',
-  duration: 'Menor duração',
-  stops: 'Menos escalas',
-  departure: 'Horário de partida',
+  get best_value() { return t('Melhor custo-benefício') },
+  get price() { return t('Menor custo') },
+  get '-rating'() { return t('Melhor avaliação') },
+  get duration() { return t('Menor duração') },
+  get stops() { return t('Menos escalas') },
+  get departure() { return t('Horário de partida') },
 }
 
 export const SEARCH_STATUS_LABELS: Record<SearchStatus, string> = {
-  pending: 'Na fila',
-  running: 'Pesquisando',
-  completed: 'Concluída',
-  partial: 'Concluída com falhas',
-  failed: 'Falhou',
+  get pending() { return t('Na fila') },
+  get running() { return t('Pesquisando') },
+  get completed() { return t('Concluída') },
+  get partial() { return t('Concluída com falhas') },
+  get failed() { return t('Falhou') },
 }
 
 export const BUDGET_TYPE_LABELS: Record<BudgetType, string> = {
-  total: 'Total para o grupo',
-  per_person: 'Por pessoa',
+  get total() { return t('Total para o grupo') },
+  get per_person() { return t('Por pessoa') },
 }
 
 export const TRANSPORT_LABELS: Record<TransportPreference, string> = {
-  any: 'Sem preferência',
-  plane: 'Avião',
-  bus: 'Ônibus',
+  get any() { return t('Sem preferência') },
+  get plane() { return t('Avião') },
+  get bus() { return t('Ônibus') },
 }
 
 export const ACCOMMODATION_LABELS: Record<AccommodationType, string> = {
-  any: 'Sem preferência',
-  hotel: 'Hotel',
-  pousada: 'Pousada',
-  hostel: 'Hostel',
-  apartment: 'Apartamento / casa',
+  get any() { return t('Sem preferência') },
+  get hotel() { return t('Hotel') },
+  get pousada() { return t('Pousada') },
+  get hostel() { return t('Hostel') },
+  get apartment() { return t('Apartamento / casa') },
 }
 
 export const INTEREST_LABELS: Record<Interest, string> = {
-  culture: 'Cultura e museus',
-  nature: 'Natureza e parques',
-  beach: 'Praia',
-  gastronomy: 'Gastronomia',
-  nightlife: 'Vida noturna',
-  shopping: 'Compras',
-  adventure: 'Aventura',
-  history: 'História',
+  get culture() { return t('Cultura e museus') },
+  get nature() { return t('Natureza e parques') },
+  get beach() { return t('Praia') },
+  get gastronomy() { return t('Gastronomia') },
+  get nightlife() { return t('Vida noturna') },
+  get shopping() { return t('Compras') },
+  get adventure() { return t('Aventura') },
+  get history() { return t('História') },
 }
 
 /** Converte um mapa de rótulos em opções para <select>. */

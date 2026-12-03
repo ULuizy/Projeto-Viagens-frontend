@@ -25,12 +25,13 @@ useSeoMeta({
       <li><strong>Viagens:</strong> origem, destino, datas, número de viajantes, orçamento, preferências e roteiros que você cria.</li>
       <li><strong>Dados técnicos:</strong> registros de acesso necessários à segurança e ao funcionamento do serviço.</li>
     </ul>
-    <p>Não coletamos localização nem contatos do seu aparelho, não guardamos dados de cartão e não coletamos dados sensíveis, e não usamos rastreamento publicitário.</p>
+    <p>Não coletamos localização nem contatos do seu aparelho, não recebemos nem guardamos dados de cartão e não coletamos dados sensíveis, e não usamos rastreamento publicitário.</p>
 
     <h2>Para que usamos</h2>
     <ul>
       <li>Criar e manter sua conta e autenticar seu acesso;</li>
       <li>Enviar e-mails de confirmação e de recuperação de senha;</li>
+      <li>Processar pagamentos de planos e cumprir obrigações fiscais;</li>
       <li>Pesquisar opções de viagem e montar seus roteiros e orçamentos;</li>
       <li>Garantir a segurança, prevenir fraudes e cumprir obrigações legais.</li>
     </ul>
@@ -47,6 +48,12 @@ useSeoMeta({
       Se você criar um link para compartilhar um roteiro, qualquer pessoa com o link verá destino, datas, número de
       viajantes, itens e custo estimado — sem seu nome, e-mail, origem, orçamento ou observações. Você pode desativar o
       link a qualquer momento.
+    </p>
+
+    <p>
+      Pagamentos são processados pelo Stripe, que recebe seu e-mail e os dados de pagamento informados na página dele. Nós
+      guardamos apenas identificadores, valor, moeda, situação e datas. Esses registros podem ser mantidos após a exclusão da
+      conta, sem vínculo com ela, para cumprir obrigações legais e fiscais.
     </p>
 
     <h2>Armazenamento e segurança</h2>

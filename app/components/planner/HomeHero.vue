@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /**
  * Hero da tela inicial com o planejador.
  * Computador: título "Planeje sua próxima viagem com o TripRoteiro", barra de busca e selo do destino.
@@ -10,10 +11,10 @@ import type { PlannerDraft } from '~/composables/useTripPlanner'
 defineProps<{ initial?: Partial<PlannerDraft> }>()
 
 const slides = [
-  { name: 'Rio de Janeiro', landmark: 'Pão de Açúcar' },
-  { name: 'Foz do Iguaçu', landmark: 'Cataratas do Iguaçu' },
-  { name: 'Fernando de Noronha', landmark: 'Morro Dois Irmãos' },
-  { name: 'Salvador', landmark: 'Pelourinho' },
+  { name: 'Rio de Janeiro', landmark: t('Pão de Açúcar') },
+  { name: 'Foz do Iguaçu', landmark: t('Cataratas do Iguaçu') },
+  { name: 'Fernando de Noronha', landmark: t('Morro Dois Irmãos') },
+  { name: 'Salvador', landmark: t('Pelourinho') },
 ]
 const activeSlide = ref(0)
 let carouselTimer: number | undefined
@@ -40,17 +41,17 @@ onBeforeUnmount(() => {
       <div class="max-w-2xl pb-[6.5rem] lg:pb-44">
         <!-- celular -->
         <h1 class="font-display text-[clamp(1.75rem,9vw,2.15rem)] leading-[1.1] font-extrabold drop-shadow-sm lg:hidden">
-          Planeje sua<br>próxima viagem
+          {{ t('Planeje sua') }}<br>{{ t('próxima viagem') }}
         </h1>
-        <p class="mt-3 max-w-xs text-lg leading-snug text-white/95 lg:hidden">Roteiros sob medida, experiências inesquecíveis.</p>
+        <p class="mt-3 max-w-xs text-lg leading-snug text-white/95 lg:hidden">{{ t('Roteiros sob medida, experiências inesquecíveis.') }}</p>
 
         <!-- computador -->
         <h1 class="hidden font-display text-5xl leading-[1.08] font-extrabold drop-shadow-sm lg:block">
-          Planeje sua próxima viagem<br>com o <span class="text-go-bright">{{ BRAND.name }}</span>
+          {{ t('Planeje sua próxima viagem') }}<br>{{ t('com o') }} <span class="text-go-bright">{{ BRAND.name }}</span>
         </h1>
         <p class="mt-3 hidden max-w-xl text-lg text-white/95 lg:block">
-          Compare <strong class="font-semibold text-sky-200">transportes</strong>, <strong class="font-semibold text-go-bright">hospedagens</strong>,
-          <strong class="font-semibold text-go-bright">custos</strong>, restaurantes, passeios e monte um roteiro personalizado, do seu jeito.
+          {{ t('Compare') }} <strong class="font-semibold text-sky-200">{{ t('transportes') }}</strong>, <strong class="font-semibold text-go-bright">{{ t('hospedagens') }}</strong>,
+          <strong class="font-semibold text-go-bright">{{ t('custos') }}</strong>{{ t(', restaurantes, passeios e monte um roteiro personalizado, do seu jeito.') }}
         </p>
       </div>
 
@@ -60,7 +61,7 @@ onBeforeUnmount(() => {
             <MapPin class="size-4 shrink-0" aria-hidden="true" />
             <span class="truncate">{{ current.name }} <span class="hidden text-white/70 sm:inline">· {{ current.landmark }}</span></span>
           </p>
-          <div class="flex shrink-0 items-center gap-1.5 rounded-full bg-navy/75 px-3 py-2 shadow-lg" role="img" :aria-label="`Foto ${activeSlide + 1} de ${slides.length}`">
+          <div class="flex shrink-0 items-center gap-1.5 rounded-full bg-navy/75 px-3 py-2 shadow-lg" role="img" :aria-label="t('Foto {a} de {b}', { a: activeSlide + 1, b: slides.length })">
             <span
               v-for="(slide, index) in slides"
               :key="slide.name"

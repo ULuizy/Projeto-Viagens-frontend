@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /**
  * Banner principal com a foto do destino (ou ilustração) e degradês que garantem contraste ao texto.
  * Celular: encosta nas bordas e passa por baixo da barra de status. Computador: cartão arredondado
@@ -61,7 +62,7 @@ watch(() => props.destination ?? null, name => show(name))
       v-for="(name, index) in layers"
       :key="name ?? 'none'"
       :destination="name"
-      :alt="name && name === shown ? `Foto de ${name}` : ''"
+      :alt="name && name === shown ? t('Foto de {a}', { a: name }) : ''"
       :scene="scene"
       sizes="(min-width: 1536px) 1536px, 100vw"
       :eager="index === 0"

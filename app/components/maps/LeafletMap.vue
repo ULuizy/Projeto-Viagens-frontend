@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /**
  * Mapa do roteiro com Leaflet + OpenStreetMap (com atribuição): reserva quando não há chave do Google Maps.
  * Marcadores numerados e linhas retas entre paradas consecutivas do mesmo dia (estimativa, não é rota).
@@ -82,6 +83,6 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="el" class="size-full min-h-72 bg-surface-2" role="application" aria-label="Mapa do roteiro" />
+  <div ref="el" class="size-full min-h-72 bg-surface-2" role="application" :aria-label="t('Mapa do roteiro')" />
 </template>
 

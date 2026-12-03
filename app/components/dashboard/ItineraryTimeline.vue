@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /**
  * "Roteiro da Viagem": linha do tempo verde por dia (Dia 1 – Qui, 10/04) com o resumo
  * das atividades reais do roteiro e o botão "Ver roteiro completo e personalizar".
@@ -15,8 +16,8 @@ const days = computed(() =>
     const main = items.find(i => i.offer.category === 'attraction') ?? items.find(i => i.offer.category !== 'transport') ?? items[0]
     const text = items.length
       ? items.filter(i => i.offer.category !== 'accommodation').slice(0, 3).map(i => i.offer.title).join(', ') || items[0]!.offer.title
-      : 'Dia livre para explorar.'
-    return { id: day.id, number: day.number, label: `Dia ${day.number} – ${formatShortDay(day.date, true)}`, text, icon: main ? offerIcon(main.offer.category, main.offer.kind) : CalendarDays }
+      : t('Dia livre para explorar.')
+    return { id: day.id, number: day.number, label: t('Dia {a} – {b}', { a: day.number, b: formatShortDay(day.date, true) }), text, icon: main ? offerIcon(main.offer.category, main.offer.kind) : CalendarDays }
   }),
 )
 </script>
@@ -26,10 +27,10 @@ const days = computed(() =>
     <header class="flex items-start gap-3 bg-go-soft/70 p-4 md:p-5">
       <MapPinned class="size-9 shrink-0 text-go" aria-hidden="true" />
       <div class="min-w-0 flex-1">
-        <h2 class="font-display text-xl leading-tight font-extrabold">Roteiro da Viagem</h2>
-        <p class="text-sm text-muted">{{ trip.destination }} – {{ formatDateRange(trip.start_date, trip.end_date) }} ({{ pluralize(trip.nights + 1, 'dia') }})</p>
+        <h2 class="font-display text-xl leading-tight font-extrabold">{{ t('Roteiro da Viagem') }}</h2>
+        <p class="text-sm text-muted">{{ trip.destination }} – {{ formatDateRange(trip.start_date, trip.end_date) }} ({{ pluralize(trip.nights + 1, t('dia')) }})</p>
       </div>
-      <NuxtLink v-if="itinerary" :to="`/roteiros/${itinerary.id}`" class="tap flex size-10 items-center justify-center rounded-xl text-go hover:bg-surface" aria-label="Editar roteiro">
+      <NuxtLink v-if="itinerary" :to="`/roteiros/${itinerary.id}`" class="tap flex size-10 items-center justify-center rounded-xl text-go hover:bg-surface" :aria-label="t('Editar roteiro')">
         <Pencil class="size-5" aria-hidden="true" />
       </NuxtLink>
     </header>
@@ -46,12 +47,12 @@ const days = computed(() =>
       </li>
     </ol>
     <div v-else class="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-      <p class="text-sm text-muted">{{ canGenerate ? 'Monte um roteiro dia a dia com as opções pesquisadas.' : 'Pesquise as opções para montar o roteiro.' }}</p>
-      <UiButton v-if="canGenerate" variant="go" :icon="WandSparkles" :loading="generating" @click="$emit('generate')">Gerar roteiro</UiButton>
+      <p class="text-sm text-muted">{{ canGenerate ? t('Monte um roteiro dia a dia com as opções pesquisadas.') : t('Pesquise as opções para montar o roteiro.') }}</p>
+      <UiButton v-if="canGenerate" variant="go" :icon="WandSparkles" :loading="generating" @click="$emit('generate')">{{ t('Gerar roteiro') }}</UiButton>
     </div>
 
     <div v-if="itinerary" class="p-4 pt-0 md:p-5 md:pt-0">
-      <UiButton :to="`/roteiros/${itinerary.id}`" variant="soft-go" block :icon="CalendarDays">Ver roteiro completo e personalizar</UiButton>
+      <UiButton :to="`/roteiros/${itinerary.id}`" variant="soft-go" block :icon="CalendarDays">{{ t('Ver roteiro completo e personalizar') }}</UiButton>
     </div>
   </section>
 </template>

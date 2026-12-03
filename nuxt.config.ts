@@ -98,6 +98,7 @@ export default defineNuxtConfig({
         '/redefinir-senha': privatePage,
         '/confirmar-email': privatePage,
         '/compartilhado/**': privatePage,
+        '/pagamento/**': privatePage,
       },
   typescript: {
     strict: true,

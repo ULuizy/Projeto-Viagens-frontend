@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /**
  * Painel da viagem (modelo desktop): grade de 12 colunas no computador,
  * blocos empilhados no celular. Conectado à última pesquisa e ao roteiro da viagem.
@@ -37,10 +38,10 @@ async function primary() {
 }
 
 const PLAN_TILES = [
-  { icon: Plane, title: 'Voos', text: 'Todas as companhias, com preço, duração e escalas.' },
-  { icon: BedDouble, title: 'Hospedagens', text: 'Diária, total da estadia, nota e preço em cada site.' },
-  { icon: UtensilsCrossed, title: 'Restaurantes', text: 'Bem avaliados e perto do seu destino.' },
-  { icon: Camera, title: 'Passeios', text: 'Atrações e experiências, com horários e valores.' },
+  { icon: Plane, title: t('Voos'), text: t('Todas as companhias, com preço, duração e escalas.') },
+  { icon: BedDouble, title: t('Hospedagens'), text: t('Diária, total da estadia, nota e preço em cada site.') },
+  { icon: UtensilsCrossed, title: t('Restaurantes'), text: t('Bem avaliados e perto do seu destino.') },
+  { icon: Camera, title: t('Passeios'), text: t('Atrações e experiências, com horários e valores.') },
 ]
 </script>
 
@@ -48,7 +49,7 @@ const PLAN_TILES = [
   <UiAsyncState :pending="pending && !data" :error="error" skeleton="detail" @retry="refresh">
     <div v-if="data" class="space-y-4">
       <!-- Próximo passo: onde a viagem está e o que fazer agora -->
-      <section class="card flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between md:p-5" aria-label="Próximo passo">
+      <section class="card flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between md:p-5" :aria-label="t('Próximo passo')">
         <div class="min-w-0 space-y-2.5 md:flex-1">
           <TripsProgressSteps :steps="progress.steps" />
           <p class="text-sm text-muted">{{ progress.next.hint }}</p>
@@ -58,7 +59,7 @@ const PLAN_TILES = [
 
       <!-- Ainda sem pesquisa: explica o que será pesquisado, em vez de uma grade de blocos vazios -->
       <section v-if="!data.job" class="card p-5 md:p-7" aria-labelledby="o-que-pesquisar">
-        <h2 id="o-que-pesquisar" class="font-display text-2xl font-extrabold">O que vamos pesquisar para {{ data.trip.destination }}</h2>
+        <h2 id="o-que-pesquisar" class="font-display text-2xl font-extrabold">{{ t('O que vamos pesquisar para {a}', { a: data.trip.destination }) }}</h2>
         <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <li v-for="tile in PLAN_TILES" :key="tile.title" class="rounded-2xl bg-surface-2 p-4">
             <component :is="tile.icon" class="size-7 text-brand" aria-hidden="true" />
@@ -66,7 +67,7 @@ const PLAN_TILES = [
             <p class="mt-0.5 text-sm text-muted">{{ tile.text }}</p>
           </li>
         </ul>
-        <p class="mt-4 text-sm text-muted">Orçamento de {{ formatMoneyShort(data.trip.total_budget, data.trip.currency) }} para {{ pluralize(data.trip.travelers ?? 1, 'viajante') }}. Você pode ajustar tudo em “Editar”.</p>
+        <p class="mt-4 text-sm text-muted">{{ t('Orçamento de {a} para {b}. Você pode ajustar tudo em “Editar”.', { a: formatMoneyShort(data.trip.total_budget, data.trip.currency), b: pluralize(data.trip.travelers ?? 1, t('viajante')) }) }}</p>
       </section>
 
       <div v-else class="grid grid-cols-1 gap-4 lg:grid-cols-12">

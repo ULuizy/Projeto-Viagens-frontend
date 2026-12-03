@@ -1,5 +1,6 @@
 <script setup lang="ts">
-useSeoMeta({ title: 'Nova senha', robots: 'noindex' })
+import { t } from '~/i18n'
+useSeoMeta({ title: t('Nova senha'), robots: 'noindex' })
 
 const api = useApi()
 const auth = useAuthStore()
@@ -18,24 +19,24 @@ const { run: reset, pending, error } = useAction(async () => {
 </script>
 
 <template>
-  <AccountAuthCard title="Criar nova senha" subtitle="Escolha uma senha que você não usa em outros sites.">
+  <AccountAuthCard :title="t('Criar nova senha')" :subtitle="t('Escolha uma senha que você não usa em outros sites.')">
     <ClientOnly>
       <div v-if="done" class="space-y-4">
-        <UiAlert level="success">Senha alterada. Entre com a nova senha.</UiAlert>
-        <UiButton to="/entrar" size="lg" block>Entrar</UiButton>
+        <UiAlert level="success">{{ t('Senha alterada. Entre com a nova senha.') }}</UiAlert>
+        <UiButton to="/entrar" size="lg" block>{{ t('Entrar') }}</UiButton>
       </div>
-      <UiAlert v-else-if="!valid" level="error">Link incompleto. Peça um novo em “Esqueci minha senha”.</UiAlert>
+      <UiAlert v-else-if="!valid" level="error">{{ t('Link incompleto. Peça um novo em “Esqueci minha senha”.') }}</UiAlert>
       <form v-else class="space-y-4" @submit.prevent="reset()">
         <UiAlert v-if="error" level="error">{{ error.fieldError('password') ?? error.message }}</UiAlert>
         <div>
-          <label for="password" class="field-label">Nova senha</label>
-          <UiPasswordInput id="password" v-model="password" autocomplete="new-password" placeholder="Digite a nova senha" />
+          <label for="password" class="field-label">{{ t('Nova senha') }}</label>
+          <UiPasswordInput id="password" v-model="password" autocomplete="new-password" :placeholder="t('Digite a nova senha')" />
         </div>
-        <UiButton type="submit" size="lg" block :loading="pending">Salvar senha</UiButton>
+        <UiButton type="submit" size="lg" block :loading="pending">{{ t('Salvar senha') }}</UiButton>
       </form>
     </ClientOnly>
     <template #footer>
-      <NuxtLink to="/esqueci-senha" class="font-bold text-brand hover:underline">Pedir um novo link</NuxtLink>
+      <NuxtLink to="/esqueci-senha" class="font-bold text-brand hover:underline">{{ t('Pedir um novo link') }}</NuxtLink>
     </template>
   </AccountAuthCard>
 </template>

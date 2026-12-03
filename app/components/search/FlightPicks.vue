@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /**
  * Destaques dos voos de cada trecho: mais barato, mais rápido e melhor custo-benefício.
  * Os destaques vêm da API (critérios em `highlight_criteria`); aqui só são apresentados.
@@ -25,7 +26,7 @@ const groups = computed(() =>
 </script>
 
 <template>
-  <section v-if="groups.length" class="space-y-3" aria-label="Destaques dos voos">
+  <section v-if="groups.length" class="space-y-3" :aria-label="t('Destaques dos voos')">
     <div v-for="group in groups" :key="group.direction">
       <h2 class="mb-2 flex items-center gap-2 text-sm font-bold text-muted"><Plane class="size-4" aria-hidden="true" /> {{ DIRECTION_LABELS[group.direction] }}</h2>
       <ul class="grid gap-3 sm:grid-cols-3">

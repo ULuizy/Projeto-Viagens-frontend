@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 import { CalendarPlus } from '~/icons'
 import type { Itinerary } from '~/types'
 
@@ -19,13 +20,13 @@ function add() {
 <template>
   <form class="space-y-4" @submit.prevent="add">
     <div v-if="itineraries.length > 1">
-      <label for="add-itinerary" class="field-label">Roteiro</label>
+      <label for="add-itinerary" class="field-label">{{ t('Roteiro') }}</label>
       <select id="add-itinerary" v-model="itineraryId" class="field-control">
         <option v-for="it in itineraries" :key="it.id" :value="it.id">{{ it.name }}</option>
       </select>
     </div>
     <fieldset v-if="itinerary">
-      <legend class="field-label">Em qual dia?</legend>
+      <legend class="field-label">{{ t('Em qual dia?') }}</legend>
       <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
         <label
           v-for="day in itinerary.days"
@@ -33,11 +34,11 @@ function add() {
           class="tap flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-2xl border border-line bg-surface text-sm has-checked:border-brand has-checked:bg-brand-soft has-checked:text-brand-soft-fg has-focus-visible:outline-2 has-focus-visible:outline-brand"
         >
           <input v-model="dayId" class="sr-only" type="radio" name="add-day" :value="day.id">
-          <span class="font-extrabold">Dia {{ day.number }}</span>
+          <span class="font-extrabold">{{ t('Dia {a}', { a: day.number }) }}</span>
           <span class="text-xs opacity-80">{{ formatDate(day.date).slice(0, 5) }}</span>
         </label>
       </div>
     </fieldset>
-    <UiButton type="submit" size="lg" block :loading="pending" :icon="CalendarPlus">Adicionar ao roteiro</UiButton>
+    <UiButton type="submit" size="lg" block :loading="pending" :icon="CalendarPlus">{{ t('Adicionar ao roteiro') }}</UiButton>
   </form>
 </template>

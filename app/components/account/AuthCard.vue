@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /**
  * Login/cadastro. Celular: cartão com faixa de foto. Computador: tela dividida que ocupa
  * toda a largura — foto do destino com a marca à esquerda e o formulário à direita.
@@ -15,7 +16,7 @@ defineProps<{ title: string, subtitle?: string }>()
       <div class="absolute inset-0 -z-10 bg-gradient-to-t from-navy/90 via-navy/45 to-navy/10" aria-hidden="true" />
       <div class="flex h-full flex-col justify-end p-10 [text-shadow:0_1px_12px_rgb(7_23_47/0.55)]">
         <BrandLogo on-dark size="lg" />
-        <p class="mt-4 max-w-md font-display text-4xl leading-tight font-extrabold">Planeje sua próxima viagem dentro do orçamento.</p>
+        <p class="mt-4 max-w-md font-display text-4xl leading-tight font-extrabold">{{ t('Planeje sua próxima viagem dentro do orçamento.') }}</p>
         <p class="mt-2 max-w-md text-lg text-white/90">{{ BRAND.tagline }}</p>
       </div>
     </aside>

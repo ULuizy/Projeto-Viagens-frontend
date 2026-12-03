@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 import { Eye, EyeOff } from '~/icons'
 
 defineProps<{ id: string, autocomplete: string, invalid?: boolean, describedby?: string, placeholder?: string }>()
@@ -22,7 +23,7 @@ const visible = ref(false)
     <button
       type="button"
       class="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-muted hover:text-fg"
-      :aria-label="visible ? 'Ocultar senha' : 'Mostrar senha'"
+      :aria-label="visible ? t('Ocultar senha') : t('Mostrar senha')"
       :aria-pressed="visible"
       @click="visible = !visible"
     >

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /**
  * "Compare o transporte": avião x ônibus com preço a partir de (ida + volta, total do grupo),
  * duração aproximada e selos "Mais rápido" / "Mais econômico" calculados dos dados reais.
@@ -18,7 +19,7 @@ function cheapest(kind: string, direction: string) {
 
 const modes = computed<Mode[]>(() => {
   const list: Mode[] = []
-  for (const [kind, label, icon, cta] of [['flight', 'Avião', Plane, 'Ver voos'], ['bus', 'Ônibus', Bus, 'Ver passagens']] as const) {
+  for (const [kind, label, icon, cta] of [['flight', t('Avião'), Plane, t('Ver voos')], ['bus', t('Ônibus'), Bus, t('Ver passagens')]] as const) {
     const out = cheapest(kind, 'outbound')
     const back = cheapest(kind, 'return')
     if (!out && !back) continue
@@ -39,23 +40,23 @@ const resultsLink = (kind: string) => ({ path: `/viagens/${props.tripId}/pesquis
 </script>
 
 <template>
-  <DashboardSection :icon="Route" icon-class="text-brand" title="Compare o transporte" subtitle="Veja as melhores opções de avião e ônibus para a sua viagem.">
+  <DashboardSection :icon="Route" icon-class="text-brand" :title="t('Compare o transporte')" :subtitle="t('Veja as melhores opções de avião e ônibus para a sua viagem.')">
     <div v-if="modes.length" class="grid grid-cols-2 gap-3">
       <div v-for="mode in modes" :key="mode.kind" class="flex min-w-0 flex-col rounded-2xl border border-line bg-surface p-3.5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-1">
           <p class="flex items-center gap-2 font-display text-lg font-extrabold">
             <component :is="mode.icon" class="size-6 text-brand" aria-hidden="true" /> {{ mode.label }}
           </p>
-          <span v-if="mode.kind === fastest && modes.length > 1" class="rounded-full bg-go-soft px-1.5 py-0.5 text-[0.62rem] leading-tight font-bold text-go-soft-fg">Mais rápido</span>
-          <span v-else-if="mode.kind === cheapestMode && modes.length > 1" class="rounded-full bg-go-soft px-1.5 py-0.5 text-[0.62rem] leading-tight font-bold text-go-soft-fg">Mais econômico</span>
+          <span v-if="mode.kind === fastest && modes.length > 1" class="rounded-full bg-go-soft px-1.5 py-0.5 text-[0.62rem] leading-tight font-bold text-go-soft-fg">{{ t('Mais rápido') }}</span>
+          <span v-else-if="mode.kind === cheapestMode && modes.length > 1" class="rounded-full bg-go-soft px-1.5 py-0.5 text-[0.62rem] leading-tight font-bold text-go-soft-fg">{{ t('Mais econômico') }}</span>
         </div>
-        <p class="mt-3 text-sm text-muted">A partir de</p>
+        <p class="mt-3 text-sm text-muted">{{ t('A partir de') }}</p>
         <p class="font-display text-2xl leading-tight font-extrabold text-go">{{ formatMoneyShort(mode.price) }}</p>
-        <p class="text-xs text-muted">{{ mode.legs === 2 ? 'ida e volta' : 'um trecho' }}, total do grupo</p>
+        <p class="text-xs text-muted">{{ t('{a}, total do grupo', { a: mode.legs === 2 ? t('ida e volta') : t('um trecho') }) }}</p>
         <p v-if="mode.duration" class="mt-1 flex items-center gap-1.5 text-sm"><Clock class="size-4 text-muted" aria-hidden="true" /> ≈ {{ formatDuration(mode.duration) }}</p>
         <UiButton :to="resultsLink(mode.kind)" variant="outline" size="sm" block class="mt-3">{{ mode.cta }}</UiButton>
       </div>
     </div>
-    <p v-else class="text-sm text-muted">Pesquise a viagem para comparar avião e ônibus.</p>
+    <p v-else class="text-sm text-muted">{{ t('Pesquise a viagem para comparar avião e ônibus.') }}</p>
   </DashboardSection>
 </template>

@@ -1,3 +1,5 @@
+import { t } from '../i18n'
+
 /**
  * Regras das atualizações remotas (Capgo): quando verificar e quando voltar a perguntar.
  * Funções puras, sem Capacitor nem DOM, para serem testadas.
@@ -41,12 +43,12 @@ export function parseSnooze(raw: string | null): Snooze | null {
 export function describeUpdateError(error: unknown): string {
   const text = String((error as { message?: string } | null)?.message ?? error ?? '').toLowerCase()
   if (/network|timeout|timed out|offline|internet|connect|unable to resolve|fetch/.test(text)) {
-    return 'Não foi possível baixar a atualização. Verifique sua conexão e tente novamente.'
+    return t('Não foi possível baixar a atualização. Verifique sua conexão e tente novamente.')
   }
   if (/checksum|signature|integrity/.test(text)) {
-    return 'O arquivo da atualização não passou na verificação de segurança. Tente novamente em instantes.'
+    return t('O arquivo da atualização não passou na verificação de segurança. Tente novamente em instantes.')
   }
-  return 'Não foi possível instalar a atualização agora. Tente novamente em instantes.'
+  return t('Não foi possível instalar a atualização agora. Tente novamente em instantes.')
 }
 
 /**

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-useSeoMeta({ title: 'Confirmar e-mail', robots: 'noindex' })
+import { t } from '~/i18n'
+useSeoMeta({ title: t('Confirmar e-mail'), robots: 'noindex' })
 
 const api = useApi()
 const auth = useAuthStore()
@@ -15,12 +16,12 @@ const { run: confirm, pending, error } = useAction(async () => {
 </script>
 
 <template>
-  <AccountAuthCard title="Confirmar e-mail" subtitle="Só falta um toque.">
+  <AccountAuthCard :title="t('Confirmar e-mail')" :subtitle="t('Só falta um toque.')">
     <div class="space-y-4">
-      <UiAlert v-if="state === 'ok'" level="success">E-mail confirmado. Boas viagens!</UiAlert>
+      <UiAlert v-if="state === 'ok'" level="success">{{ t('E-mail confirmado. Boas viagens!') }}</UiAlert>
       <UiAlert v-else-if="error" level="error">{{ error.fieldError('token') ?? error.message }}</UiAlert>
-      <UiButton v-if="state === 'ok'" to="/inicio" size="lg" block>Ir para o início</UiButton>
-      <UiButton v-else size="lg" block :loading="pending" @click="confirm()">Confirmar meu e-mail</UiButton>
+      <UiButton v-if="state === 'ok'" to="/inicio" size="lg" block>{{ t('Ir para o início') }}</UiButton>
+      <UiButton v-else size="lg" block :loading="pending" @click="confirm()">{{ t('Confirmar meu e-mail') }}</UiButton>
     </div>
   </AccountAuthCard>
 </template>

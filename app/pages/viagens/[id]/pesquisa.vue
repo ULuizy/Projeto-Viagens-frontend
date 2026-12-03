@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { t as tr } from '~/i18n'
 /** "Opções para Salvador (BA)": comparação com abas, ordenação, filtros e resumo do orçamento. */
 import { ArrowRight, ChevronDown, Heart, SearchX, Share2, SlidersHorizontal, WandSparkles } from '~/icons'
 import { toApiError } from '~/services/api/client'
 import type { Offer, OfferCategory, OfferFilters, OfferKind, OfferSort } from '~/types'
 
 definePageMeta({ middleware: 'auth', topBar: 'solid', back: route => `/viagens/${route.params.id}` })
-useHead({ title: 'Opções' })
+useHead({ title: tr('Opções') })
 
 const api = useApi()
 const route = useRoute()
@@ -48,11 +49,11 @@ const { run: loadMore, pending: loadingMore } = useAction(async () => {
 // ---- abas e filtros ----
 type Tab = 'summary' | OfferCategory
 const TABS: { value: Tab, label: string }[] = [
-  { value: 'summary', label: 'Resumo' },
-  { value: 'transport', label: 'Transporte' },
-  { value: 'accommodation', label: 'Hospedagem' },
-  { value: 'restaurant', label: 'Restaurantes' },
-  { value: 'attraction', label: 'Passeios' },
+  { value: 'summary', label: tr('Resumo') },
+  { value: 'transport', label: tr('Transporte') },
+  { value: 'accommodation', label: tr('Hospedagem') },
+  { value: 'restaurant', label: tr('Restaurantes') },
+  { value: 'attraction', label: tr('Passeios') },
 ]
 const initialTab = TABS.find(t => t.value === route.query.aba)?.value ?? 'summary'
 const tab = ref<Tab>(initialTab)
@@ -71,7 +72,7 @@ function selectTab(value: Tab) {
 
 // Tipo de hospedagem: filtra no servidor o que a pesquisa já trouxe (sem nova consulta à fonte).
 const STAY_KINDS: { value: OfferKind | undefined, label: string }[] = [
-  { value: undefined, label: 'Todos' },
+  { value: undefined, label: tr('Todos') },
   ...(['hotel', 'pousada', 'hostel', 'apartment'] as const).map(value => ({ value, label: KIND_LABELS[value] })),
 ]
 
@@ -165,7 +166,7 @@ const { run: addToItinerary, pending: adding } = useAddToItinerary(() => (select
 const { run: generate, pending: generating } = useAction(async () => {
   await completeSearch(api, tripId)
   const itinerary = await api.itineraries.create(tripId, { generate: true })
-  useNotificationsStore().notify('Roteiro pronto! Revise os horários e o orçamento. ✨')
+  useNotificationsStore().notify(tr('Roteiro pronto! Revise os horários e o orçamento. ✨'))
   await refreshItineraries()
   await navigateTo(`/roteiros/${itinerary.id}`)
 }, { notifyError: true })
@@ -175,8 +176,8 @@ function shareResults() {
   if (!trip.value) return
   const picks = summaryPicks.value.slice(0, 3).map(o => `• ${o.title}: ${o.price === null ? 'preço não informado' : formatMoneyShort(o.price)}`)
   void share(
-    `Opções para ${trip.value.destination}`,
-    [`${formatDateRange(trip.value.start_date, trip.value.end_date)} · ${pluralize(trip.value.travelers ?? 1, 'pessoa')}`, ...picks, '', `Planejado com ${BRAND.name}`].join('\n'),
+    tr('Opções para {a}', { a: trip.value.destination }),
+    [`${formatDateRange(trip.value.start_date, trip.value.end_date)} · ${pluralize(trip.value.travelers ?? 1, 'pessoa')}`, ...picks, '', tr('Planejado com {a}', { a: BRAND.name })].join('\n'),
   )
 }
 </script>
@@ -184,31 +185,31 @@ function shareResults() {
 <template>
   <div class="space-y-4">
     <Teleport to="#topbar-actions" defer>
-      <NuxtLink to="/favoritos" class="tap flex size-11 items-center justify-center rounded-xl" aria-label="Favoritos"><Heart class="size-6" aria-hidden="true" /></NuxtLink>
-      <button class="tap flex size-11 items-center justify-center rounded-xl" aria-label="Compartilhar" @click="shareResults"><Share2 class="size-6" aria-hidden="true" /></button>
+      <NuxtLink to="/favoritos" class="tap flex size-11 items-center justify-center rounded-xl" :aria-label="tr('Favoritos')"><Heart class="size-6" aria-hidden="true" /></NuxtLink>
+      <button class="tap flex size-11 items-center justify-center rounded-xl" :aria-label="tr('Compartilhar')" @click="shareResults"><Share2 class="size-6" aria-hidden="true" /></button>
     </Teleport>
 
     <!-- Cabeçalho: foto do destino + título + datas -->
     <header v-if="trip" class="flex items-center gap-3 md:gap-4">
-      <MediaPicture :destination="trip.destination" sizes="80px" :alt="`Foto de ${trip.destination}`" scene="lighthouse" class="size-16 shrink-0 rounded-xl md:size-20" />
+      <MediaPicture :destination="trip.destination" sizes="80px" :alt="tr('Foto de {a}', { a: trip.destination })" scene="lighthouse" class="size-16 shrink-0 rounded-xl md:size-20" />
       <div class="min-w-0 flex-1">
-        <h1 class="font-display text-2xl leading-tight font-extrabold md:text-3xl">Opções para {{ trip.destination }}</h1>
+        <h1 class="font-display text-2xl leading-tight font-extrabold md:text-3xl">{{ tr('Opções para {a}', { a: trip.destination }) }}</h1>
         <p class="text-sm text-muted">
-          {{ formatDateRange(trip.start_date, trip.end_date) }} • {{ pluralize(trip.nights, 'noite') }} • {{ pluralize(trip.travelers ?? 1, 'pessoa') }}
+          {{ formatDateRange(trip.start_date, trip.end_date) }} • {{ pluralize(trip.nights, tr('noite')) }} • {{ pluralize(trip.travelers ?? 1, tr('pessoa')) }}
         </p>
       </div>
       <div class="hidden gap-2 md:flex">
-        <UiButton variant="secondary" size="sm" :icon="Share2" @click="shareResults">Compartilhar</UiButton>
+        <UiButton variant="secondary" size="sm" :icon="Share2" @click="shareResults">{{ tr('Compartilhar') }}</UiButton>
       </div>
     </header>
 
     <SearchJobStatus v-if="job && !job.is_finished" :job="job" class="card p-4" />
     <SearchDemoNotice v-if="job?.contains_demo" />
 
-    <p v-if="tab === 'transport' && filters.kind === 'flight'" class="text-sm text-muted">Compare os voos por preço, horário e duração. Os preços consideram os viajantes da pesquisa (grupos acima de 9 são estimados). Abra um voo para ver onde comprar.</p>
+    <p v-if="tab === 'transport' && filters.kind === 'flight'" class="text-sm text-muted">{{ tr('Compare os voos por preço, horário e duração. Os preços consideram os viajantes da pesquisa (grupos acima de 9 são estimados). Abra um voo para ver onde comprar.') }}</p>
 
     <!-- Abas (pílulas) -->
-    <div class="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0 no-scrollbar" role="tablist" aria-label="Categorias">
+    <div class="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0 no-scrollbar" role="tablist" :aria-label="tr('Categorias')">
       <button
         v-for="t in TABS"
         :key="t.value"
@@ -225,19 +226,19 @@ function shareResults() {
     <!-- Ordenar + Filtros -->
     <div v-if="tab !== 'summary'" class="flex items-center justify-between gap-2">
       <label class="relative flex min-h-11 min-w-0 items-center rounded-full border border-line bg-surface pr-9 pl-4 text-sm">
-        <span class="shrink-0 text-muted">Ordenar por:&nbsp;</span>
-        <select v-model="sort" class="min-w-0 cursor-pointer appearance-none truncate bg-transparent font-bold outline-none" aria-label="Ordenar por">
+        <span class="shrink-0 text-muted">{{ tr('Ordenar por:') }}&nbsp;</span>
+        <select v-model="sort" class="min-w-0 cursor-pointer appearance-none truncate bg-transparent font-bold outline-none" :aria-label="tr('Ordenar por')">
           <option v-for="(label, value) in SORT_LABELS" :key="value" :value="value">{{ label }}</option>
         </select>
         <ChevronDown class="pointer-events-none absolute right-3 size-4" aria-hidden="true" />
       </label>
       <button class="tap flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-semibold" @click="filtersOpen = true">
-        <SlidersHorizontal class="size-4" aria-hidden="true" /> Filtros
+        <SlidersHorizontal class="size-4" aria-hidden="true" /> {{ tr('Filtros') }}
         <span v-if="activeFilters" class="rounded-full bg-brand px-1.5 text-xs text-on-brand">{{ activeFilters }}</span>
       </button>
     </div>
 
-    <div v-if="tab === 'accommodation'" class="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0 no-scrollbar" role="group" aria-label="Tipo de hospedagem">
+    <div v-if="tab === 'accommodation'" class="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0 no-scrollbar" role="group" :aria-label="tr('Tipo de hospedagem')">
       <button
         v-for="k in STAY_KINDS"
         :key="k.label"
@@ -261,10 +262,10 @@ function shareResults() {
             <OffersOfferRow :offer="offer" :destination="trip?.destination" @open="selected = offer" />
           </li>
           <li v-if="job?.is_finished && pendingCategories.length">
-            <UiButton variant="outline" block :loading="fetchingCategories" @click="fetchCategories(pendingCategories)">Buscar restaurantes e passeios (não gasta outra pesquisa)</UiButton>
+            <UiButton variant="outline" block :loading="fetchingCategories" @click="fetchCategories(pendingCategories)">{{ tr('Buscar restaurantes e passeios (não gasta outra pesquisa)') }}</UiButton>
           </li>
           <li v-if="!summaryPicks.length && job?.is_finished">
-            <UiEmptyState :icon="SearchX" title="Nenhuma opção encontrada" text="Tente pesquisar novamente ou ajuste a viagem." />
+            <UiEmptyState :icon="SearchX" :title="tr('Nenhuma opção encontrada')" :text="tr('Tente pesquisar novamente ou ajuste a viagem.')" />
           </li>
         </ul>
         <aside v-if="trip" class="space-y-4 lg:sticky lg:top-24">
@@ -281,9 +282,9 @@ function shareResults() {
             size="lg"
             block
             :icon-right="ArrowRight"
-          >Ver meu roteiro</UiButton>
+          >{{ tr('Ver meu roteiro') }}</UiButton>
           <UiButton v-else variant="cta" size="lg" block :icon="WandSparkles" :loading="generating" :disabled="!job?.offers_count" @click="generate()">
-            Montar roteiro
+            {{ tr('Montar roteiro') }}
           </UiButton>
         </aside>
       </div>
@@ -297,16 +298,16 @@ function shareResults() {
           </li>
         </ul>
         <div v-else-if="job?.is_finished && isPending(tab)" class="pt-2">
-          <UiButton variant="outline" block :loading="fetchingCategories" @click="fetchCategories([tab as OfferCategory])">Buscar nesta categoria (não gasta outra pesquisa)</UiButton>
+          <UiButton variant="outline" block :loading="fetchingCategories" @click="fetchCategories([tab as OfferCategory])">{{ tr('Buscar nesta categoria (não gasta outra pesquisa)') }}</UiButton>
         </div>
         <UiEmptyState
           v-else
           :icon="SearchX"
-          :title="job?.is_finished ? 'Nenhuma opção por aqui' : 'Buscando nesta categoria…'"
-          :text="job?.is_finished ? 'Ajuste os filtros ou pesquise novamente.' : 'Os resultados aparecem assim que cada fonte responder.'"
+          :title="job?.is_finished ? tr('Nenhuma opção por aqui') : tr('Buscando nesta categoria…')"
+          :text="job?.is_finished ? tr('Ajuste os filtros ou pesquise novamente.') : tr('Os resultados aparecem assim que cada fonte responder.')"
         />
         <UiButton v-if="tab === 'accommodation' && job?.has_more_accommodations" variant="outline" block :loading="loadingMore" @click="loadMore()">
-          Carregar mais hotéis e pousadas
+          {{ tr('Carregar mais hotéis e pousadas') }}
         </UiButton>
       </template>
     </UiAsyncState>

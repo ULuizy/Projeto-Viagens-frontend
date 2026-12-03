@@ -1,3 +1,5 @@
+import { t } from '../i18n'
+
 export interface NativeBuild {
   version: string
   build: string
@@ -8,5 +10,5 @@ export interface NativeBuild {
  * build nativos (loja) e a da interface em uso, que muda com as atualizações remotas sem trocar o app.
  */
 export function describeVersion(web: string, native: NativeBuild | null): string {
-  return native ? `Versão ${native.version} (build ${native.build}) · interface ${web}` : `Versão ${web}`
+  return native ? t('Versão {a} (build {b}) · interface {c}', { a: native.version, b: native.build, c: web }) : t('Versão {a}', { a: web })
 }

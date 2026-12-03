@@ -2,6 +2,7 @@
  * Cores e ícones por categoria, iguais em todo o app (cards, chips, linha do tempo, custos).
  * Usa apenas tokens semânticos, que têm contraste AA nos temas claro e escuro.
  */
+import { t } from '../i18n'
 import { BedDouble, Bus, Camera, Plane, UtensilsCrossed } from '~/icons'
 import type { Component } from 'vue'
 import type { OfferCategory, OfferKind } from '~/types'
@@ -18,10 +19,10 @@ export interface CategoryMeta {
 }
 
 export const CATEGORY_META: Record<OfferCategory, CategoryMeta> = {
-  transport: { label: 'Transporte', icon: Plane, tone: 'bg-brand-soft text-brand-soft-fg', text: 'text-brand', dot: 'bg-brand' },
-  accommodation: { label: 'Hospedagem', icon: BedDouble, tone: 'bg-purple-soft text-purple-soft-fg', text: 'text-purple', dot: 'bg-purple' },
-  restaurant: { label: 'Alimentação', icon: UtensilsCrossed, tone: 'bg-accent-soft text-accent-soft-fg', text: 'text-accent', dot: 'bg-accent' },
-  attraction: { label: 'Passeios', icon: Camera, tone: 'bg-go-soft text-go-soft-fg', text: 'text-go', dot: 'bg-go' },
+  transport: { get label() { return t('Transporte') }, icon: Plane, tone: 'bg-brand-soft text-brand-soft-fg', text: 'text-brand', dot: 'bg-brand' },
+  accommodation: { get label() { return t('Hospedagem') }, icon: BedDouble, tone: 'bg-purple-soft text-purple-soft-fg', text: 'text-purple', dot: 'bg-purple' },
+  restaurant: { get label() { return t('Alimentação') }, icon: UtensilsCrossed, tone: 'bg-accent-soft text-accent-soft-fg', text: 'text-accent', dot: 'bg-accent' },
+  attraction: { get label() { return t('Passeios') }, icon: Camera, tone: 'bg-go-soft text-go-soft-fg', text: 'text-go', dot: 'bg-go' },
 }
 
 /** Ícone mais específico para o tipo de oferta (ônibus x avião). */

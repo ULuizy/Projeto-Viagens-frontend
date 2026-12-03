@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { defineStore } from 'pinia'
 
 /**
@@ -30,7 +31,7 @@ export const useFavoritesStore = defineStore('favorites', () => {
     try {
       if (was) await api.remove(offerId)
       else await api.add(offerId)
-      if (!was) useNotificationsStore().notify('Salvo nos favoritos.')
+      if (!was) useNotificationsStore().notify(t('Salvo nos favoritos.'))
     }
     catch (error) {
       const rollback = new Set(ids.value)

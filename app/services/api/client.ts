@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { $fetch, FetchError } from 'ofetch'
 import type { ApiErrorBody } from '~/types'
 
@@ -27,16 +28,16 @@ export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error
   if (error instanceof FetchError || (error && typeof error === 'object' && 'status' in error)) {
     const { status, data } = error as { status?: number, data?: Partial<ApiErrorBody> }
-    if (!status) return new ApiError(0, 'network_error', NETWORK_MESSAGE)
+    if (!status) return new ApiError(0, 'network_error', t(NETWORK_MESSAGE))
     return new ApiError(
       status,
       data?.code ?? 'error',
-      data?.message ?? 'Ocorreu um erro inesperado. Tente novamente.',
+      data?.message ?? t('Ocorreu um erro inesperado. Tente novamente.'),
       data?.fields ?? {},
       (data ?? {}) as Record<string, unknown>,
     )
   }
-  return new ApiError(0, 'network_error', NETWORK_MESSAGE)
+  return new ApiError(0, 'network_error', t(NETWORK_MESSAGE))
 }
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE'

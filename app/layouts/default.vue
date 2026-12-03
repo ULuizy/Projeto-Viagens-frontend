@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 const auth = useAuthStore()
 const signedIn = useSignedIn()
 const notifications = useNotificationsStore()
@@ -9,7 +10,7 @@ const drawerOpen = ref(false)
 async function logout() {
   drawerOpen.value = false
   await auth.logout()
-  notifications.notify('Você saiu da sua conta.', 'info')
+  notifications.notify(t('Você saiu da sua conta.'), 'info')
   await navigateTo(native ? '/entrar' : '/')
 }
 
@@ -21,7 +22,7 @@ const isPublicPage = computed(() => !signedIn.value)
     <!-- App nativo: faixa atrás da barra de status, para o conteúdo rolar por baixo sem perder contraste. -->
     <div v-if="native" class="fixed inset-x-0 top-0 z-40 h-(--sat) bg-navy" aria-hidden="true" />
     <a href="#conteudo" class="sr-only z-50 rounded-lg bg-surface p-3 focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
-      Pular para o conteúdo
+      {{ t('Pular para o conteúdo') }}
     </a>
 
     <LayoutAppHeader @logout="logout" />
@@ -38,12 +39,12 @@ const isPublicPage = computed(() => !signedIn.value)
 
     <footer v-if="!native && isPublicPage" class="page-container pb-[calc(var(--sab)+2rem)] text-xs text-muted">
       <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
-        <p>© {{ new Date().getFullYear() }} {{ BRAND.name }}. Preços e disponibilidade são definidos pelos fornecedores e podem mudar.</p>
-        <nav class="flex gap-4 font-semibold" aria-label="Institucional">
-          <NuxtLink to="/planos" class="hover:text-fg">Planos</NuxtLink>
-          <NuxtLink to="/privacidade" class="hover:text-fg">Privacidade</NuxtLink>
-          <NuxtLink to="/termos" class="hover:text-fg">Termos de uso</NuxtLink>
-          <NuxtLink to="/creditos" class="hover:text-fg">Créditos das fotos</NuxtLink>
+        <p>© {{ new Date().getFullYear() }} {{ BRAND.name }}. {{ t('Preços e disponibilidade são definidos pelos fornecedores e podem mudar.') }}</p>
+        <nav class="flex gap-4 font-semibold" :aria-label="t('Institucional')">
+          <NuxtLink to="/planos" class="hover:text-fg">{{ t('Planos') }}</NuxtLink>
+          <NuxtLink to="/privacidade" class="hover:text-fg">{{ t('Privacidade') }}</NuxtLink>
+          <NuxtLink to="/termos" class="hover:text-fg">{{ t('Termos de uso') }}</NuxtLink>
+          <NuxtLink to="/creditos" class="hover:text-fg">{{ t('Créditos das fotos') }}</NuxtLink>
         </nav>
       </div>
     </footer>

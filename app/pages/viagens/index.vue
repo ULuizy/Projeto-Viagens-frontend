@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { t as tr } from '~/i18n'
 import { Luggage, Plus } from '~/icons'
 
 definePageMeta({ middleware: 'auth', topBar: 'solid' })
-useHead({ title: 'Minhas viagens' })
+useHead({ title: tr('Minhas viagens') })
 
 const api = useApi()
 const page = ref(1)
@@ -21,16 +22,16 @@ const nextTripId = computed(() => {
 
 <template>
   <div class="space-y-6">
-    <UiPageTitle title="Minhas viagens" subtitle="Continue planejando ou confira suas viagens.">
+    <UiPageTitle :title="tr('Minhas viagens')" :subtitle="tr('Continue planejando ou confira suas viagens.')">
       <template #actions>
-        <UiButton to="/viagens/nova" variant="go" :icon="Plus">Nova viagem</UiButton>
+        <UiButton to="/viagens/nova" variant="go" :icon="Plus">{{ tr('Nova viagem') }}</UiButton>
       </template>
     </UiPageTitle>
 
     <UiAsyncState :pending="pending" :error="error" :empty="data?.count === 0" @retry="refresh">
       <template #empty>
-        <UiEmptyState :icon="Luggage" title="Nenhuma viagem ainda" text="Conte para onde quer ir, quando e quanto quer gastar. A gente monta o roteiro com você.">
-          <UiButton to="/viagens/nova" variant="cta" size="lg" :icon="Plus">Planejar minha primeira viagem</UiButton>
+        <UiEmptyState :icon="Luggage" :title="tr('Nenhuma viagem ainda')" :text="tr('Conte para onde quer ir, quando e quanto quer gastar. A gente monta o roteiro com você.')">
+          <UiButton to="/viagens/nova" variant="cta" size="lg" :icon="Plus">{{ tr('Planejar minha primeira viagem') }}</UiButton>
         </UiEmptyState>
       </template>
       <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
@@ -38,9 +39,9 @@ const nextTripId = computed(() => {
           <TripsCard :trip="trip" :highlight="trip.id === nextTripId" />
         </li>
       </ul>
-      <nav v-if="data && (data.next || data.previous)" class="mt-6 flex justify-center gap-2" aria-label="Paginação">
-        <UiButton variant="secondary" size="sm" :disabled="!data.previous" @click="page--">Anterior</UiButton>
-        <UiButton variant="secondary" size="sm" :disabled="!data.next" @click="page++">Próxima</UiButton>
+      <nav v-if="data && (data.next || data.previous)" class="mt-6 flex justify-center gap-2" :aria-label="tr('Paginação')">
+        <UiButton variant="secondary" size="sm" :disabled="!data.previous" @click="page--">{{ tr('Anterior') }}</UiButton>
+        <UiButton variant="secondary" size="sm" :disabled="!data.next" @click="page++">{{ tr('Próxima') }}</UiButton>
       </nav>
     </UiAsyncState>
   </div>

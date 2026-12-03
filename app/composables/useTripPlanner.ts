@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { toApiError } from '~/services/api/client'
 /**
  * Planejamento rápido (tela inicial): cria a viagem, inicia a pesquisa só nas
@@ -52,11 +53,11 @@ export function planFromInclude(include: IncludeOption[]): { transport: Transpor
 }
 
 export function validateDraft(draft: PlannerDraft): string | null {
-  if (!draft.origin.trim() || !draft.destination.trim()) return 'Informe a origem e o destino.'
-  if (!draft.start_date || !draft.end_date) return 'Escolha as datas da viagem.'
-  if (draft.end_date < draft.start_date) return 'A data de volta não pode ser anterior à de ida.'
-  if (!(Number(draft.budget) > 0)) return 'Informe o orçamento.'
-  if (!draft.include.length) return 'Escolha pelo menos um item para incluir no roteiro.'
+  if (!draft.origin.trim() || !draft.destination.trim()) return t('Informe a origem e o destino.')
+  if (!draft.start_date || !draft.end_date) return t('Escolha as datas da viagem.')
+  if (draft.end_date < draft.start_date) return t('A data de volta não pode ser anterior à de ida.')
+  if (!(Number(draft.budget) > 0)) return t('Informe o orçamento.')
+  if (!draft.include.length) return t('Escolha pelo menos um item para incluir no roteiro.')
   return null
 }
 
@@ -83,7 +84,7 @@ export function useTripPlanner() {
   return useAction(async (draft: PlannerDraft) => {
     if (!auth.isAuthenticated) {
       saveDraft(draft)
-      useNotificationsStore().notify('Crie sua conta grátis para montar o roteiro. Guardamos o que você preencheu.', 'info')
+      useNotificationsStore().notify(t('Crie sua conta grátis para montar o roteiro. Guardamos o que você preencheu.'), 'info')
       await navigateTo({ path: '/cadastro', query: { next: '/viagens/nova' } })
       return
     }

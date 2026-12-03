@@ -5,6 +5,7 @@
  * - Navegador: Google Identity Services (botão oficial do Google).
  * - App Android/iOS: SDK nativo (Credential Manager / Google Sign-In). O Google não permite login dentro de WebView.
  */
+import { t } from '../../i18n'
 import { Capacitor } from '@capacitor/core'
 
 export interface GoogleCredential {
@@ -42,7 +43,7 @@ export function loadGoogleIdentity(): Promise<GoogleIdentity> {
     script.onerror = () => {
       loading = null
       script.remove()
-      reject(new Error('Não foi possível carregar o login do Google.'))
+      reject(new Error(t('Não foi possível carregar o login do Google.')))
     }
     document.head.appendChild(script)
   })
@@ -61,7 +62,7 @@ export async function nativeGoogleToken(ids: GoogleIds, nonce: string): Promise<
   }
   catch (error) {
     if (/cancel/i.test(String((error as Error)?.message ?? error))) return null
-    throw new Error('Não foi possível entrar com o Google neste aparelho.')
+    throw new Error(t('Não foi possível entrar com o Google neste aparelho.'))
   }
   finally {
     // A sessão é a nossa: o aparelho não precisa continuar "logado no Google" dentro do app.

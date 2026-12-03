@@ -8,6 +8,20 @@ Interface em **Nuxt 4 + Vue 3 + TypeScript + Tailwind CSS + Pinia**, que consome
 - **App Android e iOS:** SPA estática empacotada com **Capacitor 8**. Veja [PUBLICACAO.md](PUBLICACAO.md) para gerar
   e publicar nas lojas.
 
+## Regiões, idiomas e moeda
+
+O ícone de localização no topo abre a escolha da região (`components/layout/RegionButton.vue`), guardada no cookie
+`region`: `BR` (pt-BR, R$), `US` (inglês, US$) e `EU` (espanhol, €). Ela define o idioma e a moeda dos planos e da página do
+Stripe. Preços de viagem continuam em reais.
+
+- Textos: `import { t } from '~/i18n'` e `t('Texto em português', { parametro })`; traduções em `app/i18n/en.ts` e `es.ts`.
+  `npm test` falha se algum texto marcado ficar sem tradução. Constante de módulo: use getter (`get label() { return t('…') }`).
+- Leve no servidor: o plugin `plugins/01.region.client.ts` aplica o idioma só no navegador/app (páginas SSR saem em
+  português e mudam após carregar; buscadores veem português). Dicionários carregados sob demanda.
+- Nova região: acrescente em `REGIONS` (`app/i18n/index.ts`); idioma novo precisa de um dicionário e do carregador.
+- Continuam em português: termos, privacidade e textos vindos da API (erros, notificações, e-mails, dados de fornecedores).
+- As traduções ainda não passaram por revisão de um falante nativo.
+
 ## Requisitos
 
 - Node.js 22.22+ ou 24.15+ (testado com 24.17)
@@ -195,7 +209,7 @@ Botão em **Entrar** e **Criar conta**; em **Perfil** dá para conectar/desconec
 
 `/planos` compara, recurso a recurso, o que cada plano acessa (limites de `GET /plans/`), mostra o plano e o uso de quem
 está logado (`/plans/me/`) e avisa que os limites são por conta. Textos e preços ficam em `app/design/plans.ts`; ao mudar,
-atualize junto `/termos`, `../travel-backend/MODELO_DE_NEGOCIOS.md` e os `CLAUDE.md`. Não há cobrança: o plano é definido no
+atualize junto `/termos`, `../travel-backend/MODELO_DE_NEGOCIOS.md` e os `CLAUDE.md`. A compra usa o Checkout do Stripe (só no site; no app os botões não aparecem); `/pagamento/sucesso` confirma o retorno. O plano também pode ser definido no
 admin do backend.
 
 **Restaurantes e passeios sob demanda:** vêm em `pending_categories` e são buscados ao abrir a aba (uma tentativa automática;

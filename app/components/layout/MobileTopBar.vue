@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /**
  * Barra superior do celular (como nos modelos):
  * - "overlay": transparente sobre a foto, com ☰, logo central e sino;
@@ -26,20 +27,21 @@ const backTo = computed(() => {
     ]"
   >
     <div class="flex h-14 items-center gap-1 px-2">
-      <NuxtLink v-if="backTo" :to="backTo" class="tap flex size-11 items-center justify-center rounded-xl" aria-label="Voltar">
+      <NuxtLink v-if="backTo" :to="backTo" class="tap flex size-11 items-center justify-center rounded-xl" :aria-label="t('Voltar')">
         <ArrowLeft class="size-6" aria-hidden="true" />
       </NuxtLink>
-      <button v-else-if="!signedIn" class="tap flex size-11 items-center justify-center rounded-xl" aria-label="Abrir menu" @click="emit('menu')">
+      <button v-else-if="!signedIn" class="tap flex size-11 items-center justify-center rounded-xl" :aria-label="t('Abrir menu')" @click="emit('menu')">
         <Menu class="size-6" aria-hidden="true" />
       </button>
       <NuxtLink
         :to="signedIn ? '/inicio' : '/'"
         :class="['px-1', backTo || !signedIn ? 'mx-auto' : '']"
-        :aria-label="`${BRAND.name} — início`"
+        :aria-label="t('{a} — início', { a: BRAND.name })"
       >
         <BrandLogo :on-dark="overlay" size="sm" />
       </NuxtLink>
       <div id="topbar-actions" :class="['flex items-center', backTo || !signedIn ? '' : 'ml-auto']">
+        <LayoutRegionButton :on-dark="overlay" />
         <LayoutThemeToggle :on-dark="overlay" />
         <LayoutNotificationBell v-if="signedIn && route.path === '/inicio'" :on-dark="overlay" />
       </div>

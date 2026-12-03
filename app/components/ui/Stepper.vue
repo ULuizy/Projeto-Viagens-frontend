@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 import { Minus, Plus } from '~/icons'
 
 const props = withDefaults(defineProps<{ id: string, label: string, min?: number, max?: number, unit?: string }>(), {
@@ -17,7 +18,7 @@ function change(delta: number) {
   <div>
     <label :for="id" class="field-label">{{ label }}</label>
     <div class="flex items-center gap-2">
-      <UiIconButton :icon="Minus" variant="soft" :label="`Diminuir ${label.toLowerCase()}`" :disabled="model <= min" @click="change(-1)" />
+      <UiIconButton :icon="Minus" variant="soft" :label="t('Diminuir {a}', { a: label.toLowerCase() })" :disabled="model <= min" @click="change(-1)" />
       <div class="relative flex-1">
         <input
           :id="id"
@@ -30,7 +31,7 @@ function change(delta: number) {
         >
         <span v-if="unit" class="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-sm text-muted">{{ unit }}</span>
       </div>
-      <UiIconButton :icon="Plus" variant="soft" :label="`Aumentar ${label.toLowerCase()}`" :disabled="model >= max" @click="change(1)" />
+      <UiIconButton :icon="Plus" variant="soft" :label="t('Aumentar {a}', { a: label.toLowerCase() })" :disabled="model >= max" @click="change(1)" />
     </div>
   </div>
 </template>

@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { toApiError } from '~/services/api/client'
 import type { ItineraryDetail, Offer, OfferCategory, OfferSort } from '~/types'
 
@@ -49,7 +50,7 @@ export function useAddToItinerary(onDone?: () => void) {
   const api = useApi()
   return useAction(async (offer: Offer, itineraryId: number, dayId: number) => {
     await api.itineraries.addItem(itineraryId, { offer: offer.id, day: dayId })
-    useNotificationsStore().notify(`“${offer.title}” entrou no roteiro! ✅`)
+    useNotificationsStore().notify(t('“{a}” entrou no roteiro! ✅', { a: offer.title }))
     onDone?.()
   }, { notifyError: true })
 }

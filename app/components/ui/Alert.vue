@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from '~/icons'
 
 const props = withDefaults(defineProps<{
@@ -24,7 +25,7 @@ const style = computed(() => styles[props.level])
   >
     <component :is="style.icon" class="mt-0.5 size-4.5 shrink-0" aria-hidden="true" />
     <div class="flex-1 leading-relaxed"><slot /></div>
-    <button v-if="dismissible" class="-m-1 rounded-lg p-1 opacity-70 hover:opacity-100" aria-label="Fechar" @click="$emit('dismiss')">
+    <button v-if="dismissible" class="-m-1 rounded-lg p-1 opacity-70 hover:opacity-100" :aria-label="t('Fechar')" @click="$emit('dismiss')">
       <X class="size-4" aria-hidden="true" />
     </button>
   </div>

@@ -3,6 +3,7 @@
  * Regra única usada pelo Início e pela tela da viagem, para os dois sempre dizerem a mesma coisa.
  * Só usa fatos conhecidos (pesquisa feita? opções encontradas? roteiro criado?), sem inventar progresso.
  */
+import { t } from '../i18n'
 import type { SearchJob } from '~/types'
 
 export type TripStepId = 'search' | 'compare' | 'itinerary'
@@ -38,17 +39,17 @@ export function tripProgress(job: JobLike | null | undefined, itineraryCount: nu
 
   // Ter um roteiro implica que as etapas anteriores já ficaram para trás (ele pode ter sido criado vazio, sem pesquisa).
   const flags: Record<TripStepId, boolean> = { search: (searched && !running) || hasItinerary, compare: found || hasItinerary, itinerary: hasItinerary }
-  const labels: Record<TripStepId, string> = { search: 'Pesquisar', compare: 'Comparar', itinerary: 'Roteiro' }
+  const labels: Record<TripStepId, string> = { search: t('Pesquisar'), compare: t('Comparar'), itinerary: t('Roteiro') }
   const order: TripStepId[] = ['search', 'compare', 'itinerary']
   const firstOpen = order.find(id => !flags[id])
   const steps = order.map<TripStep>(id => ({ id, label: labels[id], done: flags[id], current: id === firstOpen }))
 
   let next: TripNextAction
-  if (hasItinerary) next = { kind: 'itinerary', label: 'Abrir roteiro', hint: 'Revise dias, custos e personalize com a IA.' }
-  else if (running) next = { kind: 'watch', label: 'Acompanhar pesquisa', hint: 'Estamos buscando as melhores opções.' }
-  else if (found) next = { kind: 'generate', label: 'Montar roteiro', hint: 'Monte um roteiro dia a dia com as melhores opções.' }
-  else if (searched) next = { kind: 'search', label: 'Pesquisar de novo', hint: 'A última pesquisa não encontrou opções. Tente novamente.' }
-  else next = { kind: 'search', label: 'Pesquisar opções', hint: 'Compare voos, hospedagens, restaurantes e passeios.' }
+  if (hasItinerary) next = { kind: 'itinerary', label: t('Abrir roteiro'), hint: t('Revise dias, custos e personalize com a IA.') }
+  else if (running) next = { kind: 'watch', label: t('Acompanhar pesquisa'), hint: t('Estamos buscando as melhores opções.') }
+  else if (found) next = { kind: 'generate', label: t('Montar roteiro'), hint: t('Monte um roteiro dia a dia com as melhores opções.') }
+  else if (searched) next = { kind: 'search', label: t('Pesquisar de novo'), hint: t('A última pesquisa não encontrou opções. Tente novamente.') }
+  else next = { kind: 'search', label: t('Pesquisar opções'), hint: t('Compare voos, hospedagens, restaurantes e passeios.') }
 
   const done = steps.filter(s => s.done).length
   return { steps, next, percent: Math.round((done / steps.length) * 100) }

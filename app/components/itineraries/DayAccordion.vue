@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { currentLocale, t } from '~/i18n'
 /**
  * Dia do roteiro (modelo "Seu roteiro"): pílula colorida "Dia 1", data, seta para recolher
  * e atividades com ícone. Restaurantes aparecem como "Restaurante sugerido" (pêssego) e
@@ -15,9 +16,9 @@ const tone = computed(() => dayTone(props.day.number))
 const dateLabel = computed(() => {
   const [y, m, d] = props.day.date.split('-').map(Number)
   const date = new Date(y!, m! - 1, d!)
-  const weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' }).format(date).replace('.', '')
-  const month = new Intl.DateTimeFormat('pt-BR', { month: 'short' }).format(date).replace('.', '')
-  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${d} de ${month}.`
+  const weekday = new Intl.DateTimeFormat(currentLocale(), { weekday: 'short' }).format(date).replace('.', '')
+  const month = new Intl.DateTimeFormat(currentLocale(), { month: 'short' }).format(date).replace('.', '')
+  return t('{a}{b}, {c} de {d}.', { a: weekday.charAt(0).toUpperCase(), b: weekday.slice(1), c: d, d: month })
 })
 
 function kindOf(item: ItineraryItem) {
@@ -41,7 +42,7 @@ function kindOf(item: ItineraryItem) {
         :aria-controls="`day-${day.id}`"
         @click="open = !open"
       >
-        <span :class="['rounded-xl px-3 py-1 font-display text-base font-extrabold', tone.pill]">Dia {{ day.number }}</span>
+        <span :class="['rounded-xl px-3 py-1 font-display text-base font-extrabold', tone.pill]">{{ t('Dia {a}', { a: day.number }) }}</span>
         <span class="flex-1 text-[0.95rem] text-muted">{{ dateLabel }}</span>
         <ChevronDown :class="['size-5 text-muted transition-transform', open && 'rotate-180']" aria-hidden="true" />
       </button>
@@ -61,18 +62,18 @@ function kindOf(item: ItineraryItem) {
             />
             <span class="min-w-0 flex-1">
               <template v-if="kindOf(item) === 'restaurant'">
-                <span class="font-semibold">Restaurante sugerido: </span>
+                <span class="font-semibold">{{ t('Restaurante sugerido:') }} </span>
                 <strong class="text-accent">{{ item.offer.title }}</strong>
                 <span v-if="item.offer.cuisine" class="block text-xs text-accent-soft-fg">{{ item.offer.cuisine }}<template v-if="item.start_time"> · {{ formatTime(item.start_time) }}</template></span>
               </template>
               <template v-else-if="kindOf(item) === 'stay'">
-                <strong>Hospedagem:</strong> {{ item.offer.title }}
+                <strong>{{ t('Hospedagem:') }}</strong> {{ item.offer.title }}
               </template>
               <template v-else-if="kindOf(item) === 'optional'">
-                <span class="text-go-soft-fg"><strong>Passeio opcional:</strong> {{ item.offer.title }}</span>
+                <span class="text-go-soft-fg"><strong>{{ t('Passeio opcional:') }}</strong> {{ item.offer.title }}</span>
               </template>
               <template v-else-if="item.offer.category === 'transport'">
-                {{ item.offer.direction === 'return' ? 'Volta' : 'Chegada' }}: {{ item.offer.title }}
+                {{ item.offer.direction === 'return' ? t('Volta') : t('Chegada') }}: {{ item.offer.title }}
                 <span class="text-muted">({{ KIND_LABELS[item.offer.kind].toLowerCase() }})</span>
               </template>
               <template v-else>{{ item.offer.title }}</template>
@@ -80,10 +81,10 @@ function kindOf(item: ItineraryItem) {
             </span>
           </button>
         </li>
-        <li v-if="!day.items.length" class="px-2.5 py-2 text-sm text-muted">Dia livre.</li>
+        <li v-if="!day.items.length" class="px-2.5 py-2 text-sm text-muted">{{ t('Dia livre.') }}</li>
         <li>
           <NuxtLink :to="addHref" class="flex min-h-10 items-center gap-2 rounded-xl px-2.5 text-sm font-semibold text-brand hover:bg-brand-soft">
-            <Plus class="size-4" aria-hidden="true" /> Adicionar atividade
+            <Plus class="size-4" aria-hidden="true" /> {{ t('Adicionar atividade') }}
           </NuxtLink>
         </li>
       </ul>

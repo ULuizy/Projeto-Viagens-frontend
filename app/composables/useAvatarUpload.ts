@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { ApiError } from '~/services/api/client'
 
 /**
@@ -64,16 +65,16 @@ export function useAvatarUpload() {
   const notifications = useNotificationsStore()
 
   const upload = useAction(async (file: File) => {
-    if (!file.type.startsWith('image/')) throw new ApiError(0, 'invalid_file', 'Escolha um arquivo de imagem (JPEG, PNG ou WebP).')
+    if (!file.type.startsWith('image/')) throw new ApiError(0, 'invalid_file', t('Escolha um arquivo de imagem (JPEG, PNG ou WebP).'))
     const blob = await shrinkImage(file)
-    if (blob.size > AVATAR_MAX_BYTES) throw new ApiError(0, 'too_large', 'A foto é grande demais. O limite é de 5 MB.')
+    if (blob.size > AVATAR_MAX_BYTES) throw new ApiError(0, 'too_large', t('A foto é grande demais. O limite é de 5 MB.'))
     auth.user = await api.auth.uploadAvatar(blob)
-    notifications.notify('Foto de perfil atualizada.', 'success')
+    notifications.notify(t('Foto de perfil atualizada.'), 'success')
   }, { notifyError: true })
 
   const remove = useAction(async () => {
     auth.user = await api.auth.removeAvatar()
-    notifications.notify('Foto de perfil removida.', 'info')
+    notifications.notify(t('Foto de perfil removida.'), 'info')
   }, { notifyError: true })
 
   return { upload, remove, pending: computed(() => upload.pending.value || remove.pending.value) }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /**
  * Card em linha (modelo "Opções para Salvador"): foto à esquerda, título com ícone,
  * detalhes, preço "A partir de" à direita e fita "Melhor custo-benefício".
@@ -13,8 +14,8 @@ const meta = computed(() => CATEGORY_META[props.offer.category])
 const icon = computed(() => offerIcon(props.offer.category, props.offer.kind))
 const best = computed(() => props.offer.highlights?.includes('best_value'))
 const heading = computed(() => {
-  if (props.offer.kind === 'flight') return 'Passagem aérea'
-  if (props.offer.kind === 'bus') return 'Ônibus'
+  if (props.offer.kind === 'flight') return t('Passagem aérea')
+  if (props.offer.kind === 'bus') return t('Ônibus')
   return KIND_LABELS[props.offer.kind]
 })
 const isFree = computed(() => props.offer.price !== null && Number(props.offer.price) === 0)
@@ -32,7 +33,7 @@ const unitLabel = computed(() => {
       v-if="best"
       class="absolute -top-2.5 left-3 z-10 inline-flex items-center gap-1 rounded-full bg-highlight px-3 py-1 text-xs font-bold text-highlight-fg shadow-sm"
     >
-      <Star class="size-3.5" aria-hidden="true" /> Melhor custo-benefício
+      <Star class="size-3.5" aria-hidden="true" /> {{ t('Melhor custo-benefício') }}
     </span>
     <button
       type="button"
@@ -52,7 +53,7 @@ const unitLabel = computed(() => {
           <template v-if="offer.category === 'transport'">
             <p class="mt-1 text-[0.8rem] leading-snug text-muted">{{ offer.origin_name }} → {{ offer.destination_name }}</p>
             <p class="text-[0.8rem] leading-snug text-muted">
-              {{ offer.direction ? DIRECTION_LABELS[offer.direction] : 'Ida' }}: {{ offer.provider === 'serpapi_flights' ? formatLocalDateTime(offer.departure_local) : formatDateTime(offer.departure_at) }}
+              {{ offer.direction ? DIRECTION_LABELS[offer.direction] : t('Ida') }}: {{ offer.provider === 'serpapi_flights' ? formatLocalDateTime(offer.departure_local) : formatDateTime(offer.departure_at) }}
               <template v-if="offer.duration_minutes"> • ~{{ formatDuration(offer.duration_minutes) }}</template>
             </p>
             <p class="mt-1.5 text-[0.8rem] font-semibold">{{ offer.title }}</p>
@@ -70,16 +71,16 @@ const unitLabel = computed(() => {
             <OffersStars :rating="offer.rating" :count="offer.rating_count" class="mt-1" />
             <div v-if="offer.category === 'accommodation'" class="mt-2 flex flex-wrap gap-1.5" aria-hidden="true">
               <span class="inline-flex items-center gap-1 rounded-md bg-go-soft px-2 py-0.5 text-[0.7rem] font-semibold text-go-soft-fg"><BedDouble class="size-3" /> {{ KIND_LABELS[offer.kind] }}</span>
-              <span v-if="offer.rating && Number(offer.rating) >= 4.5" class="inline-flex items-center gap-1 rounded-md bg-go-soft px-2 py-0.5 text-[0.7rem] font-semibold text-go-soft-fg"><ThumbsUp class="size-3" /> Bem avaliada</span>
+              <span v-if="offer.rating && Number(offer.rating) >= 4.5" class="inline-flex items-center gap-1 rounded-md bg-go-soft px-2 py-0.5 text-[0.7rem] font-semibold text-go-soft-fg"><ThumbsUp class="size-3" /> {{ t('Bem avaliada') }}</span>
             </div>
           </template>
         </div>
         <div class="flex shrink-0 items-end justify-end text-right min-[420px]:flex-col min-[420px]:justify-between">
           <ChevronRight class="hidden size-5 text-muted min-[420px]:block" aria-hidden="true" />
           <div>
-            <p v-if="!isFree && offer.price !== null" class="text-[0.7rem] text-muted">A partir de</p>
-            <p v-if="isFree" class="font-display text-xl font-extrabold text-go">Grátis</p>
-            <p v-else-if="offer.price === null" class="text-sm font-semibold text-muted">Preço não<br>informado</p>
+            <p v-if="!isFree && offer.price !== null" class="text-[0.7rem] text-muted">{{ t('A partir de') }}</p>
+            <p v-if="isFree" class="font-display text-xl font-extrabold text-go">{{ t('Grátis') }}</p>
+            <p v-else-if="offer.price === null" class="text-sm font-semibold text-muted">{{ t('Preço não') }}<br>{{ t('informado') }}</p>
             <p v-else class="font-display text-[1.4rem] leading-none font-extrabold tracking-tight whitespace-nowrap text-navy-2 sm:text-2xl dark:text-brand">
               {{ formatMoneyShort(offer.price, offer.currency) }}
             </p>
@@ -91,7 +92,7 @@ const unitLabel = computed(() => {
     <!-- Hospedagem: sites comparados e reserva pelo parceiro (fora do botão do card, para não aninhar controles) -->
     <div v-if="offer.category === 'accommodation' && (offer.deals?.length || offer.booking_links?.length)" class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-1">
       <p v-if="offer.deals?.length" class="text-xs text-muted">
-        {{ offer.deals.length }} {{ offer.deals.length === 1 ? 'site' : 'sites' }} com preço<template v-if="offer.deals.length > 1"> · menor: <strong class="text-fg">{{ offer.deals[0]!.source }}</strong></template>
+        {{ t('{a} {b} com preço', { a: offer.deals.length, b: offer.deals.length === 1 ? t('site') : t('sites') }) }}<template v-if="offer.deals.length > 1"> {{ t('· menor:') }} <strong class="text-fg">{{ offer.deals[0]!.source }}</strong></template>
       </p>
       <UiButton
         v-for="link in offer.booking_links"
@@ -103,7 +104,7 @@ const unitLabel = computed(() => {
         rel="sponsored noopener noreferrer nofollow"
         :icon-right="ExternalLink"
         class="ml-auto"
-      >{{ link.matches_property ? 'Reservar' : 'Consultar' }} na {{ link.label }}</UiButton>
+      >{{ t('{a} na {b}', { a: link.matches_property ? t('Reservar') : t('Consultar'), b: link.label }) }}</UiButton>
       <p v-if="offer.booking_links?.length" class="w-full text-right text-xs leading-snug text-muted">
         {{ offer.booking_links[0]!.disclosure }}
       </p>

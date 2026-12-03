@@ -1,4 +1,6 @@
+import { t } from '../i18n'
 import { authApi } from '~/services/api/auth'
+import { billingApi } from '~/services/api/billing'
 import { createApiClient } from '~/services/api/client'
 import { favoritesApi } from '~/services/api/favorites'
 import { itinerariesApi } from '~/services/api/itineraries'
@@ -23,7 +25,7 @@ export function useApi() {
     onUnauthorized: async () => {
       const renewed = await auth.refresh()
       if (!renewed) {
-        useNotificationsStore().notify('Sua sessão expirou. Entre novamente.', 'warning')
+        useNotificationsStore().notify(t('Sua sessão expirou. Entre novamente.'), 'warning')
         await navigateTo({ path: '/entrar', query: { next: useRoute().fullPath } })
       }
       return renewed
@@ -38,5 +40,6 @@ export function useApi() {
     favorites: favoritesApi(client),
     notifications: notificationsApi(client),
     plans: plansApi(client),
+    billing: billingApi(client),
   }
 }

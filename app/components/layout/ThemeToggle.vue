@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /** Botão do topo para alternar entre tema claro (padrão) e escuro. */
 import { Moon, Sun } from '~/icons'
 
@@ -11,8 +12,8 @@ const haptics = useHaptics()
   <button
     type="button"
     :class="['tap flex size-11 items-center justify-center rounded-xl transition-colors', onDark ? 'text-white hover:bg-white/10' : 'text-fg hover:bg-surface-2']"
-    :aria-label="isDark ? 'Ativar tema claro' : 'Ativar tema escuro'"
-    :title="isDark ? 'Tema claro' : 'Tema escuro'"
+    :aria-label="t(isDark ? 'Ativar tema claro' : 'Ativar tema escuro')"
+    :title="t(isDark ? 'Tema claro' : 'Tema escuro')"
     @click="haptics.tap(); toggle()"
   >
     <Transition name="theme-icon" mode="out-in">

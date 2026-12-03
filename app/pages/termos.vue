@@ -30,9 +30,21 @@ useSeoMeta({
 
     <h2>Planos e limites</h2>
     <p>
-      Hoje o serviço é gratuito, com limites de uso para pesquisas, comparações de preço e pedidos à IA, informados em
-      <NuxtLink to="/planos">Planos</NuxtLink>. Os limites podem ser ajustados. Planos pagos ainda não estão à venda; preços
-      e condições exibidos como previstos não são oferta de contratação, e nenhuma cobrança será feita sem sua adesão.
+      O plano gratuito e os pagos têm limites de uso para pesquisas, comparações de preço e pedidos à IA, informados em
+      <NuxtLink to="/planos">Planos</NuxtLink>. Recursos marcados como “em desenvolvimento” não fazem parte da contratação.
+    </p>
+
+    <h2>Pagamento, renovação e cancelamento</h2>
+    <p>
+      O pagamento é processado pelo Stripe; não recebemos nem guardamos os dados do seu cartão. O Passe Viagem é um pagamento
+      único, válido pelo prazo informado, sem renovação automática. O plano Agência é uma assinatura mensal renovada
+      automaticamente até o cancelamento, feito a qualquer momento em <NuxtLink to="/planos">Planos</NuxtLink>; o acesso segue
+      até o fim do período já pago. Se uma cobrança falhar, o acesso pode ser suspenso após o período de tolerância.
+    </p>
+    <p>
+      Você pode desistir da compra em até 7 dias e receber o valor pago (art. 49 do Código de Defesa do Consumidor), pelo
+      contato <mark>[E-MAIL DE CONTATO]</mark>. O reembolso total encerra o acesso correspondente. Excluir a conta cancela a
+      assinatura, sem reembolso automático do período em curso.
     </p>
 
     <h2>Links de parceiros</h2>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /**
  * Hospedagem: preço de cada site de reservas e botões de reserva dos parceiros.
  *
@@ -67,36 +68,36 @@ const rows = computed<Row[]>(() => {
   }
   return list
 })
-const bookingLabel = (link: BookingLink) => `${link.matches_property ? 'Reservar' : 'Consultar'} na ${link.label}`
+const bookingLabel = (link: BookingLink) => t('{a} na {b}', { a: link.matches_property ? t('Reservar') : t('Consultar'), b: link.label })
 const disclosure = computed(() => links.value[0]?.disclosure ?? '')
 </script>
 
 <template>
-  <section v-if="rows.length || canCompare" class="space-y-3" aria-label="Preços por site de reservas">
+  <section v-if="rows.length || canCompare" class="space-y-3" :aria-label="t('Preços por site de reservas')">
     <div>
-      <h3 class="font-display text-lg font-extrabold">Compare os sites de reserva</h3>
+      <h3 class="font-display text-lg font-extrabold">{{ t('Compare os sites de reserva') }}</h3>
       <p class="text-xs text-muted">
-        Diária por quarto, consultada no Google Hotels em {{ formatDateTime(consultedAt) }}. O valor final e as condições são os do site escolhido.
+        {{ t('Diária por quarto, consultada no Google Hotels em {a}. O valor final e as condições são os do site escolhido.', { a: formatDateTime(consultedAt) }) }}
       </p>
     </div>
     <template v-if="canCompare">
-      <UiButton variant="outline" size="sm" block :loading="comparing" @click="compare()">Comparar preços nos sites</UiButton>
+      <UiButton variant="outline" size="sm" block :loading="comparing" @click="compare()">{{ t('Comparar preços nos sites') }}</UiButton>
       <p v-if="compareError" class="text-sm text-danger" role="alert">{{ compareError.message }}</p>
     </template>
-    <p v-else-if="comparison && !comparison.deals.length" class="text-sm text-muted">A fonte não informou preços por site para esta hospedagem.</p>
+    <p v-else-if="comparison && !comparison.deals.length" class="text-sm text-muted">{{ t('A fonte não informou preços por site para esta hospedagem.') }}</p>
     <ul v-if="rows.length" class="divide-y divide-line overflow-hidden rounded-2xl border border-line">
       <li v-for="row in rows" :key="row.source" class="flex flex-wrap items-center gap-x-3 gap-y-2 p-3">
         <div class="min-w-0 flex-1">
           <p class="flex flex-wrap items-center gap-1.5 font-semibold">
             {{ row.source }}
-            <UiBadge v-if="row.cheapest" tone="success" :icon="BadgeCheck">Mais barata</UiBadge>
-            <UiBadge v-if="row.link" tone="brand">Parceiro</UiBadge>
+            <UiBadge v-if="row.cheapest" tone="success" :icon="BadgeCheck">{{ t('Mais barata') }}</UiBadge>
+            <UiBadge v-if="row.link" tone="brand">{{ t('Parceiro') }}</UiBadge>
           </p>
-          <p v-if="row.freeCancellation" class="text-xs text-go-soft-fg">Cancelamento grátis informado</p>
+          <p v-if="row.freeCancellation" class="text-xs text-go-soft-fg">{{ t('Cancelamento grátis informado') }}</p>
         </div>
         <p class="text-right">
-          <UiMoney :value="row.price" :currency="offer.currency" unknown-label="Preço no site" class="font-display text-lg font-extrabold" />
-          <span v-if="row.price" class="block text-[0.7rem] leading-tight text-muted">por diária</span>
+          <UiMoney :value="row.price" :currency="offer.currency" :unknown-label="t('Preço no site')" class="font-display text-lg font-extrabold" />
+          <span v-if="row.price" class="block text-[0.7rem] leading-tight text-muted">{{ t('por diária') }}</span>
         </p>
         <UiButton
           v-if="row.link"
@@ -115,15 +116,15 @@ const disclosure = computed(() => links.value[0]?.disclosure ?? '')
           target="_blank"
           rel="noopener noreferrer nofollow"
           :icon-right="ExternalLink"
-        >Ver no site</UiButton>
+        >{{ t('Ver no site') }}</UiButton>
       </li>
     </ul>
     <p v-if="offer.stay_total" class="text-sm">
-      Menor total da estadia encontrado: <strong><UiMoney :value="offer.stay_total" :currency="offer.currency" /></strong>
-      <span class="text-xs text-muted"> (pode variar por site e taxas)</span>
+      {{ t('Menor total da estadia encontrado:') }} <strong><UiMoney :value="offer.stay_total" :currency="offer.currency" /></strong>
+      <span class="text-xs text-muted"> {{ t('(pode variar por site e taxas)') }}</span>
     </p>
     <p v-if="disclosure" class="rounded-xl bg-surface-2 px-3 py-2 text-xs text-muted">
-      {{ disclosure }} Os preços dos demais sites são apenas informativos; a reserva é concluída no site do parceiro. "Consultar" abre uma página do parceiro que pode não trazer o seu destino, datas e hóspedes: confira-os lá. Não há garantia de que a hospedagem esteja listada ou com o mesmo preço.
+      {{ t('{a} Os preços dos demais sites são apenas informativos; a reserva é concluída no site do parceiro. "Consultar" abre uma página do parceiro que pode não trazer o seu destino, datas e hóspedes: confira-os lá. Não há garantia de que a hospedagem esteja listada ou com o mesmo preço.', { a: disclosure }) }}
     </p>
   </section>
 </template>

@@ -1,26 +1,27 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 definePageMeta({ topBar: 'solid' })
 import allCredits from '~/design/photo-credits.json'
 
 const credits = Object.entries(allCredits).filter(([, photo]) => photo.file.startsWith('/images/destinos/'))
 
-useSeoMeta({ title: 'Créditos das fotos', description: 'Autores e licenças das fotos usadas no app.' })
+useSeoMeta({ title: t('Créditos das fotos'), description: t('Autores e licenças das fotos usadas no app.') })
 </script>
 
 <template>
   <div class="space-y-6">
     <header>
-      <h1 class="font-display text-3xl font-extrabold">Créditos das fotos</h1>
+      <h1 class="font-display text-3xl font-extrabold">{{ t('Créditos das fotos') }}</h1>
       <p class="mt-1 text-muted">
-        As fotos exibidas nas ofertas são fornecidas pelas APIs. Quando disponível, o crédito do autor aparece junto à foto.
+        {{ t('As fotos exibidas nas ofertas são fornecidas pelas APIs. Quando disponível, o crédito do autor aparece junto à foto.') }}
       </p>
     </header>
 
     <section aria-labelledby="fotos-destinos">
-      <h2 id="fotos-destinos" class="section-title">Fotos de destinos</h2>
+      <h2 id="fotos-destinos" class="section-title">{{ t('Fotos de destinos') }}</h2>
       <p class="section-lead">
-        Fotografias do <a class="font-semibold text-brand hover:underline" href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>
-        com licenças livres. Recortadas e redimensionadas; fotos CC BY-SA mantêm a mesma licença.
+        {{ t('Fotografias do') }} <a class="font-semibold text-brand hover:underline" href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer">{{ t('Wikimedia Commons') }}</a>
+        {{ t('com licenças livres. Recortadas e redimensionadas; fotos CC BY-SA mantêm a mesma licença.') }}
       </p>
       <ul class="mt-5 grid gap-3 sm:grid-cols-2">
         <li v-for="[key, photo] in credits" :key="key" class="card flex gap-3 p-3">

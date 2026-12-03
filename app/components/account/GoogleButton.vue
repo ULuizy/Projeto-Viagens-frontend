@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { currentLocale, t } from '~/i18n'
 /**
  * Botão do Google. Pede um nonce ao backend, obtém o ID token e o entrega a `submit`.
  * O nonce vale uma tentativa: depois de cada uma (ou antes de expirar) o botão é preparado de novo.
@@ -11,7 +12,7 @@ const props = withDefaults(defineProps<{
   text?: 'signin_with' | 'signup_with' | 'continue_with'
 }>(), { text: 'continue_with' })
 
-const LABELS = { signin_with: 'Fazer login com o Google', signup_with: 'Inscrever-se com o Google', continue_with: 'Continuar com o Google' }
+const LABELS = { signin_with: t('Fazer login com o Google'), signup_with: t('Inscrever-se com o Google'), continue_with: t('Continuar com o Google') }
 const RENEW_MS = 9 * 60 * 1000
 
 const { ids } = useGoogleSignIn()
@@ -54,14 +55,14 @@ async function prepare() {
     })
     host.value.replaceChildren()
     google.renderButton(host.value, {
-      type: 'standard', size: 'large', shape: 'pill', text: props.text, locale: 'pt-BR',
+      type: 'standard', size: 'large', shape: 'pill', text: props.text, locale: currentLocale(),
       theme: isDark.value ? 'filled_black' : 'outline',
       width: String(Math.min(host.value.clientWidth || 320, 400)),
     })
     timer = setTimeout(prepare, RENEW_MS)
   }
   catch (e) {
-    error.value = e instanceof Error ? e.message : 'Não foi possível carregar o login do Google.'
+    error.value = e instanceof Error ? e.message : t('Não foi possível carregar o login do Google.')
   }
 }
 
@@ -74,7 +75,7 @@ async function signInNative() {
     if (credential) await send({ credential, nonce })
   }
   catch (e) {
-    error.value = e instanceof Error ? e.message : 'Não foi possível entrar com o Google.'
+    error.value = e instanceof Error ? e.message : t('Não foi possível entrar com o Google.')
   }
   finally {
     pending.value = false

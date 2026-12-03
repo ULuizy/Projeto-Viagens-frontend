@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /** Coração de favorito (salvo na conta). Variante "photo": círculo branco sobre a foto. */
 import { Heart } from '~/icons'
 
@@ -14,7 +15,7 @@ const haptics = useHaptics()
     type="button"
     :class="['tap flex items-center justify-center rounded-full transition',
              variant === 'photo' ? 'size-9 bg-black/35 text-white hover:bg-black/50' : 'size-11 text-muted hover:bg-surface-2']"
-    :aria-label="active ? `Remover ${title} dos favoritos` : `Salvar ${title} nos favoritos`"
+    :aria-label="active ? t('Remover {a} dos favoritos', { a: title }) : t('Salvar {a} nos favoritos', { a: title })"
     :aria-pressed="active"
     @click.stop.prevent="haptics.tap(); toggle()"
   >

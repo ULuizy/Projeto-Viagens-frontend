@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 defineProps<{ title: string, updatedAt: string }>()
 </script>
 
 <template>
   <article class="space-y-5">
-    <UiPageTitle :title="title" :subtitle="`Última atualização: ${updatedAt}`" />
+    <UiPageTitle :title="title" :subtitle="t('Última atualização: {a}', { a: updatedAt })" />
     <UiCard>
       <div class="legal space-y-4 text-[0.95rem] leading-relaxed">
         <slot />

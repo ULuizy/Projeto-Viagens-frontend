@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /** Cabeçalho de seção: título, ícone opcional e link "Ver mais". */
 import { ChevronRight } from '~/icons'
 import type { Component } from 'vue'
@@ -14,7 +15,7 @@ defineProps<{ title: string, icon?: Component, to?: RouteLocationRaw, linkLabel?
       {{ title }}
     </h2>
     <NuxtLink v-if="to" :to="to" class="flex min-h-11 items-center gap-0.5 text-sm font-bold text-brand hover:underline">
-      {{ linkLabel ?? 'Ver mais' }} <ChevronRight class="size-4" aria-hidden="true" />
+      {{ linkLabel ?? t('Ver mais') }} <ChevronRight class="size-4" aria-hidden="true" />
     </NuxtLink>
   </div>
 </template>

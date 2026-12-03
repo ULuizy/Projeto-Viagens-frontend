@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '~/i18n'
 /**
  * Mapa interativo do roteiro com a Maps JavaScript API (Google).
  * Marcadores numerados (AdvancedMarkerElement) e linhas retas tracejadas entre paradas consecutivas do mesmo dia
@@ -96,5 +97,5 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="el" class="size-full min-h-72 bg-surface-2" role="application" aria-label="Mapa do roteiro" />
+  <div ref="el" class="size-full min-h-72 bg-surface-2" role="application" :aria-label="t('Mapa do roteiro')" />
 </template>
