@@ -46,6 +46,9 @@ A origem do frontend precisa estar em `CORS_ALLOWED_ORIGINS` no `.env` do backen
 `http://localhost:3010` e as origens do app nativo). O build do app usa `.env.mobile`, que deve apontar para a
 **API pública em HTTPS**.
 
+`.env` e `.env.mobile` **não são versionados** (o repositório é público): copie de `.env.example` e
+`.env.mobile.example`. Não coloque endereços de túnel, chaves ou outros dados seus nos arquivos de exemplo.
+
 ## Comandos
 
 ```bash

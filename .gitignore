@@ -17,7 +17,7 @@ logs
 .env
 .env.*
 !.env.example
-!.env.mobile
+!.env.mobile.example
 
 # Editores / SO
 .vscode

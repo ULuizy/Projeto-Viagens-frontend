@@ -17,7 +17,7 @@ import tailwindcss from '@tailwindcss/vite'
 const isGenerate = process.argv.includes('generate')
 if (isGenerate) {
   const file = resolve(process.cwd(), '.env.mobile')
-  if (!existsSync(file)) throw new Error('`nuxt generate` gera o pacote do app e precisa do arquivo .env.mobile (veja PUBLICACAO.md).')
+  if (!existsSync(file)) throw new Error('`nuxt generate` gera o pacote do app e precisa do arquivo .env.mobile (copie de .env.mobile.example; veja PUBLICACAO.md).')
   // Sobrescreve o .env de desenvolvimento: o app instalado não acessa o localhost do computador.
   for (const [key, value] of Object.entries(parseEnv(readFileSync(file, 'utf8')))) process.env[key] = value
   process.env.NUXT_APP_TARGET = 'native'

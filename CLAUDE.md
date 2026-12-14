@@ -129,10 +129,10 @@ pesquisa nova (409 `trip_changed`).
 ## 9. Regras de desenvolvimento
 
 - Chamadas à API sempre otimizadas: sem requisições duplicadas, em paralelo quando independentes, só o necessário (paginação/filtros no servidor), sem polling desnecessário e sem refetch ao navegar. Conferir na aba Rede ao criar ou alterar telas (detalhes no README do front).
-- **Atualizações remotas (Capgo):** o app nativo recebe o frontend por `npx nuxt generate` + `npx @capgo/cli@latest bundle upload --channel=production` (versão nova no `package.json` a cada envio). `nuxt generate` gera sempre o pacote do app (alvo native + `.env.mobile`); o web usa `nuxt build`. Mudança em plugin nativo exige novo APK/IPA. Detalhes em `travel-frontend/PUBLICACAO.md`.
+- **Atualizações remotas (Capgo):** o app nativo recebe o frontend por `npx nuxt generate` + `npx @capgo/cli@latest bundle upload --channel=production` (versão nova no `package.json` a cada envio). `nuxt generate` gera sempre o pacote do app (alvo native + `.env.mobile`, que não é versionado: copiar de `.env.mobile.example`); o web usa `nuxt build`. Mudança em plugin nativo exige novo APK/IPA. Detalhes em `travel-frontend/PUBLICACAO.md`.
 - Código e identificadores em inglês; documentação e interface em português do Brasil.
 - Priorizar legibilidade, baixo acoplamento, responsabilidades bem definidas, reutilização e simplicidade. Escalar serviços e workers quando houver demanda; não criar abstrações sem uso concreto.
-- Separar ambientes local e produção. Nunca versionar segredos; fornecer `.env.example` sem valores reais. Validar entradas, proteger dados pessoais e respeitar a LGPD.
+- Separar ambientes local e produção. Nunca versionar segredos; fornecer `.env.example` sem valores reais (os repositórios são públicos: de ambiente, só os arquivos `*.example` são versionados). Validar entradas, proteger dados pessoais e respeitar a LGPD.
 - Preservar código e alterações existentes. Não executar comandos destrutivos nem realizar push sem autorização.
 - Usar versões estáveis e compatíveis das dependências, registrando-as nos arquivos de configuração.
 - Criar testes de permissões, cálculos financeiros, geração de roteiros, adaptadores, tarefas e fluxo principal. Mockar APIs externas nos testes.

@@ -25,7 +25,7 @@ O app Android/iOS é gerado com **Capacitor 8** a partir do mesmo código Nuxt. 
    `android/app/build.gradle` e o *Bundle Identifier* no Xcode.
 2. **Nome do app:** `appName` em `capacitor.config.ts` (até 30 caracteres na Google Play).
 3. **API em produção com HTTPS:** publique o `travel-backend` (ex.: `https://api.seudominio.com.br`) e ajuste
-   `.env.mobile`. O app instalado **não** acessa o `localhost` do seu computador.
+   `.env.mobile` (não versionado; na primeira vez, copie de `.env.mobile.example`). O app instalado **não** acessa o `localhost` do seu computador.
 4. **CORS do backend:** `CORS_ALLOWED_ORIGINS` deve incluir `https://localhost` (Android) e `capacitor://localhost`
    (iOS). Isso já é o padrão do `.env.example`.
 5. **Textos legais:** publique `/privacidade` e `/termos` no seu domínio. As lojas pedem a URL da política de privacidade.
